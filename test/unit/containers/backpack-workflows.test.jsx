@@ -2,13 +2,24 @@ import {Backpack} from '../../../src/containers/backpack.jsx';
 import {
     codePayload,
     costumePayload,
+    deleteBackpackObject,
+    getBackpackContents,
     saveBackpackObject,
     spritePayload,
     updateBackpackObject
 } from '../../../src/lib/api/backpack';
+import {notifyBackpackChange, subscribeBackpackChanges} from '../../../src/lib/backpack/backpack-changes';
 import storage from '../../../src/lib/persistence/storage';
 import DragConstants from '../../../src/lib/constants/drag-constants';
 
+let mockBackpackChangeHandler = null;
+jest.mock('../../../src/lib/backpack/backpack-changes', () => ({
+    notifyBackpackChange: jest.fn(),
+    subscribeBackpackChanges: jest.fn(handler => {
+        mockBackpackChangeHandler = handler;
+        return jest.fn();
+    })
+}));
 jest.mock('../../../src/lib/api/backpack', () => ({
     LOCAL_API: 'local',
     costumePayload: jest.fn(() => Promise.resolve({type: 'costume'})),
@@ -292,5 +303,59 @@ describe('backpack workflows', () => {
         backpack.state.filter = 'script';
         backpack.state.searchQuery = 'walk';
         expect(backpack.getFilteredContents().map(item => item.id)).toEqual(['1']);
+    });
+
+    test('broadcasts a change after a successful save', async () => {
+        const backpack = makeBackpack();
+
+        await expect(backpack.handleDrop({
+            dragType: DragConstants.COSTUME,
+            payload: {asset: {clean: true}}
+        })).resolves.toBe(true);
+
+        expect(notifyBackpackChange).toHaveBeenCalledTimes(1);
+    });
+
+    test('broadcasts a change after a successful delete', async () => {
+        deleteBackpackObject.mockResolvedValueOnce();
+        const backpack = makeBackpack();
+        backpack.state.contents = [{id: 'item', name: 'Costume', type: 'costume'}];
+
+        await expect(backpack.handleDelete('item')).resolves.toBe(true);
+
+        expect(notifyBackpackChange).toHaveBeenCalledTimes(1);
+    });
+
+    test('broadcasts a change after a successful rename', async () => {
+        updateBackpackObject.mockResolvedValueOnce({id: 'item', name: 'New name'});
+        const backpack = makeBackpack({host: 'local'});
+        backpack.state.contents = [{id: 'item', name: 'Old name', type: 'costume'}];
+
+        await expect(backpack.handleRenameSubmit('item', 'New name')).resolves.toBe(true);
+
+        expect(notifyBackpackChange).toHaveBeenCalledTimes(1);
+    });
+
+    test('reloads contents when another tab reports a change', async () => {
+        getBackpackContents.mockResolvedValueOnce([]);
+        const backpack = makeBackpack();
+        backpack.unsubscribeBackpackChanges = subscribeBackpackChanges(backpack.refreshContents);
+        expect(mockBackpackChangeHandler).toBe(backpack.refreshContents);
+
+        mockBackpackChangeHandler();
+        await flushPromises();
+
+        expect(getBackpackContents).toHaveBeenCalledTimes(1);
+        expect(backpack.pendingRefresh).toBe(false);
+    });
+
+    test('defers a refresh while a load is already in progress', () => {
+        const backpack = makeBackpack();
+        backpack.contentsRequest = Promise.resolve();
+
+        backpack.refreshContents();
+
+        expect(backpack.pendingRefresh).toBe(true);
+        expect(getBackpackContents).not.toHaveBeenCalled();
     });
 });

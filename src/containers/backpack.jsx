@@ -29,6 +29,7 @@ import {ensurePatched, subscribeBlockDrag} from '../lib/backpack/block-drag-hook
 import installBlockContextMenu from '../lib/backpack/block-context-menu.js';
 import collectStackBlocks from '../lib/backpack/script-stack.js';
 import {registerBackpackSaver} from '../lib/backpack/save-to-backpack.js';
+import {notifyBackpackChange, subscribeBackpackChanges} from '../lib/backpack/backpack-changes.js';
 import lazyScratchBlocks from '../lib/tw-lazy-scratch-blocks';
 import log from '../lib/utils/log';
 import {closeAlertWithId, showStandardAlert} from '../reducers/alerts';
@@ -126,7 +127,8 @@ class Backpack extends React.Component {
             'setPanelRef',
             'setHandleRef',
             'handleMore',
-            'handleSearchChange'
+            'handleSearchChange',
+            'refreshContents'
         ]);
 
         this.dropZones = {panel: null, handle: null};
@@ -148,6 +150,7 @@ class Backpack extends React.Component {
         this.shownAlert = null;
         this.unregisterSaver = registerBackpackSaver(this.handleSaveRequest);
         this.unmounted = false;
+        this.pendingRefresh = false;
 
         this.state = {
             blockDragActive: false,
@@ -189,6 +192,9 @@ class Backpack extends React.Component {
         this.shortcutTimer = setTimeout(() => {
             updateCallbacks({toggleBackpack: this.handleToggle});
         }, 0);
+        this.unsubscribeBackpackChanges = subscribeBackpackChanges(this.refreshContents);
+        window.addEventListener('focus', this.refreshContents);
+        document.addEventListener('visibilitychange', this.refreshContents);
         this.getContents();
     }
     UNSAFE_componentWillReceiveProps (nextProps) {
@@ -223,6 +229,9 @@ class Backpack extends React.Component {
         window.removeEventListener('pointercancel', this.handleResizePointerUp);
 
         if (this.unsubscribeBlockDrag) this.unsubscribeBlockDrag();
+        if (this.unsubscribeBackpackChanges) this.unsubscribeBackpackChanges();
+        window.removeEventListener('focus', this.refreshContents);
+        document.removeEventListener('visibilitychange', this.refreshContents);
         this.unregisterSaver();
         clearTimeout(this.shortcutTimer);
         clearTimeout(this.pendingBlockDropTimer);
@@ -429,6 +438,7 @@ class Backpack extends React.Component {
                     contents: [item].concat(oldState.contents.filter(existing => existing.id !== item.id))
                 }));
                 this.showAlert('backpackSaved');
+                notifyBackpackChange();
                 return true;
             })
             .catch(error => this.handleError(error));
@@ -450,6 +460,7 @@ class Backpack extends React.Component {
                     contents: oldState.contents.filter(o => o.id !== id),
                     renamingId: oldState.renamingId === id ? null : oldState.renamingId
                 }));
+                notifyBackpackChange();
                 return true;
             })
             .catch(error => this.handleError(error))
@@ -542,6 +553,7 @@ class Backpack extends React.Component {
                 loading: false,
                 contents: oldState.contents.map(i => (i.id === id ? newItem : i))
             }));
+            notifyBackpackChange();
             return true;
         } catch (error) {
             return this.handleError(error);
@@ -551,6 +563,16 @@ class Backpack extends React.Component {
     }
     canRename () {
         return this.props.host === LOCAL_API;
+    }
+    refreshContents () {
+        if (this.unmounted) return;
+        if ((!this.props.token || !this.props.username) && this.props.host !== LOCAL_API) return;
+        if (this.contentsRequest) {
+            this.pendingRefresh = true;
+            return;
+        }
+        this.pendingRefresh = false;
+        this.setState({contents: []}, () => this.getContents(this.loadAllContents));
     }
     getContents (loadAll = false) {
         if ((!this.props.token || !this.props.username) && this.props.host !== LOCAL_API) return;
@@ -597,6 +619,10 @@ class Backpack extends React.Component {
             .then(() => {
                 this.contentsRequest = null;
                 this.loadAllContents = false;
+                if (this.pendingRefresh) {
+                    this.pendingRefresh = false;
+                    this.refreshContents();
+                }
             });
     }
     handleBlockDragHook (type) {
