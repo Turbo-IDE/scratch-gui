@@ -37,6 +37,7 @@ import {DEFINITIONS as VARIABLE_MANAGER_SETTINGS} from '../../lib/variable-manag
 import {BooleanSetting, LearnMore, Setting} from './setting.jsx';
 import DebuggerBooleanSetting from './debugger-boolean-setting.jsx';
 import StageControlBooleanSetting from './stage-control-boolean-setting.jsx';
+import CoordinateBooleanSetting from './coordinate-boolean-setting.jsx';
 import ScreenshotSoundUrlSetting from './screenshot-sound-url-setting.jsx';
 import Header from './settings-header.jsx';
 import VersionControlPage from './pages/version-control-page.jsx';
@@ -103,6 +104,10 @@ const messages = defineMessages({
     headerStage: {
         defaultMessage: 'Stage',
         id: 'mw.settings.stageHeader'
+    },
+    headerCoordinates: {
+        defaultMessage: 'Coordinates',
+        id: 'mw.settings.coordinatesHeader'
     },
     headerStageOverlays: {
         defaultMessage: 'Stage Overlays',
@@ -338,6 +343,19 @@ const settingDefinitions = {
             id: 'mw.settingsModal.vanillaPaletteHelp'
         }
     },
+    advancedBlocks: {
+        label: {
+            defaultMessage: 'Advanced Blocks Mode',
+            id: 'mw.settingsModal.advancedBlocks'
+        },
+        help: {
+            defaultMessage: 'Shows advanced blocks in the palette: the min, max, clamp and pi ' +
+                'operators, the Strings category with extra text blocks, and the extendable ' +
+                'operator arrows. When off, the palette matches vanilla Scratch and blocks ' +
+                'already in the workspace keep working.',
+            id: 'mw.settingsModal.advancedBlocksHelp'
+        }
+    },
     twoColumnCategories: {
         label: {
             defaultMessage: 'Two-Column Category Menu',
@@ -441,6 +459,28 @@ const settingDefinitions = {
             defaultMessage: 'Shows a small preview popup after a stage screenshot is captured.',
             id: 'mw.settingsModal.screenshotNotificationsHelp'
         }
+    },
+    rawCoordinates: {
+        label: {
+            defaultMessage: 'Show raw x/y coordinates (no rounding)',
+            id: 'mw.settingsModal.rawCoordinates'
+        },
+        help: {
+            // eslint-disable-next-line max-len
+            defaultMessage: 'Displays the sprite\'s exact floating-point x/y on stage monitors instead of rounding to integers or 6 decimals.',
+            id: 'mw.settingsModal.rawCoordinatesHelp'
+        }
+    },
+    includeSpriteInfo: {
+        label: {
+            defaultMessage: 'Also apply to sprite info panel',
+            id: 'mw.settingsModal.includeSpriteInfo'
+        },
+        help: {
+            // eslint-disable-next-line max-len
+            defaultMessage: 'When enabled, the x/y fields in the sprite info panel also show raw values instead of rounded integers.',
+            id: 'mw.settingsModal.includeSpriteInfoHelp'
+        }
     }
 };
 
@@ -484,6 +524,7 @@ const DisableCloudVariables = createBooleanSetting('DisableCloudVariables', sett
 const UnclipPalette = createBooleanSetting('UnclipPalette', settingDefinitions.unclipPalette);
 const TwoColumnCategories = createBooleanSetting('TwoColumnCategories', settingDefinitions.twoColumnCategories);
 const VanillaPalette = createBooleanSetting('VanillaPalette', settingDefinitions.vanillaPalette);
+const AdvancedBlocks = createBooleanSetting('AdvancedBlocks', settingDefinitions.advancedBlocks);
 
 const STYLE_OPTIONS = {
     'tab-style': [
@@ -901,6 +942,27 @@ const pageConfigurations = {
                 ]
             },
             {
+                headerMessage: 'headerCoordinates',
+                settings: [
+                    {
+                        component: CoordinateBooleanSetting,
+                        props: () => ({
+                            settingId: 'raw_coordinates',
+                            label: <FormattedMessage {...settingDefinitions.rawCoordinates.label} />,
+                            help: <FormattedMessage {...settingDefinitions.rawCoordinates.help} />
+                        })
+                    },
+                    {
+                        component: CoordinateBooleanSetting,
+                        props: () => ({
+                            settingId: 'include_sprite_info',
+                            label: <FormattedMessage {...settingDefinitions.includeSpriteInfo.label} />,
+                            help: <FormattedMessage {...settingDefinitions.includeSpriteInfo.help} />
+                        })
+                    }
+                ]
+            },
+            {
                 headerMessage: 'headerStageOverlays',
                 settings: [
                     {
@@ -1003,6 +1065,13 @@ const pageConfigurations = {
                         props: props => ({
                             value: props.vanillaPalette,
                             onChange: props.onVanillaPaletteChange
+                        })
+                    },
+                    {
+                        component: AdvancedBlocks,
+                        props: props => ({
+                            value: props.advancedBlocks,
+                            onChange: props.onAdvancedBlocksChange
                         })
                     }
                 ]
@@ -1517,6 +1586,8 @@ SettingsModalComponent.propTypes = {
     onDisableCloudVariablesChange: PropTypes.func,
     vanillaPalette: PropTypes.bool,
     onVanillaPaletteChange: PropTypes.func,
+    advancedBlocks: PropTypes.bool,
+    onAdvancedBlocksChange: PropTypes.func,
     tabStyle: PropTypes.string,
     onTabStyleChange: PropTypes.func,
     tabLooks: PropTypes.string,

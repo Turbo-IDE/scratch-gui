@@ -8,6 +8,8 @@ import log from '../utils/log';
 import {initAppearanceSettings} from '../mw-appearance-settings';
 import {initStyleSettings} from '../mw-style-settings';
 import {initMenuBarLayout} from '../mw-menu-bar-layout';
+import {applyToVm as applyCoordinateSettingsToVm, onSettingChanged as onCoordinateSettingChanged}
+    from '../mw-coordinate-settings';
 
 import {
     setCloud,
@@ -321,6 +323,11 @@ const TWStateManager = function (WrappedComponent) {
             initMenuBarLayout();
             this.applyEditorDefaults();
 
+            applyCoordinateSettingsToVm(this.props.vm);
+            this.removeCoordinateSettingListener = onCoordinateSettingChanged(() => {
+                applyCoordinateSettingsToVm(this.props.vm);
+            });
+
             if (urlParams.has('fps')) {
                 const fps = parseNonNegativeURLNumber(urlParams.get('fps'));
                 if (fps === null) {
@@ -583,6 +590,7 @@ const TWStateManager = function (WrappedComponent) {
             window.removeEventListener('hashchange', this.handleHashChange);
             window.removeEventListener('popstate', this.handlePopState);
             window.removeEventListener('message', this.handleParentIdentity);
+            if (this.removeCoordinateSettingListener) this.removeCoordinateSettingListener();
         }
         applyEditorDefaults () {
             if (this.editorDefaultsApplied) {

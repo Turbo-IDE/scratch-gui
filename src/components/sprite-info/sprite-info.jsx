@@ -47,12 +47,17 @@ class SpriteInfo extends React.Component {
             this.props.name !== nextProps.name ||
             this.props.stageSize !== nextProps.stageSize ||
             this.props.visible !== nextProps.visible ||
+            this.props.rawCoordinates !== nextProps.rawCoordinates ||
             this.props.intl.locale !== nextProps.intl.locale ||
-            // Only update these if rounded value has changed
+            // Only update these if rounded value has changed (exact compare in raw mode)
             Math.round(this.props.direction) !== Math.round(nextProps.direction) ||
             Math.round(this.props.size) !== Math.round(nextProps.size) ||
-            Math.round(this.props.x) !== Math.round(nextProps.x) ||
-            Math.round(this.props.y) !== Math.round(nextProps.y)
+            (this.props.rawCoordinates ?
+                this.props.x !== nextProps.x :
+                Math.round(this.props.x) !== Math.round(nextProps.x)) ||
+            (this.props.rawCoordinates ?
+                this.props.y !== nextProps.y :
+                Math.round(this.props.y) !== Math.round(nextProps.y))
         );
     }
     render () {
@@ -117,7 +122,8 @@ class SpriteInfo extends React.Component {
                         placeholder="x"
                         tabIndex="0"
                         type="number"
-                        value={this.props.disabled ? '' : Math.round(this.props.x)}
+                        value={this.props.disabled ? '' :
+                            (this.props.rawCoordinates ? this.props.x : Math.round(this.props.x))}
                         onSubmit={this.props.onChangeX}
                     />
                 </Label>
@@ -140,7 +146,8 @@ class SpriteInfo extends React.Component {
                         placeholder="y"
                         tabIndex="0"
                         type="number"
-                        value={this.props.disabled ? '' : Math.round(this.props.y)}
+                        value={this.props.disabled ? '' :
+                            (this.props.rawCoordinates ? this.props.y : Math.round(this.props.y))}
                         onSubmit={this.props.onChangeY}
                     />
                 </Label>
@@ -254,6 +261,7 @@ SpriteInfo.propTypes = {
     onChangeY: PropTypes.func,
     onClickNotVisible: PropTypes.func,
     onClickVisible: PropTypes.func,
+    rawCoordinates: PropTypes.bool,
     rotationStyle: PropTypes.string,
     size: PropTypes.oneOfType([
         PropTypes.string,

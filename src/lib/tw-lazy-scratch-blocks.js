@@ -1,5 +1,6 @@
 import {blockMessages} from '../generated/editor-locales/index.js';
 import {getVanillaPalette} from './mw-vanilla-palette';
+import {getHideOperatorArrows} from './mw-operator-arrows';
 import {applyCatBlocksToLoadedBlockly} from './mw-cat-blocks';
 import {installTwoColumnCategories} from './mw-two-column-categories';
 import {installSteadySvgResize} from './mw-svg-resize';
@@ -27,7 +28,7 @@ const set = ScratchBlocks => {
     try {
         const operatorUtils = _ScratchBlocks.ScratchBlocks && _ScratchBlocks.ScratchBlocks.OperatorUtils;
         if (operatorUtils) {
-            operatorUtils.arrowsHidden = localStorage.getItem('mw:hide-operator-arrows') === 'true';
+            operatorUtils.arrowsHidden = getHideOperatorArrows();
         }
     } catch (e) {
         // ignore

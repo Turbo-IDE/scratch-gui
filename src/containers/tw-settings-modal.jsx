@@ -12,6 +12,7 @@ import {getStyleSetting, getStyleSettings, setStyleSetting} from '../lib/mw-styl
 import {applyTheme} from '../lib/themes/themePersistance';
 import {getHideOperatorArrows, setHideOperatorArrows} from '../lib/mw-operator-arrows';
 import {getVanillaPalette, setVanillaPalette} from '../lib/mw-vanilla-palette';
+import {getAdvancedBlocks, setAdvancedBlocks} from '../lib/mw-advanced-blocks';
 import {getTwoColumnCategories, setTwoColumnCategories} from '../lib/mw-two-column-categories';
 import {
     getDisableCompiler, setDisableCompiler,
@@ -29,6 +30,7 @@ class UsernameModal extends React.Component {
             storeThemeInProject: localStorage.getItem('mw:store-theme-in-project') === 'true',
             hideOperatorArrows: getHideOperatorArrows(),
             vanillaPalette: getVanillaPalette(),
+            advancedBlocks: getAdvancedBlocks(),
             disableCompiler: getDisableCompiler(),
             disableCloudVariables: getDisableCloudVariables(),
             squareStageCorners: getAppearanceSetting('square-stage-corners'),
@@ -58,6 +60,7 @@ class UsernameModal extends React.Component {
             'handleStoreThemeInProjectChange',
             'handleHideOperatorArrowsChange',
             'handleVanillaPaletteChange',
+            'handleAdvancedBlocksChange',
             'handleSquareStageCornersChange',
             'handleHideDeleteButtonChange',
             'handleHideExtensionButtonChange',
@@ -206,6 +209,11 @@ class UsernameModal extends React.Component {
         setVanillaPalette(e.target.checked);
     }
 
+    handleAdvancedBlocksChange (e) {
+        this.setState({advancedBlocks: e.target.checked});
+        setAdvancedBlocks(e.target.checked);
+    }
+
     setAppearance_ (stateKey, id, checked) {
         this.setState({[stateKey]: checked});
         setAppearanceSetting(id, checked);
@@ -293,6 +301,8 @@ class UsernameModal extends React.Component {
                 hideOperatorArrows={this.state.hideOperatorArrows}
                 onVanillaPaletteChange={this.handleVanillaPaletteChange}
                 vanillaPalette={this.state.vanillaPalette}
+                onAdvancedBlocksChange={this.handleAdvancedBlocksChange}
+                advancedBlocks={this.state.advancedBlocks}
                 onSquareStageCornersChange={this.handleSquareStageCornersChange}
                 squareStageCorners={this.state.squareStageCorners}
                 onHideDeleteButtonChange={this.handleHideDeleteButtonChange}

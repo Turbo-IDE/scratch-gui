@@ -1,12 +1,14 @@
 import VMScratchBlocks from './tw-lazy-scratch-blocks';
+import {getAdvancedBlocks} from './mw-advanced-blocks';
 
 const STORAGE_KEY = 'mw:hide-operator-arrows';
 
 const getHideOperatorArrows = () => {
     try {
-        return localStorage.getItem(STORAGE_KEY) === 'true';
+        const hideOperatorArrows = localStorage.getItem(STORAGE_KEY) === 'true';
+        return hideOperatorArrows || !getAdvancedBlocks();
     } catch (err) {
-        return false;
+        return !getAdvancedBlocks();
     }
 };
 

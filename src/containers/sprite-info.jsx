@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import SpriteInfoComponent from '../components/sprite-info/sprite-info.jsx';
+import {getSetting} from '../lib/mw-coordinate-settings';
 
 class SpriteInfo extends React.Component {
     constructor (props) {
@@ -24,6 +25,7 @@ class SpriteInfo extends React.Component {
         return (
             <SpriteInfoComponent
                 {...this.props}
+                rawCoordinates={getSetting('raw_coordinates') && getSetting('include_sprite_info')}
                 onClickNotVisible={this.handleClickNotVisible}
                 onClickVisible={this.handleClickVisible}
             />

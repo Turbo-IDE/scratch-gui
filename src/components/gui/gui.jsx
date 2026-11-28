@@ -1647,6 +1647,7 @@ const GUIComponent = props => {
                                 visible={extensionLibraryVisible}
                                 onRequestClose={onRequestCloseExtensionLibrary}
                                 onOpenCustomExtensionModal={onOpenCustomExtensionModal}
+                                onOpenExtensionStore={onOpenExtensionStore}
                                 onEnableProcedureReturns={handleEnableProcedureReturns}
                             />
                         </IsolatedPanel>

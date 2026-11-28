@@ -1,6 +1,7 @@
 import LazyScratchBlocks from './tw-lazy-scratch-blocks';
 import {defaultBlockColors} from './themes';
 import {getVanillaPalette} from './mw-vanilla-palette';
+import {getAdvancedBlocks} from './mw-advanced-blocks';
 import {MULTIPLAYER_ENABLED} from './mistwarp-games/config.js';
 import {applyCategoryOrder} from './mw-category-order';
 
@@ -605,8 +606,19 @@ const sensing = function (isInitialSetup, isStage, targetId, colors, vanilla) {
     `;
 };
 
-const operators = function (isInitialSetup, isStage, targetId, colors, vanilla) {
+const operators = function (isInitialSetup, isStage, targetId, colors, vanilla, advanced) {
     // Note: the category's secondaryColour matches up with the blocks' tertiary color, both used for border color.
+    const apple = translate('OPERATORS_JOIN_APPLE', 'apple');
+    const banana = translate('OPERATORS_JOIN_BANANA', 'banana');
+    const letter = translate('OPERATORS_LETTEROF_APPLE', 'a');
+    const text = (name, value) => `
+        <value name="${name}">
+            <shadow type="text"><field name="TEXT">${value}</field></shadow>
+        </value>`;
+    const number = (name, value) => `
+        <value name="${name}">
+            <shadow type="math_whole_number"><field name="NUM">${value}</field></shadow>
+        </value>`;
     return `
     <category
         name="%{BKY_CATEGORY_OPERATORS}"
@@ -661,7 +673,7 @@ const operators = function (isInitialSetup, isStage, targetId, colors, vanilla) 
                 </shadow>
             </value>
         </block>
-        ${vanilla ? '' : `
+        ${(!advanced || vanilla) ? '' : `
         <block type="operator_min">
             <value name="NUM1"><shadow type="math_number"><field name="NUM"/></shadow></value>
             <value name="NUM2"><shadow type="math_number"><field name="NUM"/></shadow></value>
@@ -759,12 +771,30 @@ const operators = function (isInitialSetup, isStage, targetId, colors, vanilla) 
             </value>
         </block>
         ${categorySeparator}
-        <block type="operator_pi"/>
+        ${(advanced && !vanilla) ? '<block type="operator_pi"/>' : ''}
+        ${(!advanced && !isInitialSetup) ? `
+        <block type="operator_join">
+            ${text('STRING1', `${apple} `)}
+            ${text('STRING2', banana)}
+        </block>
+        <block type="operator_letter_of">
+            ${number('LETTER', 1)}
+            ${text('STRING', apple)}
+        </block>
+        <block type="operator_length">${text('STRING', apple)}</block>
+        <block type="operator_contains" id="operator_contains">
+            ${text('STRING1', apple)}
+            ${text('STRING2', letter)}
+        </block>
+        ` : ''}
     </category>
     `;
 };
 
-const strings = function (isInitialSetup, isStage, targetId, colors, vanilla) {
+const strings = function (isInitialSetup, isStage, targetId, colors, vanilla, advanced) {
+    if (!(advanced && !vanilla)) {
+        return '';
+    }
     const apple = translate('OPERATORS_JOIN_APPLE', 'apple');
     const banana = translate('OPERATORS_JOIN_BANANA', 'banana');
     const letter = translate('OPERATORS_LETTEROF_APPLE', 'a');
@@ -956,6 +986,7 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
     categoryOrder = []) {
     isStage = isInitialSetup || isStage;
     const vanilla = getVanillaPalette();
+    const advanced = getAdvancedBlocks();
     const gap = [categorySeparator];
 
     costumeName = xmlEscape(costumeName);
@@ -982,8 +1013,8 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
     const controlXML = moveCategory('control') || control(isInitialSetup, isStage, targetId, colors.control, vanilla);
     const sensingXML = moveCategory('sensing') || sensing(isInitialSetup, isStage, targetId, colors.sensing, vanilla);
     const operatorsXML = moveCategory('operators') ||
-        operators(isInitialSetup, isStage, targetId, colors.operators, vanilla);
-    const stringsXML = strings(isInitialSetup, isStage, targetId, colors.strings, vanilla);
+        operators(isInitialSetup, isStage, targetId, colors.operators, vanilla, advanced);
+    const stringsXML = strings(isInitialSetup, isStage, targetId, colors.strings, vanilla, advanced);
     const variablesXML = moveCategory('data') || variables(isInitialSetup, isStage, targetId, colors.data);
     const myBlocksXML = moveCategory('procedures') || myBlocks(isInitialSetup, isStage, targetId, colors.more);
 
@@ -1007,7 +1038,7 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
         {id: 'control', xml: controlXML},
         {id: 'sensing', xml: sensingXML},
         {id: 'operators', xml: operatorsXML},
-        {id: 'mwStrings', xml: stringsXML},
+        ...(stringsXML ? [{id: 'mwStrings', xml: stringsXML}] : []),
         {id: 'variables', xml: variablesXML},
         {id: 'myBlocks', xml: myBlocksXML},
         ...categoriesXML

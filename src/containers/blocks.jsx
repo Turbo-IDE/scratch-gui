@@ -20,6 +20,8 @@ import DropAreaHOC from '../lib/components/drop-area-hoc.jsx';
 import DragConstants from '../lib/constants/drag-constants';
 import SettingsStore from '../addons/settings-store-singleton';
 import {VANILLA_PALETTE_CHANGED} from '../lib/mw-vanilla-palette';
+import {ADVANCED_BLOCKS_CHANGED} from '../lib/mw-advanced-blocks';
+import {applyHideOperatorArrows, getHideOperatorArrows} from '../lib/mw-operator-arrows';
 import {CATEGORY_ORDER_CHANGED, getCategoryOrder} from '../lib/mw-category-order';
 import {LoadingState} from '../reducers/project-state';
 import installCategoryDrag from '../lib/mw-category-drag';
@@ -209,6 +211,7 @@ class Blocks extends React.Component {
     componentDidMount () {
         SettingsStore.addEventListener('setting-changed', this.handleAddonSettingChanged);
         window.addEventListener(VANILLA_PALETTE_CHANGED, this.handleToolboxPreferenceChanged);
+        window.addEventListener(ADVANCED_BLOCKS_CHANGED, this.handleToolboxPreferenceChanged);
         window.addEventListener(CATEGORY_ORDER_CHANGED, this.handleToolboxPreferenceChanged);
         window.addEventListener(CAT_BLOCKS_CHANGED, this.handleCatBlocksChanged);
         window.addEventListener(TWO_COLUMN_CATEGORIES_CHANGED, this.handleTwoColumnCategoriesChanged);
@@ -472,6 +475,7 @@ class Blocks extends React.Component {
         clearTimeout(this.collabRefreshTimer);
         SettingsStore.removeEventListener('setting-changed', this.handleAddonSettingChanged);
         window.removeEventListener(VANILLA_PALETTE_CHANGED, this.handleToolboxPreferenceChanged);
+        window.removeEventListener(ADVANCED_BLOCKS_CHANGED, this.handleToolboxPreferenceChanged);
         window.removeEventListener(CATEGORY_ORDER_CHANGED, this.handleToolboxPreferenceChanged);
         window.removeEventListener(CAT_BLOCKS_CHANGED, this.handleCatBlocksChanged);
         window.removeEventListener(TWO_COLUMN_CATEGORIES_CHANGED, this.handleTwoColumnCategoriesChanged);
@@ -660,6 +664,11 @@ class Blocks extends React.Component {
         const toolboxXML = this.getToolboxXML();
         if (toolboxXML) {
             this.props.updateToolboxState(toolboxXML);
+        }
+        try {
+            applyHideOperatorArrows(getHideOperatorArrows());
+        } catch (e) {
+            // ignore
         }
     }
 

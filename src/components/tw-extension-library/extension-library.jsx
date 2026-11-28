@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import classNames from 'classnames';
 import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
-import {PackagePlus, Search} from 'lucide-react';
+import {PackagePlus, Search, Store} from 'lucide-react';
 
 import Modal from '../../containers/windowed-modal.jsx';
 import {
@@ -64,6 +64,11 @@ const messages = defineMessages({
         id: 'mw.extensionStore.loading',
         defaultMessage: 'Loading the Extensions Store…',
         description: 'Status shown while the Extensions Store catalog is loading'
+    },
+    visitStore: {
+        id: 'mw.extensionStore.visit',
+        defaultMessage: 'Visit Extension Store',
+        description: 'Button in the extension library sidebar that opens the Extensions Store'
     }
 });
 
@@ -292,6 +297,7 @@ class TWExtensionLibrary extends React.Component {
             onRequestClose,
             onItemSelected,
             onPublish,
+            onOpenExtensionStore,
             storeError,
             storeLoading,
             storeOnly
@@ -341,6 +347,21 @@ class TWExtensionLibrary extends React.Component {
                         <ModalSidebar
                             ariaLabel={title}
                             width="wide"
+                            footer={onOpenExtensionStore ? (
+                                <button
+                                    className={styles.storeLink}
+                                    onClick={onOpenExtensionStore}
+                                    type="button"
+                                >
+                                    <Store
+                                        className={styles.storeLinkIcon}
+                                        size={18}
+                                    />
+                                    <span className={styles.storeLinkLabel}>
+                                        {intl.formatMessage(messages.visitStore)}
+                                    </span>
+                                </button>
+                            ) : null}
                         >
                             <ModalSidebarCollapsibleGroup label={intl.formatMessage(messages.groupLabel)}>
                                 {sidebarTags.map(tag => (
@@ -477,6 +498,7 @@ TWExtensionLibrary.propTypes = {
     title: PropTypes.string,
     onItemSelected: PropTypes.func.isRequired,
     onPublish: PropTypes.func,
+    onOpenExtensionStore: PropTypes.func,
     storeError: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     storeLoading: PropTypes.bool,
     storeOnly: PropTypes.bool,

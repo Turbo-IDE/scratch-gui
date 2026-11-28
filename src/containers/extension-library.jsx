@@ -6,6 +6,7 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import log from '../lib/utils/log';
 import {connect} from 'react-redux';
 import {showStandardAlert} from '../reducers/alerts';
+import {closeExtensionLibrary, openExtensionStore} from '../reducers/modals';
 
 import extensionLibraryContent, {
     galleryError,
@@ -448,6 +449,7 @@ class ExtensionLibrary extends React.PureComponent {
                         this.state.gallery.marketplaceError :
                         this.state.galleryError}
                     onPublish={this.handleOpenSubmission}
+                    onOpenExtensionStore={this.props.onOpenExtensionStore}
                     onItemSelected={this.handleItemSelect}
                     onRequestClose={this.props.onRequestClose}
                 />
@@ -573,6 +575,7 @@ ExtensionLibrary.propTypes = {
     onCategorySelected: PropTypes.func,
     onEnableProcedureReturns: PropTypes.func,
     onOpenCustomExtensionModal: PropTypes.func,
+    onOpenExtensionStore: PropTypes.func,
     onRequestClose: PropTypes.func,
     onShowExtensionError: PropTypes.func.isRequired,
     storeOnly: PropTypes.bool,
@@ -581,7 +584,11 @@ ExtensionLibrary.propTypes = {
 };
 
 const mapDispatchToProps = dispatch => ({
-    onShowExtensionError: () => dispatch(showStandardAlert('extensionLoadError'))
+    onShowExtensionError: () => dispatch(showStandardAlert('extensionLoadError')),
+    onOpenExtensionStore: () => {
+        dispatch(closeExtensionLibrary());
+        dispatch(openExtensionStore());
+    }
 });
 
 export default injectIntl(connect(null, mapDispatchToProps)(ExtensionLibrary));

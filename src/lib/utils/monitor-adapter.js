@@ -28,8 +28,9 @@ export default function ({id, spriteName, opcode, params, value, vm}) {
         label = `${spriteName}: ${label}`;
     }
 
-    // If value is a number, round it to six decimal places
-    if (typeof value === 'number') {
+    // If value is a number, round it to six decimal places (unless raw mode is on)
+    if (typeof value === 'number' &&
+        !(vm && vm.runtime && vm.runtime.showRawCoordinates)) {
         value = Number(value.toFixed(6));
     }
 
