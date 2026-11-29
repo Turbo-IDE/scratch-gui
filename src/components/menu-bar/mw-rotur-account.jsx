@@ -13,23 +13,37 @@ import Avatar from '../mw-avatar/avatar.jsx';
 import ChevronDown from './ChevronDown.jsx';
 import menuBarStyles from './menu-bar.css';
 import accountNavStyles from './account-nav.css';
-import {getRoturSessionApi} from '../../lib/rotur/session-api.js';
 import {
     openAccountMenu,
     closeAccountMenu,
     accountMenuOpen
 } from '../../reducers/menus.js';
-import {openRoturLoginModal, openSettingsModal} from '../../reducers/modals.js';
+import {openSettingsModal} from '../../reducers/modals.js';
 import communityEnabled from '../../lib/community/enabled.js';
 import {hasRotur} from '../../lib/rotur/availability.js';
 
-const logout = onLogout => {
-    if (onLogout) {
-        onLogout();
-        return;
-    }
-    const api = getRoturSessionApi();
-    if (api && api.logout) api.logout();
+const ACCOUNTS_URL = 'https://accounts.turboshare.org.uk';
+
+const studioHomeUrl = () => `${window.location.origin}/`;
+
+const redirectToAccounts = (target, params) => {
+    const url = new URL(target);
+    Object.keys(params).forEach(key => url.searchParams.set(key, params[key]));
+    window.location.href = url.href;
+};
+
+const signInRedirect = () => {
+    redirectToAccounts(`${ACCOUNTS_URL}/`, {
+        tab: 'login',
+        redirect: window.location.href
+    });
+};
+
+const signOutRedirect = () => {
+    redirectToAccounts(`${ACCOUNTS_URL}/`, {
+        action: 'logout',
+        redirect: studioHomeUrl()
+    });
 };
 
 const getAdminLabel = (openReports, openErrors) => {
@@ -54,26 +68,43 @@ const getAdminLabel = (openReports, openErrors) => {
 };
 
 const RoturAccount = props => {
+    const displayName = props.usernameOverride || props.username;
+    // True when the shown identity comes from the main page (cosmetic), not Rotur.
+    const cosmetic = Boolean(props.usernameOverride) && !props.username;
+
     const handleSwitchAccount = React.useCallback(() => {
         props.onCloseMenu();
-        logout(props.onLogout);
-        props.onOpenLogin();
+        if (props.onLogout) {
+            props.onLogout();
+            if (props.onOpenLogin) props.onOpenLogin();
+            return;
+        }
+        signOutRedirect();
     }, [props.onCloseMenu, props.onLogout, props.onOpenLogin]);
+
+    const handleLogout = React.useCallback(() => {
+        props.onCloseMenu();
+        if (props.onLogout) {
+            props.onLogout();
+            return;
+        }
+        signOutRedirect();
+    }, [props.onCloseMenu, props.onLogout]);
 
     const handleOpenSettings = React.useCallback(() => {
         props.onCloseMenu();
         props.onOpenSettings();
     }, [props.onCloseMenu, props.onOpenSettings]);
 
-    const handleLogout = React.useCallback(() => {
+    const handleProfile = React.useCallback(() => {
         props.onCloseMenu();
-        logout(props.onLogout);
-    }, [props.onCloseMenu, props.onLogout]);
+        window.location.href = 'https://turboshare.org.uk/';
+    }, [props.onCloseMenu]);
 
     // The desktop app has no Rotur, so nobody signs in.
     if (!hasRotur()) return null;
 
-    if (!props.username) {
+    if (!displayName) {
         return (
             <button
                 type="button"
@@ -82,11 +113,11 @@ const RoturAccount = props => {
                     menuBarStyles.hoverable,
                     accountNavStyles.loginButton
                 )}
-                onClick={props.onOpenLogin}
+                onClick={props.onOpenLogin || signInRedirect}
             >
                 <FormattedMessage
                     defaultMessage="Sign in"
-                    description="Menu bar item to open Rotur login when signed out"
+                    description="Menu bar item to sign in with a TurboShare account"
                     id="mw.rotur.menuBar.login"
                 />
             </button>
@@ -102,21 +133,20 @@ const RoturAccount = props => {
         }
     };
 
-
     return (
         <MenuLabel
-            ariaLabel={props.username}
+            ariaLabel={displayName}
             open={props.menuOpen}
             onOpen={props.onOpenMenu}
             onClose={props.onCloseMenu}
         >
             <Avatar
                 className={accountNavStyles.avatar}
-                username={props.username}
+                username={displayName}
                 size={32}
             />
             <span className={accountNavStyles.profileName}>
-                {props.username}
+                {displayName}
             </span>
             <ChevronDown size={8} />
             <MenuBarMenu
@@ -124,15 +154,50 @@ const RoturAccount = props => {
                 open={props.menuOpen}
                 place={props.isRtl ? 'right' : 'left'}
             >
-                <MenuItemContainer onClick={go(`/users/${encodeURIComponent(props.username)}`)}>
-                    <User />
-                    <FormattedMessage
-                        defaultMessage="Profile"
-                        description="Text to link to my user profile, in the account navigation menu"
-                        id="gui.accountMenu.profile"
-                    />
-                </MenuItemContainer>
-                {props.showEditorItems ? null : (
+                {cosmetic ? (
+                    <React.Fragment>
+                        <MenuItemContainer
+                            onClick={handleProfile}
+                        >
+                            <User />
+                            <FormattedMessage
+                                defaultMessage="My profile"
+                                description="Account menu item linking to the TurboShare profile"
+                                id="mw.rotur.accountMenu.profile"
+                            />
+                        </MenuItemContainer>
+                        {props.showEditorItems && props.onOpenSettings ? (
+                            <MenuItemContainer onClick={handleOpenSettings}>
+                                <Settings />
+                                <FormattedMessage
+                                    defaultMessage="Settings"
+                                    description="Text to link to settings, in the account navigation menu"
+                                    id="mw.rotur.accountMenu.settings"
+                                />
+                            </MenuItemContainer>
+                        ) : null}
+                    </React.Fragment>
+                ) : (
+                    <MenuItemContainer onClick={go(`/users/${encodeURIComponent(displayName)}`)}>
+                        <User />
+                        <FormattedMessage
+                            defaultMessage="Profile"
+                            description="Text to link to my user profile, in the account navigation menu"
+                            id="gui.accountMenu.profile"
+                        />
+                    </MenuItemContainer>
+                )}
+                {cosmetic ? null : (props.showEditorItems && props.onOpenSettings ? (
+                    <MenuItemContainer onClick={handleOpenSettings}>
+                        <Settings />
+                        <FormattedMessage
+                            defaultMessage="Settings"
+                            description="Text to link to settings, in the Rotur account navigation menu"
+                            id="mw.rotur.accountMenu.settings"
+                        />
+                    </MenuItemContainer>
+                ) : null)}
+                {cosmetic ? null : (props.showEditorItems ? null : (
                     <React.Fragment>
                         <MenuItemContainer onClick={go('/leaderboard')}>
                             <Trophy />
@@ -157,18 +222,8 @@ const RoturAccount = props => {
                             </MenuItemContainer>
                         ) : null}
                     </React.Fragment>
-                )}
-                {props.showEditorItems && props.onOpenSettings ? (
-                    <MenuItemContainer onClick={handleOpenSettings}>
-                        <Settings />
-                        <FormattedMessage
-                            defaultMessage="Settings"
-                            description="Text to link to settings, in the Rotur account navigation menu"
-                            id="mw.rotur.accountMenu.settings"
-                        />
-                    </MenuItemContainer>
-                ) : null}
-                {props.showEditorItems && !communityEnabled ? null : (
+                ))}
+                {cosmetic ? null : (props.showEditorItems && !communityEnabled ? null : (
                     <MenuItemContainer onClick={go('/settings')}>
                         {props.showEditorItems ? <UserCog /> : <Settings />}
                         {props.showEditorItems ? (
@@ -185,7 +240,7 @@ const RoturAccount = props => {
                             />
                         )}
                     </MenuItemContainer>
-                )}
+                ))}
                 <MenuSection>
                     <MenuItemContainer
                         onClick={handleSwitchAccount}
@@ -193,7 +248,7 @@ const RoturAccount = props => {
                         <Users />
                         <FormattedMessage
                             defaultMessage="Switch account"
-                            description="Account menu item that signs out and opens the Rotur auth page"
+                            description="Account menu item that signs out and opens the TurboShare login page"
                             id="mw.rotur.accountMenu.switchAccount"
                         />
                     </MenuItemContainer>
@@ -219,13 +274,14 @@ RoturAccount.propTypes = {
     menuOpen: PropTypes.bool,
     onCloseMenu: PropTypes.func.isRequired,
     onLogout: PropTypes.func,
-    onOpenLogin: PropTypes.func.isRequired,
+    onOpenLogin: PropTypes.func,
     onOpenMenu: PropTypes.func.isRequired,
     onOpenSettings: PropTypes.func,
     openReports: PropTypes.number,
     openErrors: PropTypes.number,
     showEditorItems: PropTypes.bool,
-    username: PropTypes.string
+    username: PropTypes.string,
+    usernameOverride: PropTypes.string
 };
 
 RoturAccount.defaultProps = {
@@ -238,11 +294,11 @@ RoturAccount.defaultProps = {
 const mapStateToProps = state => ({
     isRtl: state.locales.isRtl,
     menuOpen: accountMenuOpen(state),
-    username: state.scratchGui.rotur.username
+    username: state.scratchGui.rotur.username,
+    usernameOverride: state.scratchGui.rotur.usernameOverride
 });
 
 const mapDispatchToProps = dispatch => ({
-    onOpenLogin: () => dispatch(openRoturLoginModal()),
     onOpenMenu: () => dispatch(openAccountMenu()),
     onCloseMenu: () => dispatch(closeAccountMenu()),
     onOpenSettings: () => dispatch(openSettingsModal())

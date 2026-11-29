@@ -673,6 +673,13 @@ const TWStateManager = function (WrappedComponent) {
                 this.props.onSetUsername(name);
                 return;
             }
+            if (this.props.usernameOverride) {
+                // Cosmetic TurboShare identity from the main page: show it as-is
+                // without falling back to a random Guest name.
+                this.doNotPersistUsername = this.props.usernameOverride;
+                this.props.onSetUsername(this.props.usernameOverride);
+                return;
+            }
             const nickname = getLocalStorage(USERNAME_KEY);
             this.props.onSetUsername(nickname === null ? generateRandomUsername() : nickname);
         }

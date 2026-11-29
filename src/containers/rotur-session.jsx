@@ -23,6 +23,7 @@ import {watchTier} from '../community/tier-watch.js';
 import {getProject as getMistWarpProject, request as mistWarpRequest} from '../lib/community/api.js';
 import {setMinorAccount} from '../lib/minor-account.js';
 import {setRoturSessionApi} from '../lib/rotur/session-api.js';
+import {initAccountIdentity} from '../lib/mw/account-identity.js';
 import {
     setRoturStatus,
     setRoturUser,
@@ -71,6 +72,9 @@ class RoturSession extends React.Component {
 
     componentDidMount () {
         this.editingSince = Date.now();
+        // Cosmetic TurboShare identity from the main page (cookie/param only).
+        const accountUsername = initAccountIdentity();
+        if (accountUsername) this.props.onSetUsernameOverride(accountUsername);
         if (this.props.roturUsername) setAuthorName(this.props.roturUsername);
         this.syncProjectAuthor();
         setRoturSessionApi({
