@@ -149,6 +149,7 @@ class ActionMenu extends React.Component {
             img: mainImg,
             title: mainTitle,
             moreButtons,
+            moreButtonTheme,
             tooltipPlace,
             onClick
         } = this.props;
@@ -195,7 +196,9 @@ class ActionMenu extends React.Component {
                     ref={this.tooltipRefs[0]}
                 />
                 <div
-                    className={styles.moreButtonsOuter}
+                    className={classNames(styles.moreButtonsOuter, {
+                        [styles.lightMoreButtonsOuter]: moreButtonTheme === 'light'
+                    })}
                     aria-hidden={!this.state.isOpen}
                 >
                     <div className={styles.moreButtons}>
@@ -210,7 +213,8 @@ class ActionMenu extends React.Component {
                                         type="button"
                                         aria-label={title}
                                         className={classNames(styles.button, styles.moreButton, {
-                                            [styles.comingSoon]: isComingSoon
+                                            [styles.comingSoon]: isComingSoon,
+                                            [styles.lightMoreButton]: moreButtonTheme === 'light'
                                         })}
                                         data-tooltip-content={title}
                                         data-tooltip-id={tooltipId}
@@ -278,8 +282,13 @@ ActionMenu.propTypes = {
         fileMultiple: PropTypes.bool // Optional, only for file upload
     })),
     onClick: PropTypes.func.isRequired,
+    moreButtonTheme: PropTypes.oneOf(['dark', 'light']),
     title: PropTypes.node.isRequired,
     tooltipPlace: PropTypes.string
+};
+
+ActionMenu.defaultProps = {
+    moreButtonTheme: 'dark'
 };
 
 export default ActionMenu;

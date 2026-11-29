@@ -13,7 +13,7 @@ import styles from './sprite-selector.css';
 
 import spriteIcon from '../action-menu/icon--sprite.svg';
 
-import {Upload, Paintbrush, Sparkles, Search} from 'lucide-react';
+import {Upload, Paintbrush, Sparkles, Store} from 'lucide-react';
 
 const messages = defineMessages({
     addSpriteFromLibrary: {
@@ -35,6 +35,11 @@ const messages = defineMessages({
         id: 'gui.spriteSelector.addSpriteFromFile',
         description: 'Button to add a sprite in the target pane from file',
         defaultMessage: 'Upload Sprite'
+    },
+    assetStore: {
+        id: 'gui.spriteSelector.assetStore',
+        description: 'Button to open the asset store in the target pane',
+        defaultMessage: 'Asset store'
     }
 });
 
@@ -56,6 +61,7 @@ const SpriteSelectorComponent = function (props) {
         onExportSprite,
         onFileUploadClick,
         onNewSpriteClick,
+        onOpenAssetStore,
         onPaintSpriteClick,
         onSelectSprite,
         onSpriteUpload,
@@ -131,11 +137,12 @@ const SpriteSelectorComponent = function (props) {
                         img: Paintbrush,
                         onClick: onPaintSpriteClick // TODO need real function for this
                     }, {
-                        title: intl.formatMessage(messages.addSpriteFromLibrary),
-                        img: Search,
-                        onClick: onNewSpriteClick
+                        title: intl.formatMessage(messages.assetStore),
+                        img: Store,
+                        onClick: onOpenAssetStore
                     }
                 ]}
+                moreButtonTheme="light"
                 title={intl.formatMessage(messages.addSpriteFromLibrary)}
                 tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
                 onClick={onNewSpriteClick}
@@ -164,6 +171,7 @@ SpriteSelectorComponent.propTypes = {
     onExportSprite: PropTypes.func,
     onFileUploadClick: PropTypes.func,
     onNewSpriteClick: PropTypes.func,
+    onOpenAssetStore: PropTypes.func,
     onPaintSpriteClick: PropTypes.func,
     onSelectSprite: PropTypes.func,
     onSpriteUpload: PropTypes.func,

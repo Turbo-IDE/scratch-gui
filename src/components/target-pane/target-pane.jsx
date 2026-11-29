@@ -35,6 +35,7 @@ const TargetPane = ({
     onExportSprite,
     onFileUploadClick,
     onNewSpriteClick,
+    onOpenAssetStore,
     onPaintSpriteClick,
     onRequestCloseSpriteLibrary,
     onSelectSprite,
@@ -74,6 +75,7 @@ const TargetPane = ({
             onExportSprite={onExportSprite}
             onFileUploadClick={onFileUploadClick}
             onNewSpriteClick={onNewSpriteClick}
+            onOpenAssetStore={onOpenAssetStore}
             onPaintSpriteClick={onPaintSpriteClick}
             onSelectSprite={onSelectSprite}
             onSpriteUpload={onSpriteUpload}
@@ -149,6 +151,7 @@ TargetPane.propTypes = {
     onExportSprite: PropTypes.func,
     onFileUploadClick: PropTypes.func,
     onNewSpriteClick: PropTypes.func,
+    onOpenAssetStore: PropTypes.func,
     onPaintSpriteClick: PropTypes.func,
     onRequestCloseExtensionLibrary: PropTypes.func,
     onRequestCloseSpriteLibrary: PropTypes.func,

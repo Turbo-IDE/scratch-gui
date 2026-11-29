@@ -11,7 +11,7 @@ import addSoundFromLibraryIcon from '../components/asset-panel/icon--add-sound-l
 import addSoundFromRecordingIcon from '../components/asset-panel/icon--add-sound-record.svg';
 import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
 import surpriseIcon from '../components/action-menu/icon--surprise.svg';
-import searchIcon from '../components/action-menu/icon--search.svg';
+import {Store} from 'lucide-react';
 
 import RecordModal from './record-modal.jsx';
 import SoundEditor from './sound-editor.jsx';
@@ -67,7 +67,7 @@ const messages = defineMessages({
         id: 'gui.soundTab.addSound'
     },
     browseAssetStore: {
-        defaultMessage: 'Asset Store',
+        defaultMessage: 'Asset store',
         description: 'Button to browse the TurboShare asset store from the sound menu',
         id: 'gui.soundTab.browseAssetStore'
     }
@@ -314,10 +314,6 @@ class SoundTab extends React.Component {
                     img: addSoundFromLibraryIcon,
                     onClick: onNewSoundFromLibraryClick
                 }, {
-                    title: intl.formatMessage(messages.browseAssetStore),
-                    img: searchIcon,
-                    onClick: this.props.onOpenAssetStore
-                }, {
                     title: intl.formatMessage(messages.fileUploadSound),
                     img: fileUploadIcon,
                     onClick: this.handleFileUploadClick,
@@ -333,6 +329,10 @@ class SoundTab extends React.Component {
                     title: intl.formatMessage(messages.recordSound),
                     img: addSoundFromRecordingIcon,
                     onClick: onNewSoundFromRecordingClick
+                }, {
+                    title: intl.formatMessage(messages.browseAssetStore),
+                    img: Store,
+                    onClick: this.props.onOpenAssetStore
                 }] : []}
                 dragType={DragConstants.SOUND}
                 isRtl={isRtl}

@@ -118,6 +118,20 @@ button::-moz-focus-inner {
     background: $looks-secondary-dark;
 }
 
+.light-more-buttons-outer {
+    background: $ui-white;
+}
+
+.light-more-button {
+    background: $ui-white;
+    color: $text-primary;
+}
+
+.light-more-button:hover {
+    background: $ui-white;
+    filter: brightness(.94);
+}
+
 .more-icon {
     width: calc($more-button-size - 1rem);
     height: calc($more-button-size - 1rem);

@@ -6,7 +6,8 @@ import {intlShape, injectIntl} from 'react-intl';
 
 import {
     openSpriteLibrary,
-    closeSpriteLibrary
+    closeSpriteLibrary,
+    openAssetStoreModal
 } from '../reducers/modals';
 import {activateTab, COSTUMES_TAB_INDEX, BLOCKS_TAB_INDEX} from '../reducers/editor-tab';
 import {setReceivedBlocks} from '../reducers/hovered-target';
@@ -358,6 +359,7 @@ const mapDispatchToProps = dispatch => ({
         e.preventDefault();
         dispatch(openSpriteLibrary());
     },
+    onOpenAssetStore: () => dispatch(openAssetStoreModal()),
     onRequestCloseSpriteLibrary: () => {
         dispatch(closeSpriteLibrary());
     },

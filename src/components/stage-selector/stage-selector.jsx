@@ -9,7 +9,7 @@ import styles from './stage-selector.css';
 import {isRtl} from '@turbowarp/scratch-l10n';
 
 import backdropIcon from '../action-menu/icon--backdrop.svg';
-import {Upload, Paintbrush, Sparkles, Search} from 'lucide-react';
+import {Upload, Paintbrush, Sparkles, Store} from 'lucide-react';
 
 const messages = defineMessages({
     addBackdropFromLibrary: {
@@ -31,6 +31,11 @@ const messages = defineMessages({
         id: 'gui.stageSelector.addBackdropFromFile',
         description: 'Button to add a stage in the target pane from file',
         defaultMessage: 'Upload Backdrop'
+    },
+    assetStore: {
+        id: 'gui.stageSelector.assetStore',
+        description: 'Button to open the asset store in the target pane',
+        defaultMessage: 'Asset store'
     }
 });
 
@@ -51,6 +56,7 @@ export const StageSelector = props => {
         onMouseEnter,
         onMouseLeave,
         onNewBackdropClick,
+        onOpenAssetStore,
         onSurpriseBackdropClick,
         onEmptyBackdropClick,
         ...componentProps
@@ -120,11 +126,12 @@ export const StageSelector = props => {
                         img: Paintbrush,
                         onClick: onEmptyBackdropClick
                     }, {
-                        title: intl.formatMessage(messages.addBackdropFromLibrary),
-                        img: Search,
-                        onClick: onNewBackdropClick
+                        title: intl.formatMessage(messages.assetStore),
+                        img: Store,
+                        onClick: onOpenAssetStore
                     }
                 ]}
+                moreButtonTheme="light"
                 title={intl.formatMessage(messages.addBackdropFromLibrary)}
                 tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
                 onClick={onNewBackdropClick}
@@ -146,6 +153,7 @@ StageSelector.propTypes = {
     onMouseEnter: PropTypes.func,
     onMouseLeave: PropTypes.func,
     onNewBackdropClick: PropTypes.func,
+    onOpenAssetStore: PropTypes.func,
     onSurpriseBackdropClick: PropTypes.func,
     raised: PropTypes.bool.isRequired,
     receivedBlocks: PropTypes.bool.isRequired,

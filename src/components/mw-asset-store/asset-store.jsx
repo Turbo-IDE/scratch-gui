@@ -2,7 +2,7 @@
 import {defineMessages, FormattedMessage, intlShape, injectIntl} from 'react-intl';
 import PropTypes from 'prop-types';
 import React from 'react';
-import {Image as ImageIcon, Loader2, Music, Plus, Search, Upload} from 'lucide-react';
+import {Image as ImageIcon, LoaderCircle, Music, Plus, Search, Upload} from 'lucide-react';
 import {
     ASSET_CATEGORIES,
     getAssetFileUrl,
@@ -176,7 +176,7 @@ const AssetStore = props => {
                 <div className={styles.gridColumn}>
                     {loading ? (
                         <div className={styles.stateMessage}>
-                            <Loader2
+                            <LoaderCircle
                                 className={styles.spinner}
                                 size={18}
                             />
@@ -268,7 +268,7 @@ const AssetStore = props => {
                                     onClick={onInsert}
                                 >
                                     {inserting ? (
-                                        <Loader2
+                                        <LoaderCircle
                                             className={styles.spinner}
                                             size={15}
                                         />

@@ -34,7 +34,7 @@ import addLibraryCostumeIcon from '../components/asset-panel/icon--add-costume-l
 import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
 import paintIcon from '../components/action-menu/icon--paint.svg';
 import surpriseIcon from '../components/action-menu/icon--surprise.svg';
-import searchIcon from '../components/action-menu/icon--search.svg';
+import {Store} from 'lucide-react';
 
 import {getCostumeLibrary, getBackdropLibrary} from '../lib/libraries/tw-async-libraries';
 import CollaborationService from '../lib/collaboration/index.js';
@@ -56,7 +56,7 @@ let messages = defineMessages({
         id: 'gui.costumeTab.addBlankCostume'
     },
     browseAssetStore: {
-        defaultMessage: 'Asset Store',
+        defaultMessage: 'Asset store',
         description: 'Button to browse the TurboShare asset store from the costume menu',
         id: 'gui.costumeTab.browseAssetStore'
     },
@@ -348,11 +348,6 @@ class CostumeTab extends React.Component {
                         onClick: addLibraryFunc
                     },
                     {
-                        title: intl.formatMessage(messages.browseAssetStore),
-                        img: searchIcon,
-                        onClick: this.props.onOpenAssetStore
-                    },
-                    {
                         title: intl.formatMessage(addFileMessage),
                         img: fileUploadIcon,
                         onClick: this.handleFileUploadClick,
@@ -372,9 +367,9 @@ class CostumeTab extends React.Component {
                         onClick: this.handleNewBlankCostume
                     },
                     {
-                        title: intl.formatMessage(addLibraryMessage),
-                        img: searchIcon,
-                        onClick: addLibraryFunc
+                        title: intl.formatMessage(messages.browseAssetStore),
+                        img: Store,
+                        onClick: this.props.onOpenAssetStore
                     }
                 ]}
                 dragType={DragConstants.COSTUME}

@@ -4,7 +4,7 @@ import React from 'react';
 import {intlShape, injectIntl} from 'react-intl';
 
 import {connect} from 'react-redux';
-import {openBackdropLibrary} from '../reducers/modals';
+import {openBackdropLibrary, openAssetStoreModal} from '../reducers/modals';
 import {activateTab, COSTUMES_TAB_INDEX} from '../reducers/editor-tab';
 import {showStandardAlert, closeAlertWithId} from '../reducers/alerts';
 import {setHoveredSprite} from '../reducers/hovered-target';
@@ -238,6 +238,7 @@ const mapDispatchToProps = dispatch => ({
         e.stopPropagation();
         dispatch(openBackdropLibrary());
     },
+    onOpenAssetStore: () => dispatch(openAssetStoreModal()),
     onActivateTab: tabIndex => {
         dispatch(activateTab(tabIndex));
     },
