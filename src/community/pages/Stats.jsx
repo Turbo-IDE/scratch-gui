@@ -32,7 +32,7 @@ const Stats = () => {
         <main className={styles.page}>
             <PageHeader
                 icon={BarChart3}
-                title={communityText('MistWarp by the numbers')}
+                title={communityText('Turbo-IDE by the numbers')}
                 lead={communityText('A public look at what the community is building and playing.')}
             />
             {error ? <StatusMessage error onRetry={load}>{error}</StatusMessage> : null}
@@ -55,7 +55,7 @@ const Stats = () => {
                     />
                     <AnalyticsChart
                         title={communityText('New community members')}
-                        description={communityText('MistWarp profiles created each day.')}
+                        description={communityText('Turbo-IDE profiles created each day.')}
                         series={buildSeries(stats.usersByDay, 30)}
                         yLabel="Members"
                         accent="#e5a84b"
@@ -63,7 +63,7 @@ const Stats = () => {
                     />
                     <AnalyticsChart
                         title={communityText('Project player loads')}
-                        description={communityText('Completed player loads across public MistWarp projects.')}
+                        description={communityText('Completed player loads across public Turbo-IDE projects.')}
                         series={buildSeries(stats.loadsByDay, 30)}
                         yLabel="Loads"
                         accent="#36b37e"

@@ -77,7 +77,7 @@ export const ContinueProjects = ({username, onProjectCount}) => {
             ) : null}
             {current.projects && !current.projects.length && !current.failed ? (
                 <EmptyState compact icon={Cloud} title={communityText('Your first project starts here')}>
-                    {communityText('Try a starter below. Save it to MistWarp and continue here next time.')}
+                    {communityText('Try a starter below. Save it to Turbo-IDE and continue here next time.')}
                 </EmptyState>
             ) : null}
             {current.projects && current.projects.length ? (

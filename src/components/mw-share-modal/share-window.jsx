@@ -246,7 +246,7 @@ class ShareWindow extends React.Component {
                 total: 0,
                 done: result,
                 notice: remoteWarnings.length ?
-                    `Saved to MistWarp, but ${remoteWarnings.map(remote => remote.name).join(', ')} could not sync.` :
+                    `Saved to Turbo-IDE, but ${remoteWarnings.map(remote => remote.name).join(', ')} could not sync.` :
                     this.state.notice
             });
             this.releasePublish();
@@ -323,13 +323,13 @@ class ShareWindow extends React.Component {
         } else if (this.state.phase === 'package') {
             detail = 'Compressing the project and its pushed history on this device.';
         } else if (uploading && uploadComplete) {
-            detail = 'Upload complete. MistWarp is validating and storing the files.';
+            detail = 'Upload complete. Turbo-IDE is validating and storing the files.';
         } else if (uploading && hasUploadTotal) {
             const loadedMb = (this.state.loaded / 1048576).toFixed(1);
             const totalMb = (this.state.total / 1048576).toFixed(1);
             detail = `${loadedMb} MB of ${totalMb} MB sent.`;
         } else if (uploading) {
-            detail = 'Sending the project to MistWarp.';
+            detail = 'Sending the project to Turbo-IDE.';
         } else if (this.state.phase === 'sync') {
             detail = 'The project is saved. Updating its connected repositories.';
         } else if (this.state.phase === 'finish') {
@@ -405,7 +405,7 @@ class ShareWindow extends React.Component {
                         <p className={styles.doneMessage}>
                             {this.state.done.shared ?
                                 'Your project is saved and shared.' :
-                                'Your project is saved to MistWarp. ' +
+                                'Your project is saved to Turbo-IDE. ' +
                                 'It stays private until you share it from its project page.'}
                         </p>
                         {this.state.notice ? <div className={styles.notice}>{this.state.notice}</div> : null}

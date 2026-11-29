@@ -248,7 +248,7 @@ const Search = () => {
                 title={communityText('Results for "{value1}"', {value1: q})}
                 actions={(
                     <ExploreSearch
-                        ariaLabel={communityText('Search MistWarp')}
+                        ariaLabel={communityText('Search Turbo-IDE')}
                         value={draft}
                         onChange={setDraft}
                         onSubmit={submitSearch}

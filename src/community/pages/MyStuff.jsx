@@ -283,7 +283,7 @@ const Inventory = ({items, error, onRetry}) => {
         <SectionHeading
             icon={Package}
             title={communityText('Inventory')}
-            lead={communityText('Items collected across MistWarp games.')}
+            lead={communityText('Items collected across Turbo-IDE games.')}
             actions={items ? (
                 <span className={styles.inventoryCount}>
                     {items.length === 1 ? communityText('1 item type') : communityText('{value1} item types', {value1: items.length})}
@@ -318,7 +318,7 @@ const Inventory = ({items, error, onRetry}) => {
             </CardGrid>
         ) : (
             <EmptyState icon={Package} title={communityText('Your inventory is empty')}>
-                {communityText('Items you collect in MistWarp games will appear here.')}
+                {communityText('Items you collect in Turbo-IDE games will appear here.')}
             </EmptyState>
         )}
     </section>);

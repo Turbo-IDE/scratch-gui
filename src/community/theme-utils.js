@@ -15,7 +15,7 @@ const exportCurrentTheme = theme => {
     if (exported && exported.accent && Array.isArray(exported.accent.colors)) return exported;
     return {
         ...exported,
-        name: exported?.name || theme?.name || 'My MistWarp Theme',
+        name: exported?.name || theme?.name || 'My Turbo-IDE Theme',
         description: exported?.description || '',
         accent: {
             colors: [

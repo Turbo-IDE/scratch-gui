@@ -39,7 +39,7 @@ import styles from './git-modal.css';
 const messages = defineMessages({
     title: {
         defaultMessage: 'Project history',
-        description: 'Title of the git window (pushed history on MistWarp, like git push)',
+        description: 'Title of the git window (pushed history on Turbo-IDE, like git push)',
         id: 'mw.git.title'
     },
     changes: {
@@ -928,7 +928,7 @@ class GitModalComponent extends React.Component {
                 <p className={styles.muted}>
                     <FormattedMessage
                         // eslint-disable-next-line max-len
-                        defaultMessage="Connections you add here sync after Save to MistWarp. Connections imported from a file require an explicit Push."
+                        defaultMessage="Connections you add here sync after Save to Turbo-IDE. Connections imported from a file require an explicit Push."
                         description="Explains automatic repository syncing"
                         id="mw.git.remote.syncNote"
                     />
@@ -1091,7 +1091,7 @@ class GitModalComponent extends React.Component {
                     <p>
                         <FormattedMessage
                             // eslint-disable-next-line max-len
-                            defaultMessage="Sign in with Rotur to create repos on git.rotur.dev and push your project straight from MistWarp."
+                            defaultMessage="Sign in with Rotur to create repos on git.rotur.dev and push your project straight from Turbo-IDE."
                             description="Shown on the Rotur Git tab when signed out"
                             id="mw.git.rotur.signedOut"
                         />

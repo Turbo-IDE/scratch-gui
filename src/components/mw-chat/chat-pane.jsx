@@ -119,12 +119,12 @@ const messages = defineMessages({
         id: 'mw.chat.leave'
     },
     signedOutTitle: {
-        defaultMessage: 'Chat with other MistWarp creators while you build.',
+        defaultMessage: 'Chat with other Turbo-IDE creators while you build.',
         description: 'Heading shown in the chat pane when the user is not signed in',
         id: 'mw.chat.signedOutTitle'
     },
     signedOutBody: {
-        defaultMessage: 'Sign in with Rotur to join the MistWarp chat server.',
+        defaultMessage: 'Sign in with Rotur to join the Turbo-IDE chat server.',
         description: 'Explanation shown in the chat pane when the user is not signed in',
         id: 'mw.chat.signedOutBody'
     },

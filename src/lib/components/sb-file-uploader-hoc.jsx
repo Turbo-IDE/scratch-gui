@@ -158,11 +158,11 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                     type: 'confirm',
                     title: format('gui.projectLoader.diskDestinationTitle', 'Open project from computer'),
                     message: isMwp ? format('gui.projectLoader.mwpDestinationMessage',
-                        'New workspace opens this file separately. Your saved MistWarp project stays intact. ' +
+                        'New workspace opens this file separately. Your saved Turbo-IDE project stays intact. ' +
                         'Replace project and history keeps the current save destination and replaces all its code, ' +
                         'commits and branches on your next manual save. A device backup keeps your current code.') :
                         format('gui.projectLoader.diskDestinationMessage',
-                            'New workspace opens this file separately. Your saved MistWarp project stays intact. ' +
+                            'New workspace opens this file separately. Your saved Turbo-IDE project stays intact. ' +
                             'Replace project keeps the current save destination and replaces its code on your next ' +
                             'manual save, keeping its history. A device backup keeps your current code.'),
                     choices: [

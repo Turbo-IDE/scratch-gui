@@ -83,7 +83,7 @@ class UnwrappedAutosavePage extends React.Component {
                     />}
                     help={<FormattedMessage
                         // eslint-disable-next-line max-len
-                        defaultMessage="Saves your changes to MistWarp every few minutes without creating a new version. Only works for projects you own on MistWarp."
+                        defaultMessage="Saves your changes to Turbo-IDE every few minutes without creating a new version. Only works for projects you own on Turbo-IDE."
                         id="mw.settings.autosave.enabledHelp"
                     />}
                 />

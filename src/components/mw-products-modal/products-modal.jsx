@@ -1115,7 +1115,7 @@ class ProductsModalComponent extends React.Component {
                     <BarChart3 size={36} />
                     <p style={{margin: 0, fontWeight: 600}}>
                         <FormattedMessage
-                            defaultMessage="Project not saved to MistWarp yet"
+                            defaultMessage="Project not saved to Turbo-IDE yet"
                             description="Notice when project is unsaved"
                             id="mw.productsModal.unsavedNotice"
                         />

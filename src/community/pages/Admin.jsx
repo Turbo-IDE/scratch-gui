@@ -129,7 +129,7 @@ const Admin = () => {
             kind: 'ban-report',
             report,
             title: communityText('Ban {value1}?', {value1: who}),
-            description: communityText('They will be locked out of MistWarp until an admin unbans them.'),
+            description: communityText('They will be locked out of Turbo-IDE until an admin unbans them.'),
             action: communityText('Ban user'),
             danger: true,
             icon: Ban
@@ -141,7 +141,7 @@ const Admin = () => {
         setDialog({
             kind: 'ban-user',
             title: communityText('Ban user'),
-            description: communityText('The user will be locked out of MistWarp until an admin unbans them.'),
+            description: communityText('The user will be locked out of Turbo-IDE until an admin unbans them.'),
             action: communityText('Ban user'),
             danger: true,
             fields: [

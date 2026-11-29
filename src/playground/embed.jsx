@@ -142,7 +142,7 @@ const resolvePublicEmbed = async () => {
         if (urlParams.has('autoplay')) params.set('autoplay', '');
         location.replace(`${location.pathname}?${params.toString()}`);
     } catch (e) {
-        document.body.textContent = 'This MistWarp project is not available.';
+        document.body.textContent = 'This Turbo-IDE project is not available.';
     }
 };
 
@@ -151,7 +151,7 @@ const addPlayOnMistWarpLink = () => {
     link.href = `${location.origin}/project/${encodeURIComponent(projectId)}`;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.textContent = 'Play on MistWarp';
+    link.textContent = 'Play on Turbo-IDE';
     Object.assign(link.style, {
         position: 'fixed',
         right: '8px',

@@ -956,7 +956,7 @@ const myBlocks = function (isInitialSetup, isStage, targetId, colors) {
 // eslint-disable-next-line max-len
 const extraTurboWarpBlocks = `
 <block type="argument_reporter_boolean"><field name="VALUE">is compiled?</field></block>
-<block type="argument_reporter_boolean"><field name="VALUE">is MistWarp?</field></block>
+<block type="argument_reporter_boolean"><field name="VALUE">is Turbo-IDE?</field></block>
 `;
 /* eslint-enable no-unused-vars */
 

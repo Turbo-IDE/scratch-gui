@@ -26,7 +26,7 @@ const openPaymentWindow = () => {
     }
     if (!popup) {
         throw paymentError(
-            'Your browser blocked Rotur\'s payment window. Allow pop-ups for MistWarp, then try again.',
+            'Your browser blocked Rotur\'s payment window. Allow pop-ups for Turbo-IDE, then try again.',
             {popupBlocked: true}
         );
     }

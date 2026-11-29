@@ -6,16 +6,16 @@ const DEFINITIONS = [
     {
         id: 'raw_coordinates',
         default: false,
-        label: 'Hiển thị tọa độ x/y dạng số thực',
-        help: 'Tắt làm tròn tọa độ x/y của sprite trên các monitor sân khấu. ' +
-            'Giá trị thập phân thô sẽ được hiển thị đầy đủ.'
+        label: 'Show raw x/y coordinates',
+        help: 'Stop rounding sprite x/y coordinates on the stage monitors. ' +
+            'Raw decimal values will be shown in full.'
     },
     {
         id: 'include_sprite_info',
         default: false,
-        label: 'Áp dụng cả cho bảng thông số nhân vật',
-        help: 'Khi bật (và tùy chọn trên đang bật), ô x/y trong bảng thông số nhân vật ' +
-            'cũng hiển thị giá trị thô thay vì số nguyên.'
+        label: 'Apply to the sprite info panel too',
+        help: 'When enabled (and the option above is on), the x/y fields in the sprite info panel ' +
+            'will also show raw values instead of integers.'
     }
 ];
 

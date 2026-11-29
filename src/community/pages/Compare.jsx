@@ -18,7 +18,7 @@ const FEATURES = [
     {
         icon: Users,
         title: 'A community next to the editor',
-        body: 'TurboWarp has no place to share. MistWarp adds project pages, comments, reviews, remixes, and profiles.',
+        body: 'TurboWarp has no place to share. Turbo-IDE adds project pages, comments, reviews, remixes, and profiles.',
         to: '/explore',
         action: 'Explore projects'
     },
@@ -66,8 +66,8 @@ const Compare = () => {
         <main className={styles.page}>
             <PageHeader
                 icon={GitCompareArrows}
-                title={text('MistWarp compared with Scratch and TurboWarp')}
-                lead={text('MistWarp is a Scratch mod built on TurboWarp. Your Scratch projects open as they are.')}
+                title={text('Turbo-IDE compared with Scratch and TurboWarp')}
+                lead={text('Turbo-IDE is a Scratch mod built on TurboWarp. Your Scratch projects open as they are.')}
             >
                 <ScratchImport source="compare" />
             </PageHeader>
@@ -87,7 +87,7 @@ const Compare = () => {
             <section className={styles.cta}>
                 <div>
                     <h2>{text('Try it without an account')}</h2>
-                    <p>{text('The editor works without signing in. You only need an account to share or save to MistWarp.')}</p>
+                    <p>{text('The editor works without signing in. You only need an account to share or save to Turbo-IDE.')}</p>
                 </div>
                 <Button as="a" variant="primary" href={editorUrl({starter: 'clicker'})}>
                     <Play size={16} aria-hidden="true" />

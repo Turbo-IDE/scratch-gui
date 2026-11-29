@@ -62,7 +62,7 @@ const UpgradeCelebration = () => {
         >
             <Confetti burst={1} />
             <p className={styles.lead}>
-                {communityText('Thank you for supporting MistWarp. Your new membership benefits are ready to use.')}
+                {communityText('Thank you for supporting Turbo-IDE. Your new membership benefits are ready to use.')}
             </p>
             <ul className={styles.list}>
                 {unlocked.map(line => <li key={line}><Check size={16} />{line}</li>)}

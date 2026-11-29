@@ -300,7 +300,7 @@ const Profile = () => {
     useEffect(() => {
         if (mwUserLoadContext !== loadContext) return;
         if (mwUser && mwUser.banned) {
-            setPageMeta({title: name, description: communityText('Banned from MistWarp by site admins.')});
+            setPageMeta({title: name, description: communityText('Banned from Turbo-IDE by site admins.')});
             return;
         }
         if (!profile) return;
@@ -461,7 +461,7 @@ const Profile = () => {
             <main className={styles.page}>
                 <div className={styles.status}>
                     <Ban size={32} aria-hidden="true" />
-                    <p>{communityText('Banned from MistWarp by site admins.')}</p>
+                    <p>{communityText('Banned from Turbo-IDE by site admins.')}</p>
                 </div>
             </main>
         );
@@ -518,7 +518,7 @@ const Profile = () => {
                     error={actionError}
                     onConfirm={() => toggleSafety('block', true)}
                     onCancel={() => setBlockConfirmOpen(false)}
-                >{communityText('You will stop receiving MistWarp comments and notifications from each other.')}</ConfirmModal>
+                >{communityText('You will stop receiving Turbo-IDE comments and notifications from each other.')}</ConfirmModal>
             ) : null}
             {reporting ? (
                 <ReportModal
@@ -535,7 +535,7 @@ const Profile = () => {
 
                     {!onMistWarp ? (
                         <Notice variant="info" className={styles.pageNotice}>
-                            {communityText("Not on MistWarp yet. This is {value1}'s Rotur profile.", {value1: profile.username || name})}
+                            {communityText("Not on Turbo-IDE yet. This is {value1}'s Rotur profile.", {value1: profile.username || name})}
                         </Notice>
                     ) : null}
 
@@ -867,7 +867,7 @@ const Profile = () => {
                                                 as="a"
                                                 variant="primary"
                                                 className={styles.railButton}
-                                                href={payLink(profile.username || name, {note: 'Sent from MistWarp'})}
+                                                href={payLink(profile.username || name, {note: 'Sent from Turbo-IDE'})}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 title={communityText('Send {value1} credits on Rotur', {value1: profile.username || name})}

@@ -28,7 +28,7 @@ import styles from './save-status.css';
 const messages = defineMessages({
     saving: {
         defaultMessage: 'Saving…',
-        description: 'Menu bar save status while the project uploads to MistWarp',
+        description: 'Menu bar save status while the project uploads to Turbo-IDE',
         id: 'mw.saveStatus.saving'
     },
     preparingDownload: {
@@ -48,7 +48,7 @@ const messages = defineMessages({
     },
     saveFailed: {
         defaultMessage: 'Not saved',
-        description: 'Menu bar save status after uploading the project to MistWarp failed',
+        description: 'Menu bar save status after uploading the project to Turbo-IDE failed',
         id: 'mw.saveStatus.saveFailed'
     },
     unsaved: {
@@ -58,7 +58,7 @@ const messages = defineMessages({
     },
     saved: {
         defaultMessage: 'Saved',
-        description: 'Menu bar save status when the latest changes are saved to MistWarp',
+        description: 'Menu bar save status when the latest changes are saved to Turbo-IDE',
         id: 'mw.saveStatus.saved'
     },
     downloaded: {
@@ -79,18 +79,18 @@ const messages = defineMessages({
         id: 'mw.saveStatus.readOnlyDetail'
     },
     remixLabel: {
-        defaultMessage: 'Remix to MistWarp',
-        description: 'Menu bar save button for a MistWarp project owned by someone else',
+        defaultMessage: 'Remix to Turbo-IDE',
+        description: 'Menu bar save button for a Turbo-IDE project owned by someone else',
         id: 'mw.saveStatus.remixLabel'
     },
     updateLabel: {
         defaultMessage: 'Save changes',
-        description: 'Menu bar save button for the user\'s own MistWarp project',
+        description: 'Menu bar save button for the user\'s own Turbo-IDE project',
         id: 'mw.saveStatus.updateLabel'
     },
     uploadLabel: {
-        defaultMessage: 'Save to MistWarp',
-        description: 'Menu bar save button for a project that is not on MistWarp yet',
+        defaultMessage: 'Save to Turbo-IDE',
+        description: 'Menu bar save button for a project that is not on Turbo-IDE yet',
         id: 'mw.saveStatus.uploadLabel'
     },
     downloadLabel: {
@@ -99,24 +99,24 @@ const messages = defineMessages({
         id: 'mw.saveStatus.downloadLabel'
     },
     remixDetail: {
-        defaultMessage: 'Creates your own copy of this project on MistWarp.',
+        defaultMessage: 'Creates your own copy of this project on Turbo-IDE.',
         description: 'Tooltip on the menu bar remix button',
         id: 'mw.saveStatus.remixDetail'
     },
     updateDetail: {
-        defaultMessage: 'Uploads your latest changes to this MistWarp project.',
-        description: 'Tooltip on the menu bar save button for the user\'s own MistWarp project',
+        defaultMessage: 'Uploads your latest changes to this Turbo-IDE project.',
+        description: 'Tooltip on the menu bar save button for the user\'s own Turbo-IDE project',
         id: 'mw.saveStatus.updateDetail'
     },
     uploadDetail: {
-        defaultMessage: 'Uploads this project to your MistWarp account.',
-        description: 'Tooltip on the menu bar save button for a project that is not on MistWarp yet',
+        defaultMessage: 'Uploads this project to your Turbo-IDE account.',
+        description: 'Tooltip on the menu bar save button for a project that is not on Turbo-IDE yet',
         id: 'mw.saveStatus.uploadDetail'
     },
     shortcutDownloads: {
         defaultMessage: '{shortcut} saves a copy to your computer instead.',
         // eslint-disable-next-line max-len
-        description: 'Tooltip addition explaining that the save keyboard shortcut downloads a project that is not on MistWarp yet. {shortcut} is a key combination such as Ctrl+S.',
+        description: 'Tooltip addition explaining that the save keyboard shortcut downloads a project that is not on Turbo-IDE yet. {shortcut} is a key combination such as Ctrl+S.',
         id: 'mw.saveStatus.shortcutDownloads'
     },
     uploadWorkshopDetail: {

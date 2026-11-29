@@ -132,7 +132,7 @@ const PaidPerks = () => {
     const rows = MISTWARP_ROWS.filter(([, , , group]) => group === comparison);
     const planDescriptions = {
         Free: communityText('Start creating and find your community.'),
-        Lite: communityText('Support MistWarp with Rotur credits.'),
+        Lite: communityText('Support Turbo-IDE with Rotur credits.'),
         Plus: communityText('Get more insight and make your projects your own.'),
         Pro: communityText('More flexibility for an established creator.')
     };
@@ -141,11 +141,11 @@ const PaidPerks = () => {
             <PageHeader
                 icon={Sparkles}
                 title={communityText('More tools for your next project')}
-                lead={communityText('Get more from creating on MistWarp with a Rotur membership. Your support helps cover the real costs of running the platform we share.')}
+                lead={communityText('Get more from creating on Turbo-IDE with a Rotur membership. Your support helps cover the real costs of running the platform we share.')}
                 actions={<Button as="a" href="#memberships" variant="primary"><Heart size={16} />{communityText('Find your membership')}</Button>}
             >
                 <p className={styles.freeNote}>
-                    {communityText('You can create, share, and take part with a free account. Membership is an optional way to support MistWarp and get extra tools.')}{' '}
+                    {communityText('You can create, share, and take part with a free account. Membership is an optional way to support Turbo-IDE and get extra tools.')}{' '}
                     <Link to="/editor">{communityText('Start creating for free')}</Link>
                 </p>
             </PageHeader>
@@ -164,17 +164,17 @@ const PaidPerks = () => {
             </section>
 
             <section className={styles.support}>
-                <SectionHeading icon={Server} title={communityText('Help keep MistWarp running')} />
+                <SectionHeading icon={Server} title={communityText('Help keep Turbo-IDE running')} />
                 <div className={styles.supportCopy}>
-                    <p>{communityText('Keeping projects available has an ongoing cost, including storing older work. Memberships help cover storage, hosting, and the work of maintaining MistWarp. Projects do not expire just because they are old or their creator is inactive.')}</p>
-                    <p>{communityText('Rotur runs MistWarp, so support goes through your Rotur membership. Use the same Rotur account here to receive your benefits. You do not need a separate MistWarp subscription.')}</p>
+                    <p>{communityText('Keeping projects available has an ongoing cost, including storing older work. Memberships help cover storage, hosting, and the work of maintaining Turbo-IDE. Projects do not expire just because they are old or their creator is inactive.')}</p>
+                    <p>{communityText('Rotur runs Turbo-IDE, so support goes through your Rotur membership. Use the same Rotur account here to receive your benefits. You do not need a separate Turbo-IDE subscription.')}</p>
                 </div>
             </section>
 
             <section id="memberships" className={styles.section}>
                 <SectionHeading
                     icon={Heart}
-                    title={communityText('Choose how you support MistWarp')}
+                    title={communityText('Choose how you support Turbo-IDE')}
                     lead={communityText('Keep creating for free, or choose the extra tools that fit you.')}
                     actions={user ? null : <Button onClick={login}>{communityText('Sign in to view your membership')}</Button>}
                 />

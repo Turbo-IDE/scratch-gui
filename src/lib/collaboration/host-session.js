@@ -20,7 +20,7 @@ const OPS_REQUEST_INTERVAL_MS = 1000;
 const PRESENCE_WINDOW_MS = 1000;
 const PRESENCE_PER_WINDOW = 40;
 const WATCH_ONLY_REASON = 'You can watch this session but not edit it. Ask the host to let you edit.';
-const VERSION_MISMATCH_REASON = 'This room is running a different version of MistWarp. ' +
+const VERSION_MISMATCH_REASON = 'This room is running a different version of Turbo-IDE. ' +
     'Reload the page on both computers, then try again.';
 
 const publicUser = user => {

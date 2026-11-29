@@ -24,7 +24,7 @@ const COMMUNITIES = [
 const JoinCommunityModal = ({onClose}) => {
     const {text: communityText} = useCommunityIntl();
     const descriptions = {
-        originchats: communityText("Chat with the community on MistWarp's own chat."),
+        originchats: communityText("Chat with the community on Turbo-IDE's own chat."),
         discord: communityText('Hang out with the community on our Discord server.')
     };
     return (

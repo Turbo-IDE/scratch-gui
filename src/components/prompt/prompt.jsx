@@ -147,7 +147,7 @@ const PromptComponent = props => (
                     {isScratchDesktop() ? (
                         <FormattedMessage
                             // eslint-disable-next-line max-len
-                            defaultMessage="In the desktop app, cloud variables sync between all desktop app windows on this computer. To sync them for everyone, save the project to MistWarp or package it with File > Export > Package project."
+                            defaultMessage="In the desktop app, cloud variables sync between all desktop app windows on this computer. To sync them for everyone, save the project to Turbo-IDE or package it with File > Export > Package project."
                             // eslint-disable-next-line max-len
                             description="Appears when creating a cloud variable in the desktop app. File > Export > Package project is the menu path to the built-in packager."
                             id="mw.desktopCloud"
@@ -155,7 +155,7 @@ const PromptComponent = props => (
                     ) : (
                         <FormattedMessage
                             // eslint-disable-next-line max-len
-                            defaultMessage="Cloud variables do not sync while you edit. Save the project to MistWarp and play it from its project page, or package it with File > Export > Package project."
+                            defaultMessage="Cloud variables do not sync while you edit. Save the project to Turbo-IDE and play it from its project page, or package it with File > Export > Package project."
                             // eslint-disable-next-line max-len
                             description="Reminder that cloud variables do not work in the editor. File > Export > Package project is the menu path to the built-in packager."
                             id="mw.cantUseCloud"

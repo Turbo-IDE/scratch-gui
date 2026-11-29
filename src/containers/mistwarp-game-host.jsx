@@ -84,8 +84,8 @@ class MistWarpGameHost extends React.Component {
 
     requireProject () {
         const projectId = this.getProjectId();
-        if (!projectId || projectId === '0') throw new Error('Save this project to MistWarp before using game data');
-        if (!this.props.username) throw new Error('Sign in to MistWarp to use account data');
+        if (!projectId || projectId === '0') throw new Error('Save this project to Turbo-IDE before using game data');
+        if (!this.props.username) throw new Error('Sign in to Turbo-IDE to use account data');
         return projectId;
     }
 
@@ -223,7 +223,7 @@ class MistWarpGameHost extends React.Component {
             })
                 .then(() => true);
         }
-        return Promise.reject(new Error(`${method} is not available in this MistWarp Games build`));
+        return Promise.reject(new Error(`${method} is not available in this Turbo-IDE Games build`));
     }
 
     handleMarketplaceResult (result) {

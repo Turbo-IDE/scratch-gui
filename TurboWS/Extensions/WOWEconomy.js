@@ -10,7 +10,7 @@
   const WOW_ICON_URL = "https://turboshare.org.uk/Assets/WOW%20Badge.png";
 
   const TRUSTED_PARENT_ORIGINS = [
-    "https://turbows.pages.dev",
+    "https://turboshare.org.uk",
     "https://danvpr.github.io",
     "http://localhost:3000",
     "http://127.0.0.1:5500"
@@ -358,7 +358,7 @@
     }
 
     openHomePage() {
-      const url = "https://turbows.pages.dev/";
+      const url = "https://turboshare.org.uk/";
       if (typeof Scratch.openWindow === "function") {
         Scratch.openWindow(url);
       } else {

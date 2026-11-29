@@ -573,7 +573,7 @@ const fetchWorkspace = async url => {
         .replace(/^https?:\/\/[^/]+\/(?:v1|api)/, '')
         .replace(/^\/(?:v1|api)/, '');
     const response = await request(path, {raw: true, cache: false});
-    if (!response.ok) throw new Error(`Could not load MistWarp history (${response.status})`);
+    if (!response.ok) throw new Error(`Could not load Turbo-IDE history (${response.status})`);
     return response.blob();
 };
 

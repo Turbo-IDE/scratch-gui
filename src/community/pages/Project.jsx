@@ -758,7 +758,7 @@ const Project = () => {
                     confirmLabel={<React.Fragment><ShieldAlert size={15} />{communityText('Run anyway')}</React.Fragment>}
                     onConfirm={confirmRunUnsandboxed}
                     onCancel={() => setConfirmUnsandboxed(false)}
-                >{communityText('This gives the project full access to your MistWarp account. It could read your login session, act as you, or change your data. Continue only if you trust the creator.')}</ConfirmModal>
+                >{communityText('This gives the project full access to your Turbo-IDE account. It could read your login session, act as you, or change your data. Continue only if you trust the creator.')}</ConfirmModal>
             ) : null}
 
             {forkSetup ? (

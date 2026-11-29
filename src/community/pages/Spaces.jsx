@@ -270,7 +270,7 @@ const Spaces = () => {
                     </label>
                     <label>
                         <span>{communityText('Group owner')} <small>{communityText('optional Rotur group tag')}</small></span>
-                        <input maxLength="32" value={form.groupTag} disabled={createBusy} placeholder={communityText('for example, mistwarp')} onChange={event => updateForm('groupTag', event.target.value)} />
+                        <input maxLength="32" value={form.groupTag} disabled={createBusy} placeholder={communityText('for example, turbo-ide')} onChange={event => updateForm('groupTag', event.target.value)} />
                     </label>
                     {form.kind === 'challenge' ? (
                         <div className={styles.formRow}>

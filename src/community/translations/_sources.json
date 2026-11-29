@@ -5,7 +5,7 @@
   "This is taking too long. Try again.": [
     "src/community/api-errors.js:27"
   ],
-  "Can't reach MistWarp. Check your connection.": [
+  "Can't reach Turbo-IDE. Check your connection.": [
     "src/community/api-errors.js:28"
   ],
   "Sign in to continue": [
@@ -23,7 +23,7 @@
   "Too many requests – try again in a moment.": [
     "src/community/api-errors.js:34"
   ],
-  "MistWarp is having trouble right now. Try again in a moment.": [
+  "Turbo-IDE is having trouble right now. Try again in a moment.": [
     "src/community/api-errors.js:35"
   ],
   "Something went wrong.": [
@@ -44,7 +44,7 @@
   "On {value1}": [
     "src/community/components/ActivityCard.jsx:76"
   ],
-  "MistWarp now has a community server, bridged between OriginChats and Discord.": [
+  "Turbo-IDE now has a community server, bridged between OriginChats and Discord.": [
     "src/community/components/AnnouncementBanner.jsx:44"
   ],
   "Join our community": [
@@ -703,7 +703,7 @@
   "Project files": [
     "src/community/components/FileBrowserTree.jsx:127"
   ],
-  "MistWarp": [
+  "Turbo-IDE": [
     "src/community/components/Footer.jsx:26",
     "src/community/components/NavBar.jsx:474",
     "src/community/components/NavBar.jsx:482",
@@ -810,7 +810,7 @@
   "Service status": [
     "src/community/components/Footer.jsx:79"
   ],
-  "MistWarp is a mod of TurboWarp and Scratch. Not affiliated with Scratch or the Scratch Foundation.": [
+  "Turbo-IDE is a mod of TurboWarp and Scratch. Not affiliated with Scratch or the Scratch Foundation.": [
     "src/community/components/Footer.jsx:85"
   ],
   "Deployed {value1}": [
@@ -958,7 +958,7 @@
   "Your first project starts here": [
     "src/community/components/HomeWorkspace.jsx:79"
   ],
-  "Try a starter below. Save it to MistWarp and continue here next time.": [
+  "Try a starter below. Save it to Turbo-IDE and continue here next time.": [
     "src/community/components/HomeWorkspace.jsx:80"
   ],
   "Shared, saved {value1}": [
@@ -1036,7 +1036,7 @@
     "src/community/components/HomeWorkspace.jsx:250",
     "src/community/pages/Challenge.jsx:231"
   ],
-  "Chat with the community on MistWarp's own chat.": [
+  "Chat with the community on Turbo-IDE's own chat.": [
     "src/community/components/JoinCommunityModal.jsx:27"
   ],
   "Hang out with the community on our Discord server.": [
@@ -1332,7 +1332,7 @@
   "Remove theme": [
     "src/community/components/MyStuffThemes.jsx:247"
   ],
-  "\"{value1}\" is active. Removing it will switch MistWarp to its fallback theme.": [
+  "\"{value1}\" is active. Removing it switches Turbo-IDE to its fallback theme.": [
     "src/community/components/MyStuffThemes.jsx:253"
   ],
   "\"{value1}\" will be removed from this device.": [
@@ -1921,7 +1921,7 @@
     "src/community/components/ProjectCard.jsx:97",
     "src/community/components/ProjectInfoPanel.jsx:218"
   ],
-  "Remixed from another MistWarp project": [
+  "Remixed from another Turbo-IDE project": [
     "src/community/components/ProjectCard.jsx:102"
   ],
   "Remix": [
@@ -2100,10 +2100,10 @@
     "src/community/components/SharedProjects.jsx:21",
     "src/community/pages/ManageProject.jsx:999"
   ],
-  "name or MistWarp username": [
+  "name or Turbo-IDE username": [
     "src/community/components/ProjectInfoPanel.jsx:240"
   ],
-  "Name or MistWarp username": [
+  "Name or Turbo-IDE username": [
     "src/community/components/ProjectInfoPanel.jsx:241"
   ],
   "what they did": [
@@ -2339,7 +2339,7 @@
   "Scratch project link or ID": [
     "src/community/components/ScratchImport.jsx:35"
   ],
-  "Open in MistWarp": [
+  "Open in Turbo-IDE": [
     "src/community/components/ScratchImport.jsx:42"
   ],
   "Enter a link like scratch.mit.edu/projects/123456 or a project ID.": [
@@ -2608,7 +2608,7 @@
     "src/community/components/StandingBanner.jsx:100",
     "src/community/pages/Group.jsx:265"
   ],
-  "Rotur has a new way to sign in. Reconnect once to stay signed in to MistWarp.": [
+  "Rotur has a new way to sign in. Reconnect once to stay signed in to Turbo-IDE.": [
     "src/community/components/StandingBanner.jsx:66"
   ],
   "Reconnect": [
@@ -2709,7 +2709,7 @@
   "View your membership benefits": [
     "src/community/components/UpgradeCelebration.jsx:60"
   ],
-  "Thank you for supporting MistWarp. Your new membership benefits are ready to use.": [
+  "Thank you for supporting Turbo-IDE. Your new membership benefits are ready to use.": [
     "src/community/components/UpgradeCelebration.jsx:65"
   ],
   "Shared": [
@@ -3116,7 +3116,7 @@
   "Ban {value1}?": [
     "src/community/pages/Admin.jsx:131"
   ],
-  "They will be locked out of MistWarp until an admin unbans them.": [
+  "They will be locked out of Turbo-IDE until an admin unbans them.": [
     "src/community/pages/Admin.jsx:132"
   ],
   "Ban user": [
@@ -3127,7 +3127,7 @@
     "src/community/pages/admin/ReportsSection.jsx:97",
     "src/community/pages/admin/UserDetailCard.jsx:204"
   ],
-  "The user will be locked out of MistWarp until an admin unbans them.": [
+  "The user will be locked out of Turbo-IDE until an admin unbans them.": [
     "src/community/pages/Admin.jsx:144"
   ],
   "Username": [
@@ -3184,7 +3184,7 @@
     "src/community/pages/Bounties.jsx:63",
     "src/community/pages/ManageProject.jsx:1089"
   ],
-  "Funded improvements open across public MistWarp projects.": [
+  "Funded improvements open across public Turbo-IDE projects.": [
     "src/community/pages/Bounties.jsx:97"
   ],
   "Search bounties": [
@@ -3690,7 +3690,7 @@
   "In this collection": [
     "src/community/pages/Collection.jsx:90"
   ],
-  "A curated set of MistWarp projects.": [
+  "A curated set of Turbo-IDE projects.": [
     "src/community/pages/Collection.jsx:91"
   ],
   "This collection is empty": [
@@ -3782,16 +3782,16 @@
     "src/community/pages/ManageSpace.jsx:643",
     "src/community/pages/Support.jsx:137"
   ],
-  "MistWarp compared with Scratch and TurboWarp": [
+  "Turbo-IDE compared with Scratch and TurboWarp": [
     "src/community/pages/Compare.jsx:69"
   ],
-  "MistWarp is a Scratch mod built on TurboWarp. Your Scratch projects open as they are.": [
+  "Turbo-IDE is a Scratch mod built on TurboWarp. Your Scratch projects open as they are.": [
     "src/community/pages/Compare.jsx:70"
   ],
   "Try it without an account": [
     "src/community/pages/Compare.jsx:89"
   ],
-  "The editor works without signing in. You only need an account to share or save to MistWarp.": [
+  "The editor works without signing in. You only need an account to share or save to Turbo-IDE.": [
     "src/community/pages/Compare.jsx:90"
   ],
   "Open a starter project": [
@@ -3976,7 +3976,7 @@
   "Leave group": [
     "src/community/pages/Group.jsx:261"
   ],
-  "Shown with your identity across MistWarp": [
+  "Shown with your identity across Turbo-IDE": [
     "src/community/pages/Group.jsx:263"
   ],
   "Manage group": [
@@ -4003,7 +4003,7 @@
   "Public Rotur groups will show up here.": [
     "src/community/pages/Groups.jsx:100"
   ],
-  "A Rotur group on MistWarp.": [
+  "A Rotur group on Turbo-IDE.": [
     "src/community/pages/Groups.jsx:106"
   ],
   ", joined": [
@@ -4030,7 +4030,7 @@
     "src/community/pages/Home.jsx:77",
     "src/community/pages/News.jsx:384"
   ],
-  "News from MistWarp will show up here.": [
+  "News from Turbo-IDE will show up here.": [
     "src/community/pages/Home.jsx:77"
   ],
   "From people you follow": [
@@ -4137,7 +4137,7 @@
   "Start with a working clicker": [
     "src/community/pages/Home.jsx:319"
   ],
-  "Welcome to MistWarp, {value1}": [
+  "Welcome to Turbo-IDE, {value1}": [
     "src/community/pages/Home.jsx:325"
   ],
   "Start from a working project, or follow a few creators to fill your feed.": [
@@ -4453,7 +4453,7 @@
   "Percentage of each sale paid to the original project.": [
     "src/community/pages/ManageProject.jsx:752"
   ],
-  "Your {value1} membership supports project prices up to {value2} credits. Each sale includes a {value3}% MistWarp fee.": [
+  "Your {value1} membership supports project prices up to {value2} credits. Each sale includes a {value3}% Turbo-IDE fee.": [
     "src/community/pages/ManageProject.jsx:756"
   ],
   "Save price": [
@@ -4620,7 +4620,7 @@
   "Create a bounty": [
     "src/community/pages/ManageProject.jsx:1112"
   ],
-  "New bounties are paused while MistWarp moves payments to Rotur. Bounties already funded still pay out when you merge a linked pull request, and you can cancel them for a refund.": [
+  "New bounties are paused while Turbo-IDE moves payments to Rotur. Bounties already funded still pay out when you merge a linked pull request, and you can cancel them for a refund.": [
     "src/community/pages/ManageProject.jsx:1114"
   ],
   "Project bounties": [
@@ -4858,7 +4858,7 @@
     "src/community/pages/ManageSpace.jsx:727",
     "src/community/pages/ManageSpace.jsx:751"
   ],
-  "MistWarp user": [
+  "Turbo-IDE user": [
     "src/community/pages/ManageSpace.jsx:727",
     "src/community/pages/ManageSpace.jsx:751"
   ],
@@ -5022,7 +5022,7 @@
     "src/community/pages/MyStuff.jsx:285",
     "src/community/pages/MyStuff.jsx:513"
   ],
-  "Items collected across MistWarp games.": [
+  "Items collected across Turbo-IDE games.": [
     "src/community/pages/MyStuff.jsx:286"
   ],
   "1 item type": [
@@ -5046,7 +5046,7 @@
   "Your inventory is empty": [
     "src/community/pages/MyStuff.jsx:320"
   ],
-  "Items you collect in MistWarp games will appear here.": [
+  "Items you collect in Turbo-IDE games will appear here.": [
     "src/community/pages/MyStuff.jsx:321"
   ],
   "Could not load storage usage.": [
@@ -5238,10 +5238,10 @@
   "Manage news": [
     "src/community/pages/News.jsx:166"
   ],
-  "Write, update, and review the performance of MistWarp posts.": [
+  "Write, update, and review the performance of Turbo-IDE posts.": [
     "src/community/pages/News.jsx:167"
   ],
-  "Product updates, releases, and notes from MistWarp.": [
+  "Product updates, releases, and notes from Turbo-IDE.": [
     "src/community/pages/News.jsx:168"
   ],
   "New post": [
@@ -5313,7 +5313,7 @@
   "Actions": [
     "src/community/pages/News.jsx:325"
   ],
-  "Posts from MistWarp will show up here.": [
+  "Posts from Turbo-IDE will show up here.": [
     "src/community/pages/News.jsx:385"
   ],
   "Could not load this post.": [
@@ -5333,7 +5333,7 @@
   "That page does not exist.": [
     "src/community/pages/NotFound.jsx:17"
   ],
-  "Return to the MistWarp home page": [
+  "Return to the Turbo-IDE home page": [
     "src/community/pages/NotFound.jsx:21"
   ],
   "{message} in #{channel}": [
@@ -5404,7 +5404,7 @@
   "Start creating and find your community.": [
     "src/community/pages/PaidPerks.jsx:134"
   ],
-  "Support MistWarp with Rotur credits.": [
+  "Support Turbo-IDE with Rotur credits.": [
     "src/community/pages/PaidPerks.jsx:135"
   ],
   "Get more insight and make your projects your own.": [
@@ -5416,13 +5416,13 @@
   "More tools for your next project": [
     "src/community/pages/PaidPerks.jsx:143"
   ],
-  "Get more from creating on MistWarp with a Rotur membership. Your support helps cover the real costs of running the platform we share.": [
+  "Get more from creating on Turbo-IDE with a Rotur membership. Your support helps cover the real costs of running the platform we share.": [
     "src/community/pages/PaidPerks.jsx:144"
   ],
   "Find your membership": [
     "src/community/pages/PaidPerks.jsx:145"
   ],
-  "You can create, share, and take part with a free account. Membership is an optional way to support MistWarp and get extra tools.": [
+  "You can create, share, and take part with a free account. Membership is an optional way to support Turbo-IDE and get extra tools.": [
     "src/community/pages/PaidPerks.jsx:148"
   ],
   "Start creating for free": [
@@ -5431,16 +5431,16 @@
   "Explore membership features": [
     "src/community/pages/PaidPerks.jsx:153"
   ],
-  "Help keep MistWarp running": [
+  "Help keep Turbo-IDE running": [
     "src/community/pages/PaidPerks.jsx:167"
   ],
-  "Keeping projects available has an ongoing cost, including storing older work. Memberships help cover storage, hosting, and the work of maintaining MistWarp. Projects do not expire just because they are old or their creator is inactive.": [
+  "Keeping projects available has an ongoing cost, including storing older work. Memberships help cover storage, hosting, and the work of maintaining Turbo-IDE. Projects do not expire just because they are old or their creator is inactive.": [
     "src/community/pages/PaidPerks.jsx:169"
   ],
-  "Rotur runs MistWarp, so support goes through your Rotur membership. Use the same Rotur account here to receive your benefits. You do not need a separate MistWarp subscription.": [
+  "Rotur runs Turbo-IDE, so support goes through your Rotur membership. Use the same Rotur account here to receive your benefits. You do not need a separate Turbo-IDE subscription.": [
     "src/community/pages/PaidPerks.jsx:170"
   ],
-  "Choose how you support MistWarp": [
+  "Choose how you support Turbo-IDE": [
     "src/community/pages/PaidPerks.jsx:177"
   ],
   "Keep creating for free, or choose the extra tools that fit you.": [
@@ -5528,7 +5528,7 @@
   "Moderation action failed.": [
     "src/community/pages/Profile.jsx:293"
   ],
-  "Banned from MistWarp by site admins.": [
+  "Banned from Turbo-IDE by site admins.": [
     "src/community/pages/Profile.jsx:303",
     "src/community/pages/Profile.jsx:464"
   ],
@@ -5558,10 +5558,10 @@
   "Blocking…": [
     "src/community/pages/Profile.jsx:517"
   ],
-  "You will stop receiving MistWarp comments and notifications from each other.": [
+  "You will stop receiving Turbo-IDE comments and notifications from each other.": [
     "src/community/pages/Profile.jsx:521"
   ],
-  "Not on MistWarp yet. This is {value1}'s Rotur profile.": [
+  "Not on Turbo-IDE yet. This is {value1}'s Rotur profile.": [
     "src/community/pages/Profile.jsx:538"
   ],
   "Posts": [
@@ -5773,7 +5773,7 @@
   "Run anyway": [
     "src/community/pages/Project.jsx:758"
   ],
-  "This gives the project full access to your MistWarp account. It could read your login session, act as you, or change your data. Continue only if you trust the creator.": [
+  "This gives the project full access to your Turbo-IDE account. It could read your login session, act as you, or change your data. Continue only if you trust the creator.": [
     "src/community/pages/Project.jsx:761"
   ],
   "Confirm purchase": [
@@ -6088,7 +6088,7 @@
   "Roadmap entry": [
     "src/community/pages/Roadmap.jsx:466"
   ],
-  "Pull requests open against MistWarp’s repositories, and the work that recently merged.": [
+  "Pull requests open against Turbo-IDE’s repositories, and the work that recently merged.": [
     "src/community/pages/Roadmap.jsx:467"
   ],
   "Follow work in progress, see what is done, and vote on what comes next.": [
@@ -6192,7 +6192,7 @@
   "No pull requests yet": [
     "src/community/pages/Roadmap.jsx:537"
   ],
-  "Pull requests against MistWarp’s repositories will show up here.": [
+  "Pull requests against Turbo-IDE’s repositories will show up here.": [
     "src/community/pages/Roadmap.jsx:537"
   ],
   "Nothing here right now": [
@@ -6262,7 +6262,7 @@
   "Results for \"{value1}\"": [
     "src/community/pages/Search.jsx:248"
   ],
-  "Search MistWarp": [
+  "Search Turbo-IDE": [
     "src/community/pages/Search.jsx:251"
   ],
   "Could not load these results.": [
@@ -6343,7 +6343,7 @@
   "Settings": [
     "src/community/pages/Settings.jsx:547"
   ],
-  "These settings apply across all of MistWarp, including the editor and site.": [
+  "These settings apply across all of Turbo-IDE, including the editor and site.": [
     "src/community/pages/Settings.jsx:548"
   ],
   "Menu bar": [
@@ -6358,7 +6358,7 @@
   "Project themes": [
     "src/community/pages/Settings.jsx:585"
   ],
-  "Some projects come with their own MistWarp theme. Choose when the player should switch to it.": [
+  "Some projects come with their own Turbo-IDE theme. Choose when the player should switch to it.": [
     "src/community/pages/Settings.jsx:586"
   ],
   "Apply project themes for": [
@@ -6385,10 +6385,10 @@
   "Hidden categories stay out of your notification list. Account and moderation messages remain available when you turn system messages back on.": [
     "src/community/pages/Settings.jsx:663"
   ],
-  "Choose which MistWarp activity appears publicly on your profile.": [
+  "Choose which Turbo-IDE activity appears publicly on your profile.": [
     "src/community/pages/Settings.jsx:683"
   ],
-  "Your Rotur account is under 18, so MistWarp keeps your profile out of user search and creator leaderboards, and keeps your hearts and saves out of activity feeds. Game activity and profile comments start turned off.": [
+  "Your Rotur account is under 18, so Turbo-IDE keeps your profile out of user search and creator leaderboards, and keeps your hearts and saves out of activity feeds. Game activity and profile comments start turned off.": [
     "src/community/pages/Settings.jsx:690"
   ],
   "Sign in to manage profile privacy.": [
@@ -6409,7 +6409,7 @@
   "Your Rotur username identifies your account. You can use a different name inside projects without renaming your account.": [
     "src/community/pages/Settings.jsx:730"
   ],
-  "To rename your account, change your username on rotur.dev. MistWarp moves your profile, projects and comments to the new name within a few minutes.": [
+  "To rename your account, change your username on rotur.dev. Turbo-IDE moves your profile, projects and comments to the new name within a few minutes.": [
     "src/community/pages/Settings.jsx:736"
   ],
   "Change username": [
@@ -6427,7 +6427,7 @@
   "settings.languageHelp": [
     "src/community/pages/Settings.jsx:761"
   ],
-  "Block or mute someone from their MistWarp profile. Blocking stops MistWarp comments and notifications between you. Muting only hides their MistWarp notifications.": [
+  "Block or mute someone from their Turbo-IDE profile. Blocking stops Turbo-IDE comments and notifications between you. Muting only hides their Turbo-IDE notifications.": [
     "src/community/pages/Settings.jsx:770"
   ],
   "Sign in to manage blocked and muted users.": [
@@ -6466,16 +6466,16 @@
   "No projects are blocked from asking for permission.": [
     "src/community/pages/Settings.jsx:838"
   ],
-  "Contact MistWarp support for immediate safety concerns.": [
+  "Contact Turbo-IDE support for immediate safety concerns.": [
     "src/community/pages/Settings.jsx:843"
   ],
   "Contact support": [
     "src/community/pages/Settings.jsx:845"
   ],
-  "Your MistWarp data": [
+  "Your Turbo-IDE data": [
     "src/community/pages/Settings.jsx:854"
   ],
-  "These controls apply to MistWarp. Your Rotur account and Rotur data are managed separately on rotur.dev.": [
+  "These controls apply to Turbo-IDE. Your Rotur account and Rotur data are managed separately on rotur.dev.": [
     "src/community/pages/Settings.jsx:855"
   ],
   "settings.analytics": [
@@ -6488,13 +6488,13 @@
   "settings.analyticsHelp": [
     "src/community/pages/Settings.jsx:864"
   ],
-  "Sign in to download or delete your MistWarp data.": [
+  "Sign in to download or delete your Turbo-IDE data.": [
     "src/community/pages/Settings.jsx:875"
   ],
   "Download your data": [
     "src/community/pages/Settings.jsx:881"
   ],
-  "Get a JSON copy of your MistWarp profile, project metadata, comments, activity, settings, notifications, and safety list.": [
+  "Get a JSON copy of your Turbo-IDE profile, project metadata, comments, activity, settings, notifications, and safety list.": [
     "src/community/pages/Settings.jsx:882"
   ],
   "Preparing…": [
@@ -6503,16 +6503,16 @@
   "Download": [
     "src/community/pages/Settings.jsx:889"
   ],
-  "Delete your MistWarp data": [
+  "Delete your Turbo-IDE data": [
     "src/community/pages/Settings.jsx:895"
   ],
-  "This deletes your MistWarp projects and profile data, anonymizes your public comments, and signs you out. Your Rotur account remains active, and signing in later creates a fresh MistWarp profile.": [
+  "This deletes your Turbo-IDE projects and profile data, anonymizes your public comments, and signs you out. Your Rotur account remains active, and signing in later creates a fresh Turbo-IDE profile.": [
     "src/community/pages/Settings.jsx:896"
   ],
   "Type {value1} to confirm": [
     "src/community/pages/Settings.jsx:899"
   ],
-  "Delete MistWarp data": [
+  "Delete Turbo-IDE data": [
     "src/community/pages/Settings.jsx:913"
   ],
   "Privacy and community terms": [
@@ -6565,13 +6565,13 @@
   "Sign in to sync your settings across devices through your Rotur account.": [
     "src/community/pages/Settings.jsx:983"
   ],
-  "Delete MistWarp data?": [
+  "Delete Turbo-IDE data?": [
     "src/community/pages/Settings.jsx:990"
   ],
   "Delete permanently": [
     "src/community/pages/Settings.jsx:994"
   ],
-  "MistWarp will delete projects and profile data for @{value1}. Public comments and other shared history will be anonymized. This cannot be undone.": [
+  "Turbo-IDE will delete projects and profile data for @{value1}. Public comments and other shared history will be anonymized. This cannot be undone.": [
     "src/community/pages/Settings.jsx:999"
   ],
   "Delete game save?": [
@@ -6676,7 +6676,7 @@
   "optional Rotur group tag": [
     "src/community/pages/Spaces.jsx:272"
   ],
-  "for example, mistwarp": [
+  "for example, turbo-ide": [
     "src/community/pages/Spaces.jsx:273"
   ],
   "Loading spaces…": [
@@ -6697,7 +6697,7 @@
   "Could not load platform stats.": [
     "src/community/pages/Stats.jsx:27"
   ],
-  "MistWarp by the numbers": [
+  "Turbo-IDE by the numbers": [
     "src/community/pages/Stats.jsx:35"
   ],
   "A public look at what the community is building and playing.": [
@@ -6736,13 +6736,13 @@
   "New community members": [
     "src/community/pages/Stats.jsx:57"
   ],
-  "MistWarp profiles created each day.": [
+  "Turbo-IDE profiles created each day.": [
     "src/community/pages/Stats.jsx:58"
   ],
   "Project player loads": [
     "src/community/pages/Stats.jsx:65"
   ],
-  "Completed player loads across public MistWarp projects.": [
+  "Completed player loads across public Turbo-IDE projects.": [
     "src/community/pages/Stats.jsx:66"
   ],
   "Projects started": [
@@ -6832,7 +6832,7 @@
   "Could not send your request.": [
     "src/community/pages/Support.jsx:91"
   ],
-  "Contact MistWarp about accounts, safety, legal questions, or moderation decisions.": [
+  "Contact Turbo-IDE about accounts, safety, legal questions, or moderation decisions.": [
     "src/community/pages/Support.jsx:102"
   ],
   "Found a product bug?": [
@@ -6847,7 +6847,7 @@
   "Ask the community": [
     "src/community/pages/Support.jsx:110"
   ],
-  "The MistWarp chat is the best place to ask quick questions and talk with other creators. It runs on OriginChats, so you can open it beside your project with the Chat button in the editor, or use any OriginChats client with chats.mistwarp.org.": [
+  "The Turbo-IDE chat is the best place to ask quick questions and talk with other creators. It runs on OriginChats, so you can open it beside your project with the Chat button in the editor, or use any OriginChats client with chats.mistwarp.org.": [
     "src/community/pages/Support.jsx:111"
   ],
   "Open chat in the editor": [
@@ -6856,10 +6856,10 @@
   "Join the server in OriginChats": [
     "src/community/pages/Support.jsx:113"
   ],
-  "Prefer Discord? The chat is bridged with the MistWarp Discord server, so you can join the same conversations there.": [
+  "Prefer Discord? The chat is bridged with the Turbo-IDE Discord server, so you can join the same conversations there.": [
     "src/community/pages/Support.jsx:114"
   ],
-  "Join the MistWarp Discord server": [
+  "Join the Turbo-IDE Discord server": [
     "src/community/pages/Support.jsx:115"
   ],
   "Send a private request": [
@@ -6868,7 +6868,7 @@
   "Send another request": [
     "src/community/pages/Support.jsx:129"
   ],
-  "Your request was sent to the MistWarp moderators.": [
+  "Your request was sent to the Turbo-IDE moderators.": [
     "src/community/pages/Support.jsx:132"
   ],
   "Topic": [
@@ -6964,10 +6964,10 @@
   "Could not load themes.": [
     "src/community/pages/Themes.jsx:89"
   ],
-  "That file is not valid MistWarp theme JSON.": [
+  "That file is not valid Turbo-IDE theme JSON.": [
     "src/community/pages/Themes.jsx:142"
   ],
-  "Choose a MistWarp theme JSON file.": [
+  "Choose a Turbo-IDE theme JSON file.": [
     "src/community/pages/Themes.jsx:150"
   ],
   "Untitled theme": [
@@ -6979,7 +6979,7 @@
   "Share your current look with the WarpTheme community.": [
     "src/community/pages/Themes.jsx:175"
   ],
-  "Discover community-made looks for MistWarp.": [
+  "Discover community-made looks for Turbo-IDE.": [
     "src/community/pages/Themes.jsx:175"
   ],
   "Publish": [
@@ -7016,7 +7016,7 @@
     "src/community/pages/Themes.jsx:211",
     "src/community/pages/Themes.jsx:215"
   ],
-  "Upload a MistWarp theme export": [
+  "Upload a Turbo-IDE theme export": [
     "src/community/pages/Themes.jsx:211"
   ],
   "Publish theme": [
@@ -7028,37 +7028,37 @@
   "Publishing uses your Rotur account on WarpTheme.": [
     "src/community/pages/Themes.jsx:220"
   ],
-  "What MistWarp stores, how community moderation works, and the controls available to you.": [
+  "What Turbo-IDE stores, how community moderation works, and the controls available to you.": [
     "src/community/pages/Trust.jsx:32"
   ],
   "Your account": [
     "src/community/pages/Trust.jsx:36"
   ],
-  "Rotur provides MistWarp accounts and sign-in. MistWarp receives your Rotur username and account ID when you sign in. Rotur account security, credentials, and account recovery stay with Rotur.": [
+  "Rotur provides Turbo-IDE accounts and sign-in. Turbo-IDE receives your Rotur username and account ID when you sign in. Rotur account security, credentials, and account recovery stay with Rotur.": [
     "src/community/pages/Trust.jsx:37"
   ],
-  "MistWarp is made by Sophie, who uses the names Mist and Mistium online. Official moderation messages come through MistWarp itself, not lookalike accounts or projects.": [
+  "Turbo-IDE is made by Sophie, who uses the names Mist and Mistium online. Official moderation messages come through Turbo-IDE itself, not lookalike accounts or projects.": [
     "src/community/pages/Trust.jsx:38"
   ],
   "Your controls": [
     "src/community/pages/Trust.jsx:42"
   ],
-  "You can export the data tied to your MistWarp profile, delete that data, mute users, and block interactions from your settings or a user profile.": [
+  "You can export the data tied to your Turbo-IDE profile, delete that data, mute users, and block interactions from your settings or a user profile.": [
     "src/community/pages/Trust.jsx:43"
   ],
   "Open data settings": [
     "src/community/pages/Trust.jsx:44"
   ],
-  "MistWarp stores the profile details you add, projects and their assets, comments, reactions, activity, notification history, settings, moderation records, and safety preferences. Project diagnostics may include load time, input device type, and a short runtime error. They do not include scripts, variable values, or the viewer's username.": [
+  "Turbo-IDE stores the profile details you add, projects and their assets, comments, reactions, activity, notification history, settings, moderation records, and safety preferences. Project diagnostics may include load time, input device type, and a short runtime error. They do not include scripts, variable values, or the viewer's username.": [
     "src/community/pages/Trust.jsx:49"
   ],
-  "Project blobs may be stored in Cloudflare R2. Project repositories and contribution history may be stored on git.rotur.dev. MistWarp uses Rotur for identity and notifications.": [
+  "Project blobs may be stored in Cloudflare R2. Project repositories and contribution history may be stored on git.rotur.dev. Turbo-IDE uses Rotur for identity and notifications.": [
     "src/community/pages/Trust.jsx:50"
   ],
   "Public projects, profiles, comments, and activity can be seen by other people. Unlisted content is available to anyone with its link. Do not put private information in a project or public profile.": [
     "src/community/pages/Trust.jsx:51"
   ],
-  "Deleting your MistWarp data deletes your MistWarp projects and does not delete your Rotur account. Public comments are anonymized where removing them would break conversations.": [
+  "Deleting your Turbo-IDE data deletes your Turbo-IDE projects and does not delete your Rotur account. Public comments are anonymized where removing them would break conversations.": [
     "src/community/pages/Trust.jsx:52"
   ],
   "Community terms": [
@@ -7073,7 +7073,7 @@
   "Moderation and appeals": [
     "src/community/pages/Trust.jsx:61"
   ],
-  "Use the report button on a project, profile, or comment when another user or piece of content breaks the community rules. Reports go to MistWarp moderators.": [
+  "Use the report button on a project, profile, or comment when another user or piece of content breaks the community rules. Reports go to Turbo-IDE moderators.": [
     "src/community/pages/Trust.jsx:62"
   ],
   "If you think an account action was wrong, send a moderation appeal through support. Include the affected Rotur username and explain what you want reviewed.": [
@@ -7112,7 +7112,7 @@
   "Daily credits claimed.": [
     "src/community/pages/Wallet.jsx:147"
   ],
-  "MistWarp needs your permission on Rotur to claim daily credits.": [
+  "Turbo-IDE needs your permission on Rotur to claim daily credits.": [
     "src/community/pages/Wallet.jsx:151"
   ],
   "Could not claim daily credits.": [
@@ -7121,10 +7121,10 @@
   "Your balance": [
     "src/community/pages/Wallet.jsx:176"
   ],
-  "Rotur is not sharing your balance with MistWarp. You can still see it on rotur.dev.": [
+  "Rotur is not sharing your balance with Turbo-IDE. You can still see it on rotur.dev.": [
     "src/community/pages/Wallet.jsx:185"
   ],
-  "Let MistWarp see your balance and transactions on Rotur.": [
+  "Let Turbo-IDE see your balance and transactions on Rotur.": [
     "src/community/pages/Wallet.jsx:190"
   ],
   "Show my balance": [
@@ -7148,13 +7148,13 @@
   "Wallet sections": [
     "src/community/pages/Wallet.jsx:238"
   ],
-  "Credits you spent and earned on MistWarp.": [
+  "Credits you spent and earned on Turbo-IDE.": [
     "src/community/pages/Wallet.jsx:248"
   ],
   "See your full wallet on rotur.dev": [
     "src/community/pages/Wallet.jsx:250"
   ],
-  "No MistWarp transactions yet": [
+  "No Turbo-IDE transactions yet": [
     "src/community/pages/Wallet.jsx:260"
   ],
   "Buying projects and game items, donations and sales show up here.": [
@@ -7163,7 +7163,7 @@
   "Your transactions are on Rotur": [
     "src/community/pages/Wallet.jsx:267"
   ],
-  "Rotur is not sharing them with MistWarp. See your full wallet on rotur.dev.": [
+  "Rotur is not sharing them with Turbo-IDE. See your full wallet on rotur.dev.": [
     "src/community/pages/Wallet.jsx:270"
   ],
   "Show your balance to see them here too.": [
@@ -7785,19 +7785,19 @@
   "Player loads": [
     "src/community/pages/admin/StatsOverview.jsx:407"
   ],
-  "Completed loads from embedded MistWarp project players.": [
+  "Completed loads from embedded Turbo-IDE project players.": [
     "src/community/pages/admin/StatsOverview.jsx:408"
   ],
   "New users": [
     "src/community/pages/admin/StatsOverview.jsx:415"
   ],
-  "Accounts grouped by the date their MistWarp profile was created.": [
+  "Accounts grouped by the date their Turbo-IDE profile was created.": [
     "src/community/pages/admin/StatsOverview.jsx:416"
   ],
   "Current sessions by sign-in date": [
     "src/community/pages/admin/StatsOverview.jsx:423"
   ],
-  "Unexpired sign-in sessions only. MistWarp removes sessions after seven days.": [
+  "Unexpired sign-in sessions only. Turbo-IDE removes sessions after seven days.": [
     "src/community/pages/admin/StatsOverview.jsx:424"
   ],
   "Sessions": [
@@ -7867,7 +7867,7 @@
   "Suspend @{value1}?": [
     "src/community/pages/admin/UserDetailCard.jsx:200"
   ],
-  "They will be banned from MistWarp and Rotur and get a notification with your reason.": [
+  "They will be banned from Turbo-IDE and Rotur and get a notification with your reason.": [
     "src/community/pages/admin/UserDetailCard.jsx:202"
   ],
   "They will be suspended and get a notification with your reason.": [
@@ -7951,7 +7951,7 @@
   "Public profile": [
     "src/community/pages/admin/UserDetailCard.jsx:399"
   ],
-  "Joined MistWarp": [
+  "Joined Turbo-IDE": [
     "src/community/pages/admin/UserDetailCard.jsx:405"
   ],
   "Unknown": [
@@ -8239,7 +8239,7 @@
   "Set up your fork": [
     "src/community/pages/project/ForkSetupModal.jsx:19"
   ],
-  "MistWarp will create a private working copy. Edit and save it, then open its project page and send your changes back.": [
+  "Turbo-IDE will create a private working copy. Edit and save it, then open its project page and send your changes back.": [
     "src/community/pages/project/ForkSetupModal.jsx:27"
   ],
   "Working on a bounty": [
@@ -8633,7 +8633,7 @@
   "Releases": [
     "src/community/pages/project/VersionControlPanel.jsx:25"
   ],
-  "MistWarp needs your permission on Rotur to do this.": [
+  "Turbo-IDE needs your permission on Rotur to do this.": [
     "src/community/rotur.js:47"
   ]
 }

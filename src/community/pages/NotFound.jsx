@@ -18,7 +18,7 @@ const NotFound = () => {
                 action={(
                     <Button as={Link} to="/" variant="primary">
                         <House size={16} aria-hidden="true" />
-                        {communityText('Return to the MistWarp home page')}
+                        {communityText('Return to the Turbo-IDE home page')}
                     </Button>
                 )}
             />

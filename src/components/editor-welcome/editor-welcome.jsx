@@ -184,7 +184,7 @@ const EditorWelcome = ({
                     >
                         <FormattedMessage
                             defaultMessage="Documentation"
-                            description="Button in the editor welcome card that opens the MistWarp documentation"
+                            description="Button in the editor welcome card that opens the Turbo-IDE documentation"
                             id="mw.editorWelcome.docs"
                         />
                     </button>

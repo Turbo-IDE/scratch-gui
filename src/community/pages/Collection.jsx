@@ -88,7 +88,7 @@ const Collection = ({id, space, user, login, load}) => {
                         <SectionHeading
                             icon={Library}
                             title={communityText('In this collection')}
-                            lead={communityText('A curated set of MistWarp projects.')}
+                            lead={communityText('A curated set of Turbo-IDE projects.')}
                             actions={space.openSubmissions || space.canManage ? <SpaceProjectPicker space={space} onAdded={load} /> : null}
                         />
                         {space.projects.length ? (

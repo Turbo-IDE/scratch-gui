@@ -177,7 +177,7 @@ export const createAccountHost = (runtime, options = {}, Client = Rotur) => {
         }
         if (method === 'inventory.load' || method === 'inventory.grant') return {revision: 0, items: []};
         if (method === 'marketplace.owns') return runtime.ownsProduct ? runtime.ownsProduct(args[0], user.username) : false;
-        throw new Error('Publish this project to MistWarp before using its shop or shared inventory.');
+        throw new Error('Publish this project to Turbo-IDE before using its shop or shared inventory.');
       }
       if (method === 'data.load') return (await gameData('/me/save', 'GET')).save;
       if (method === 'data.save') return (await gameData('/me/save', 'PUT', args[0])).save;
@@ -206,7 +206,7 @@ export const createAccountHost = (runtime, options = {}, Client = Rotur) => {
         await request(projectPath, 'PUT', {inventoryPolicy: {...config.policy, mode: 'allowlist',
           [field]: [...new Set([...(config.policy[field] || []), String(args[0])])]}});
       } else {
-        throw new Error(`Unknown MistWarp method: ${method}`);
+        throw new Error(`Unknown Turbo-IDE method: ${method}`);
       }
       return true;
     }

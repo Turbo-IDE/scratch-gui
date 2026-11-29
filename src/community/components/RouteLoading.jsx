@@ -17,8 +17,8 @@ const SECTION_LEADS = {
     challenges: 'A timed event where people make projects around a prompt.',
     collections: 'A curated project list with submissions closed by default.',
     groups: 'Organisations that share projects, spaces, members, and funding.',
-    bounties: 'Funded improvements open across public MistWarp projects.',
-    themes: 'Discover community-made looks for MistWarp.',
+    bounties: 'Funded improvements open across public Turbo-IDE projects.',
+    themes: 'Discover community-made looks for Turbo-IDE.',
     mine: 'Spaces you own, curate, follow, or have been invited to.'
 };
 

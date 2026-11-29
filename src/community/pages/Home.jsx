@@ -74,7 +74,7 @@ const NewsSection = ({bare = false}) => {
             {bare ? null : <SectionHeading icon={Megaphone} title={communityText('News')} link="/news" linkLabel={communityText('All updates')} />}
             {!items && !failed ? <PanelLoading /> : null}
             {failed ? <StatusMessage compact error onRetry={load}>{communityText("Couldn't load news.")}</StatusMessage> : null}
-            {items && !items.length ? <EmptyState compact icon={Megaphone} title={communityText('No updates yet')}>{communityText('News from MistWarp will show up here.')}</EmptyState> : null}
+            {items && !items.length ? <EmptyState compact icon={Megaphone} title={communityText('No updates yet')}>{communityText('News from Turbo-IDE will show up here.')}</EmptyState> : null}
             {items && items.length ? <div className={`${styles.newsList} ${styles.feedScroll}`}>{items.map(item => <NewsItem compact key={item.id} item={item} onChanged={load} />)}</div> : null}
         </section>
     );
@@ -262,7 +262,7 @@ const NotificationsSection = ({user, login, bare = false}) => {
                             children => <Link to={target.to}>{children}</Link>;
                         const actor = profile ?
                             <Link to={`/users/${profile}`} className={styles.activityActor}>{profile}</Link> :
-                            <strong className={styles.activityActor}>{name || 'MistWarp'}</strong>;
+                            <strong className={styles.activityActor}>{name || 'Turbo-IDE'}</strong>;
                         const avatar = profile ? <Avatar username={profile} size={34} /> : <span className={styles.notificationAvatar}><Bell size={15} /></span>;
                         const avatarLink = profile ? `/users/${profile}` : target.to;
                         return (
@@ -322,7 +322,7 @@ const Home = () => {
                 )}
             {user && user.isNew ? (
                 <section className={styles.welcome}>
-                    <h2>{communityText('Welcome to MistWarp, {value1}', {value1: viewerName})}</h2>
+                    <h2>{communityText('Welcome to Turbo-IDE, {value1}', {value1: viewerName})}</h2>
                     <p>{communityText('Start from a working project, or follow a few creators to fill your feed.')}</p>
                     <div className={styles.heroActions}>
                         <Button variant="primary" as="a" href="#starters">

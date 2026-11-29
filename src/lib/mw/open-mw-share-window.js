@@ -38,8 +38,8 @@ const openMistWarpShareWindow = ({vm, initialTitle, initialError, action = 'save
 
     shareWindow = WindowManager.createWindow({
         id: 'mw-share-window',
-        title: action === 'remix' ? 'Remix to MistWarp' :
-            action === 'update' ? 'Update MistWarp project' : 'Save to MistWarp',
+        title: action === 'remix' ? 'Remix to Turbo-IDE' :
+            action === 'update' ? 'Update Turbo-IDE project' : 'Save to Turbo-IDE',
         width: 460,
         height: 430,
         minWidth: 360,

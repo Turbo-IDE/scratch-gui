@@ -15,7 +15,7 @@ const PENDING_PRUNE_INTERVAL_MS = 10000;
 const MAX_BUFFERED_OPS = 5000;
 const MAX_COMMAND_RETRIES = 3;
 const HOST_ANSWER_TIMEOUT_MS = 15000;
-const VERSION_MISMATCH_REASON = 'This room is running a different version of MistWarp. ' +
+const VERSION_MISMATCH_REASON = 'This room is running a different version of Turbo-IDE. ' +
     'Reload the page on both computers, then try again.';
 
 /**
@@ -258,7 +258,7 @@ class ClientSession extends Emitter {
         clearTimeout(this._answerTimer);
         this._answerTimer = setTimeout(() => {
             this.emit('connection-failed', {error: 'The host did not answer. ' +
-                'You may be using different versions of MistWarp, so reload the page on both computers.',
+                'You may be using different versions of Turbo-IDE, so reload the page on both computers.',
             code: 'NO_ANSWER'});
         }, HOST_ANSWER_TIMEOUT_MS);
         const firstHello = !this._epoch;

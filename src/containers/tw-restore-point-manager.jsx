@@ -46,7 +46,7 @@ const BACKUP_ERROR_ALERTS = {
 const messages = defineMessages({
     confirmLoad: {
         // eslint-disable-next-line max-len
-        defaultMessage: 'Your current code will be kept in Device backups first. Your saved MistWarp project will stay unchanged. Cancel keeps the current workspace open.',
+        defaultMessage: 'Your current code will be kept in Device backups first. Your saved Turbo-IDE project will stay unchanged. Cancel keeps the current workspace open.',
         description: 'Confirmation that appears when loading a device backup to confirm overwriting unsaved changes.',
         id: 'mw.restorePoints.confirmLoad'
     },

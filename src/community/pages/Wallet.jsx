@@ -148,7 +148,7 @@ const Wallet = () => {
                 setDailyReadyAt(Date.now() + (24 * HOUR_MS));
                 setWalletAttempt(value => value + 1);
             } else if (result.denied) {
-                setClaimMsg(communityText('MistWarp needs your permission on Rotur to claim daily credits.'));
+                setClaimMsg(communityText('Turbo-IDE needs your permission on Rotur to claim daily credits.'));
             } else {
                 setDailyReadyAt(result.waitMs > 0 ? Date.now() + result.waitMs : 0);
             }
@@ -182,12 +182,12 @@ const Wallet = () => {
                     ) : wallet && wallet.hidden ? (
                         <div className={styles.balanceHint}>
                             {/* eslint-disable-next-line max-len */}
-                            {communityText('Rotur is not sharing your balance with MistWarp. You can still see it on rotur.dev.')}
+                            {communityText('Rotur is not sharing your balance with Turbo-IDE. You can still see it on rotur.dev.')}
                         </div>
                     ) : wallet ? (
                         <React.Fragment>
                             <div className={styles.balanceHint}>
-                                {communityText('Let MistWarp see your balance and transactions on Rotur.')}
+                                {communityText('Let Turbo-IDE see your balance and transactions on Rotur.')}
                             </div>
                             <Button
                                 variant="primary"
@@ -245,7 +245,7 @@ const Wallet = () => {
                     ) : wallet && wallet.allowed ? (
                         <React.Fragment>
                             <div className={styles.activityLead}>
-                                <span>{communityText('Credits you spent and earned on MistWarp.')}</span>
+                                <span>{communityText('Credits you spent and earned on Turbo-IDE.')}</span>
                                 <a href={ROTUR_ACTIVITY} target="_blank" rel="noopener noreferrer">
                                     {communityText('See your full wallet on rotur.dev')}
                                     <ExternalLink size={14} aria-hidden="true" />
@@ -257,7 +257,7 @@ const Wallet = () => {
                                 <EmptyState
                                     compact
                                     icon={History}
-                                    title={communityText('No MistWarp transactions yet')}
+                                    title={communityText('No Turbo-IDE transactions yet')}
                                 >
                                     {communityText('Buying projects and game items, donations and sales show up here.')}
                                 </EmptyState>
@@ -267,7 +267,7 @@ const Wallet = () => {
                         <EmptyState compact icon={History} title={communityText('Your transactions are on Rotur')}>
                             {wallet && wallet.hidden ?
                                 // eslint-disable-next-line max-len
-                                communityText('Rotur is not sharing them with MistWarp. See your full wallet on rotur.dev.') :
+                                communityText('Rotur is not sharing them with Turbo-IDE. See your full wallet on rotur.dev.') :
                                 communityText('Show your balance to see them here too.')}
                         </EmptyState>
                     )

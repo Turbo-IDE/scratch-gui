@@ -7,7 +7,7 @@
 import {isMinorAccount, subscribeMinorAccount} from '../minor-account.js';
 
 const STORAGE_KEY = 'mw:rotur-settings';
-const APP_NAME = 'MistWarp';
+const APP_NAME = 'Turbo-IDE';
 
 const DEFAULTS = {
     presenceEnabled: true,

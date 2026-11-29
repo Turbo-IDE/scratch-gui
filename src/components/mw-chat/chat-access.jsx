@@ -44,12 +44,12 @@ const messages = defineMessages({
     },
     openOriginChats: {
         defaultMessage: 'Open in OriginChats',
-        description: 'Link that opens the MistWarp chat server in the OriginChats web client',
+        description: 'Link that opens the Turbo-IDE chat server in the OriginChats web client',
         id: 'mw.chat.openOriginChats'
     },
     discordLink: {
         defaultMessage: 'Join on Discord',
-        description: 'Link to the bridged MistWarp Discord server',
+        description: 'Link to the bridged Turbo-IDE Discord server',
         id: 'mw.chat.discordLink'
     },
     checking: {
@@ -147,7 +147,7 @@ ServerStats.propTypes = {
 
 const InviteCard = ({info, intl, inviteCode, onJoin, username}) => {
     const server = (info && info.server) || {};
-    const name = server.name || 'MistWarp';
+    const name = server.name || 'Turbo-IDE';
     return (
         <div className={classNames(styles.invite, styles.fill)}>
             {server.banner ? (

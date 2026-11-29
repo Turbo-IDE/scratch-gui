@@ -63,7 +63,7 @@ const StandingBanner = () => {
             <div className={styles.banner}>
                 <LogIn className={styles.icon} size={16} />
                 <span className={styles.text}>
-                    {communityText('Rotur has a new way to sign in. Reconnect once to stay signed in to MistWarp.')}
+                    {communityText('Rotur has a new way to sign in. Reconnect once to stay signed in to Turbo-IDE.')}
                 </span>
                 <button
                     type="button"

@@ -24,7 +24,7 @@ const ForkSetupModal = ({
             dismissDisabled={creatingFork}
         >
             <form onSubmit={createFork}>
-                <p className={styles.forkIntro}>{communityText('MistWarp will create a private working copy. Edit and save it, then open its project page and send your changes back.')}</p>
+                <p className={styles.forkIntro}>{communityText('Turbo-IDE will create a private working copy. Edit and save it, then open its project page and send your changes back.')}</p>
                 {forkBounty ? (
                     <Notice variant="info" icon={Trophy} title={communityText('Working on a bounty')} className={styles.forkNotice}>
                         <p><strong>{forkBounty.title}</strong></p>

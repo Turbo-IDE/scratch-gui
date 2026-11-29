@@ -99,7 +99,7 @@ const ProjectCard = ({project, showTrend = false}) => {
                         </span>
                     ) : null}
                     {project.remixParent ? (
-                        <span className={styles.stat} title={communityText('Remixed from another MistWarp project')}>
+                        <span className={styles.stat} title={communityText('Remixed from another Turbo-IDE project')}>
                             <GitFork size={13} />
                             {communityText('Remix')}
                         </span>

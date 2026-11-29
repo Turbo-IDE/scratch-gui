@@ -25,14 +25,14 @@ const isHumanMessage = text => {
 };
 
 const timeoutMessage = () => formatCommunityMessage('This is taking too long. Try again.');
-const networkMessage = () => formatCommunityMessage('Can\'t reach MistWarp. Check your connection.');
+const networkMessage = () => formatCommunityMessage('Can\'t reach Turbo-IDE. Check your connection.');
 
 const statusMessage = status => {
     if (status === 401) return formatCommunityMessage('Sign in to continue');
     if (status === 403) return formatCommunityMessage('You don\'t have permission to do that.');
     if (status === 404) return formatCommunityMessage('We couldn\'t find that.');
     if (status === 429) return formatCommunityMessage('Too many requests – try again in a moment.');
-    if (status >= 500) return formatCommunityMessage('MistWarp is having trouble right now. Try again in a moment.');
+    if (status >= 500) return formatCommunityMessage('Turbo-IDE is having trouble right now. Try again in a moment.');
     return formatCommunityMessage('Something went wrong.');
 };
 

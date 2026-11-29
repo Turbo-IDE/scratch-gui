@@ -260,7 +260,7 @@ const Group = () => {
                                 {member ? <Button as="a" variant={representing ? 'secondary' : 'primary'} href={roturGroupUrl} target="_blank" rel="noreferrer"><ExternalLink size={16} />{representing ? communityText('Stop representing on Rotur') : communityText('Represent on Rotur')}</Button> : null}
                                 {data.isMember && !manager ? <Button variant="secondary" busy={busy === 'leave'} onClick={() => membership('leave')}>{communityText('Leave group')}</Button> : null}
                             </div>
-                            {representing ? <p className={styles.representing}><ShieldCheck size={15} />{communityText('Shown with your identity across MistWarp')}</p> : null}
+                            {representing ? <p className={styles.representing}><ShieldCheck size={15} />{communityText('Shown with your identity across Turbo-IDE')}</p> : null}
                             <div className={styles.externalLinks}>
                                 <a href={roturGroupUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} />{communityText('View on rotur.dev')}</a>
                                 {manager ? <a href={roturGroupUrl} target="_blank" rel="noreferrer"><ShieldCheck size={15} />{communityText('Manage group')}</a> : null}

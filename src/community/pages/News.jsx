@@ -164,8 +164,8 @@ const News = ({manager = false}) => {
             <PageHeader
                 icon={Megaphone}
                 title={manager ? communityText('Manage news') : communityText('News')}
-                lead={manager ? communityText('Write, update, and review the performance of MistWarp posts.') :
-                    communityText('Product updates, releases, and notes from MistWarp.')}
+                lead={manager ? communityText('Write, update, and review the performance of Turbo-IDE posts.') :
+                    communityText('Product updates, releases, and notes from Turbo-IDE.')}
                 actions={user && user.isAdmin ? (
                     <React.Fragment>
                         {manager ? (
@@ -382,7 +382,7 @@ const News = ({manager = false}) => {
                 </>
             ) : (
                 <EmptyState icon={Megaphone} title={communityText('No updates yet')}>
-                    {communityText('Posts from MistWarp will show up here.')}
+                    {communityText('Posts from Turbo-IDE will show up here.')}
                 </EmptyState>
             )}
         </main>

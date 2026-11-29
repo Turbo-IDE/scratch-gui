@@ -471,7 +471,7 @@ const NavBar = () => {
                 <Link
                     to="/"
                     className={styles.brand}
-                    aria-label={communityText('MistWarp')}
+                    aria-label={communityText('Turbo-IDE')}
                 >
                     <img
                         className={styles.logo}
@@ -479,7 +479,7 @@ const NavBar = () => {
                         alt=""
                     />
                     <span className={styles.brandText}>
-                        <span className={styles.wordmark}>{communityText('MistWarp')}</span>
+                        <span className={styles.wordmark}>{communityText('Turbo-IDE')}</span>
                         <span className={styles.beta}>{communityText('Beta')}</span>
                     </span>
                 </Link>

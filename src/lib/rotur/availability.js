@@ -3,7 +3,7 @@
 // desktop app's editor runs on tw-editor:// with window.EditorPreload, so
 // either of those means desktop.
 
-const ROTUR_OFFLINE_MESSAGE = 'Rotur isn\'t available in the MistWarp desktop app, which works offline.';
+const ROTUR_OFFLINE_MESSAGE = 'Rotur isn\'t available in the Turbo-IDE desktop app, which works offline.';
 
 /**
  * @returns {boolean} Whether this editor can use Rotur at all.

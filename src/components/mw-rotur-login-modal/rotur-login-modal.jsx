@@ -30,7 +30,7 @@ const messages = defineMessages({
         id: 'mw.roturLogin.title'
     },
     infoTitle: {
-        defaultMessage: 'Rotur in MistWarp',
+        defaultMessage: 'Rotur in Turbo-IDE',
         description: 'Title of Rotur info modal when signed in',
         id: 'mw.roturLogin.infoTitle'
     }
@@ -43,7 +43,7 @@ const COMMUNITY_FEATURES = [
         'save',
         CloudUpload,
         <FormattedMessage
-            defaultMessage="Save to MistWarp"
+            defaultMessage="Save to Turbo-IDE"
             description="Rotur login feature title"
             id="mw.roturLogin.feature.save.title"
         />,
@@ -121,7 +121,7 @@ const ACCOUNT_FEATURES = [
             id="mw.roturLogin.feature.activity.title"
         />,
         <FormattedMessage
-            defaultMessage="Share MistWarp activity on your Rotur profile."
+            defaultMessage="Share Turbo-IDE activity on your Rotur profile."
             description="Rotur login feature description"
             id="mw.roturLogin.feature.activity.desc"
         />
@@ -256,7 +256,7 @@ class RoturLoginModal extends React.Component {
                                 <h2 className={styles.title}>
                                     {reconnecting ? (
                                         <FormattedMessage
-                                            defaultMessage="Reconnect MistWarp to Rotur"
+                                            defaultMessage="Reconnect Turbo-IDE to Rotur"
                                             description="Headline in Rotur login modal for someone on the old sign-in"
                                             id="mw.roturLogin.reconnectHeadline"
                                         />
@@ -271,7 +271,7 @@ class RoturLoginModal extends React.Component {
                                     ) : null}
                                     {this.props.username ? null : (
                                         <FormattedMessage
-                                            defaultMessage="Connect MistWarp to Rotur"
+                                            defaultMessage="Connect Turbo-IDE to Rotur"
                                             description="Headline in Rotur login modal"
                                             id="mw.roturLogin.headline"
                                         />
@@ -289,13 +289,13 @@ class RoturLoginModal extends React.Component {
                                     ) : null}
                                     {reconnecting ? null : loggedIn ? (
                                         <FormattedMessage
-                                            defaultMessage="Your Rotur account turns these on across MistWarp."
+                                            defaultMessage="Your Rotur account turns these on across Turbo-IDE."
                                             description="Subtitle in Rotur info modal when signed in"
                                             id="mw.roturLogin.signedInIntro"
                                         />
                                     ) : (
                                         <FormattedMessage
-                                            defaultMessage="One Rotur account turns these on across MistWarp."
+                                            defaultMessage="One Rotur account turns these on across Turbo-IDE."
                                             description="Subtitle in Rotur login modal"
                                             id="mw.roturLogin.accountIntro"
                                         />
@@ -355,7 +355,7 @@ class RoturLoginModal extends React.Component {
                                 />
                                 <span>
                                     <FormattedMessage
-                                        defaultMessage="You sign in on {link}, so MistWarp never sees your password."
+                                        defaultMessage="You sign in on {link}, so Turbo-IDE never sees your password."
                                         description="Privacy note under the Rotur login features"
                                         id="mw.roturLogin.privacy"
                                         values={{

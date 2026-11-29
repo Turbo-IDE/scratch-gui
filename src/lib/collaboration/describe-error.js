@@ -46,7 +46,7 @@ const messages = defineMessages({
         id: 'mw.collaboration.error.dialTimeout'
     },
     noAnswer: {
-        defaultMessage: 'The host did not answer. If this keeps happening, reload the page on both computers so you use the same version of MistWarp.',
+        defaultMessage: 'The host did not answer. If this keeps happening, reload the page on both computers so you use the same version of Turbo-IDE.',
         description: 'Live collaboration error when the host does not answer a join',
         id: 'mw.collaboration.error.noAnswer'
     },

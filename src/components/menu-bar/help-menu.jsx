@@ -114,7 +114,7 @@ class HelpMenu extends React.Component {
                             <MessageSquare />
                             <FormattedMessage
                                 defaultMessage="Send feedback"
-                                description="Help menu item that opens the MistWarp roadmap and feedback page"
+                                description="Help menu item that opens the Turbo-IDE roadmap and feedback page"
                                 id="mw.menuBar.sendFeedback"
                             />
                         </MenuItem>

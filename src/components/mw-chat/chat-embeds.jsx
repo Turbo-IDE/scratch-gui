@@ -83,17 +83,17 @@ const messages = defineMessages({
     },
     projectBy: {
         defaultMessage: 'by {owner}',
-        description: 'Author line on a MistWarp project card in chat',
+        description: 'Author line on a Turbo-IDE project card in chat',
         id: 'mw.chat.embed.projectBy'
     },
     projectViews: {
         defaultMessage: '{count} views',
-        description: 'View count on a MistWarp project card in chat',
+        description: 'View count on a Turbo-IDE project card in chat',
         id: 'mw.chat.embed.projectViews'
     },
     projectLoves: {
         defaultMessage: '{count} loves',
-        description: 'Love count on a MistWarp project card in chat',
+        description: 'Love count on a Turbo-IDE project card in chat',
         id: 'mw.chat.embed.projectLoves'
     },
     playVideo: {

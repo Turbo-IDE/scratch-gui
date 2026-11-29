@@ -79,13 +79,13 @@ const loadMwp = async input => {
     const zip = await JSZip.loadAsync(input);
     const paths = Object.keys(zip.files).filter(path => !zip.files[path].dir);
     if (paths.length > MAX_MWP_FILES || paths.some(path => !safeArchivePath(path))) {
-        throw new Error('Unsafe or oversized MistWarp project');
+        throw new Error('Unsafe or oversized Turbo-IDE project');
     }
     const entry = zip.file(MWP_MANIFEST);
     if (!entry) throw new Error('This file is missing mwp.json');
     const manifest = JSON.parse(await entry.async('text'));
     if (manifest.format !== MWP_FORMAT || manifest.version !== MWP_VERSION) {
-        throw new Error('Unsupported MistWarp project version');
+        throw new Error('Unsupported Turbo-IDE project version');
     }
     return {zip, manifest, paths};
 };
@@ -140,14 +140,14 @@ const importMwp = async input => {
             if (manifest.worktree === false && !path.startsWith('.git/')) continue;
             const data = await zip.files[path].async('uint8array');
             total += data.byteLength;
-            if (total > MAX_MWP_UNCOMPRESSED_BYTES) throw new Error('MistWarp project expands beyond 512 MB');
+            if (total > MAX_MWP_UNCOMPRESSED_BYTES) throw new Error('Turbo-IDE project expands beyond 512 MB');
             const destination = `${staging}/${path}`;
             await ensureParentDir(pfs, destination);
             await pfs.writeFile(destination, data);
         }
         const branch = await git.currentBranch({fs, dir: staging, fullname: false});
         if (!safeBranchName(branch) || branch !== manifest.branch) {
-            throw new Error('MistWarp manifest branch disagrees with HEAD');
+            throw new Error('Turbo-IDE manifest branch disagrees with HEAD');
         }
         // The API serves a layered history with the newest layer's delta
         // manifest on top. That archive is complete once every ref resolves,
@@ -194,7 +194,7 @@ const importMwp = async input => {
 
 const checkoutMwpBranch = async branch => {
     if (!safeBranchName(branch)) {
-        throw new Error('Invalid MistWarp branch name');
+        throw new Error('Invalid Turbo-IDE branch name');
     }
     const fs = getFs();
     const branches = await git.listBranches({fs, dir: REPO_DIR});
@@ -275,7 +275,7 @@ const currentRepoMeta = async ({baseHead = '', baseHistory = null} = {}) => {
     const branches = await git.listBranches({fs, dir: REPO_DIR});
     const currentBranch = await git.currentBranch({fs, dir: REPO_DIR, fullname: false});
     const branch = branches.includes(currentBranch) ? currentBranch : branches[0];
-    if (!branch) throw new Error('MistWarp project has no branch to export');
+    if (!branch) throw new Error('Turbo-IDE project has no branch to export');
     const head = await git.resolveRef({fs, dir: REPO_DIR, ref: branch});
     if (baseHead) return shallowRepoMeta({branch, head, baseHead, baseHistory});
     const log = await git.log({fs, dir: REPO_DIR, ref: branch, depth: 50});

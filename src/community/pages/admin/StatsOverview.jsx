@@ -405,7 +405,7 @@ const StatsOverview = ({view}) => {
                         />
                         <AnalyticsChart
                             title={communityText('Player loads')}
-                            description={communityText('Completed loads from embedded MistWarp project players.')}
+                            description={communityText('Completed loads from embedded Turbo-IDE project players.')}
                             series={loadSeries}
                             yLabel={communityText('Loads')}
                             accent="#36b37e"
@@ -413,7 +413,7 @@ const StatsOverview = ({view}) => {
                         />
                         <AnalyticsChart
                             title={communityText('New users')}
-                            description={communityText('Accounts grouped by the date their MistWarp profile was created.')}
+                            description={communityText('Accounts grouped by the date their Turbo-IDE profile was created.')}
                             series={userSeries}
                             yLabel={communityText('Users')}
                             accent="#e5a84b"
@@ -421,7 +421,7 @@ const StatsOverview = ({view}) => {
                         />
                         <AnalyticsChart
                             title={communityText('Current sessions by sign-in date')}
-                            description={communityText('Unexpired sign-in sessions only. MistWarp removes sessions after seven days.')}
+                            description={communityText('Unexpired sign-in sessions only. Turbo-IDE removes sessions after seven days.')}
                             series={loginSeries}
                             yLabel={communityText('Sessions')}
                             accent="#dc6d9a"

@@ -136,7 +136,7 @@ class UpdateToast extends React.Component {
                     {this.state.projectChanged ? (
                         <FormattedMessage
                             // eslint-disable-next-line max-len
-                            defaultMessage="A new version of MistWarp is available. You have unsaved changes, so save your project before reloading."
+                            defaultMessage="A new version of Turbo-IDE is available. You have unsaved changes, so save your project before reloading."
                             // eslint-disable-next-line max-len
                             description="Toast shown when a newer deploy is detected and the project has unsaved changes"
                             id="mw.updateToast.availableUnsaved"

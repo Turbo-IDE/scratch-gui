@@ -214,7 +214,7 @@ const twMessages = defineMessages({
     noChanges: {
         id: 'mw.menuBar.noChanges',
         defaultMessage: 'There are no new changes to save.',
-        description: 'Explanation under the disabled Save to MistWarp menu item when nothing changed'
+        description: 'Explanation under the disabled Save to Turbo-IDE menu item when nothing changed'
     },
     gitCommitPromptMessage: {
         id: 'mw.menuBar.gitCommit.promptMessage',
@@ -228,18 +228,18 @@ const twMessages = defineMessages({
     },
     saveMwpFailed: {
         id: 'mw.menuBar.saveMwpFailed',
-        defaultMessage: 'Could not save MistWarp project: {error}',
+        defaultMessage: 'Could not save Turbo-IDE project: {error}',
         description: 'Toast shown when saving the .mwp project file fails. {error} is the error message.'
     },
     mwpFileType: {
         id: 'mw.menuBar.mwpFileType',
-        defaultMessage: 'MistWarp Project',
+        defaultMessage: 'Turbo-IDE Project',
         description: 'File type name shown in the save dialog for .mwp project files'
     },
     newProjectConfirm: {
         id: 'mw.menuBar.newProject.confirm',
         // eslint-disable-next-line max-len
-        defaultMessage: 'Starting a new project closes this workspace. A device backup will keep your current code. The saved MistWarp project stays unchanged. Cancel to keep editing.',
+        defaultMessage: 'Starting a new project closes this workspace. A device backup will keep your current code. The saved Turbo-IDE project stays unchanged. Cancel to keep editing.',
         description: 'Confirmation shown before File > New replaces a project with unsaved changes'
     },
     newProjectNoBackupTitle: {
@@ -280,27 +280,27 @@ const twMessages = defineMessages({
     },
     forkProject: {
         id: 'mw.editor.forkProject',
-        defaultMessage: 'Fork Dự án',
-        description: 'Button that creates a copy of this MistWarp project linked to the original'
+        defaultMessage: 'Fork project',
+        description: 'Button that creates a copy of this Turbo-IDE project linked to the original'
     },
     forkConfirm: {
         id: 'mw.editor.forkConfirm',
-        defaultMessage: 'Tạo bản sao "{title}" liên kết với dự án gốc?',
+        defaultMessage: 'Create a copy of "{title}" linked to the original project?',
         description: 'Confirmation before creating a fork'
     },
     forkMarked: {
         id: 'mw.editor.forkMarked',
-        defaultMessage: 'Đã đánh dấu fork. Hãy lưu hoặc xuất .sb3 rồi tải lên TurboShare để đăng dự án.',
+        defaultMessage: 'Fork marked. Save or export the .sb3 and upload it to TurboShare to publish the project.',
         description: 'Toast shown after marking the current workspace as a TurboShare fork'
     },
     forkRequired: {
         id: 'mw.editor.forkRequired',
-        defaultMessage: 'Hãy fork dự án trước khi chỉnh sửa hoặc tải lên TurboShare.',
+        defaultMessage: 'Fork the project before editing or uploading to TurboShare.',
         description: 'Shown when a viewer tries to edit or upload someone else’s TurboShare project'
     },
     uploadForkedProject: {
         id: 'mw.editor.uploadForkedProject',
-        defaultMessage: 'Tải lên TurboShare',
+        defaultMessage: 'Upload to TurboShare',
         description: 'Button to upload a forked project to TurboShare'
     }
 });
@@ -384,8 +384,8 @@ const menuLabelMessages = defineMessages({
     },
     home: {
         id: 'mw.menuBar.home',
-        defaultMessage: 'MistWarp home',
-        description: 'Tooltip for the MistWarp logo link in the menu bar'
+        defaultMessage: 'Turbo-IDE home',
+        description: 'Tooltip for the Turbo-IDE logo link in the menu bar'
     },
     tools: {
         id: 'gui.menuBar.tools',
@@ -964,7 +964,7 @@ class MenuBar extends React.Component {
                     'success'
                 );
             } catch (e) {
-                this.showToastMessage(e.message || 'Không thể tạo fork dự án.', 'error');
+                this.showToastMessage(e.message || 'Could not create the fork.', 'error');
             }
             return;
         }
@@ -983,10 +983,10 @@ class MenuBar extends React.Component {
             if (forkId) {
                 window.location.href = editorUrl({platformProject: forkId});
             } else {
-                this.showToast('Fork thành công nhưng không lấy được ID dự án mới.', 'warning');
+                this.showToast('Fork succeeded but the new project ID was not returned.', 'warning');
             }
         } catch (e) {
-            this.showToast(e && e.message ? e.message : 'Không thể tạo fork dự án.', 'error');
+            this.showToast(e && e.message ? e.message : 'Could not create the fork.', 'error');
         }
     }
 
@@ -1698,7 +1698,7 @@ class MenuBar extends React.Component {
         });
     }
     handleReturnHomePage () {
-        const Return = 'https://turbows.pages.dev/';
+        const Return = 'https://turboshare.org.uk/';
 
         window.location.href = Return;
     }
@@ -1957,7 +1957,7 @@ class MenuBar extends React.Component {
                     )}
                 >
                     <a
-                        href="https://turbows.pages.dev/"
+                        href="https://turboshare.org.uk/"
                         className={classNames(styles.menuBarItem, styles.hoverable, styles.homeLink)}
                         title={this.props.intl.formatMessage(menuLabelMessages.home)}
                         data-mw-item="__home"
@@ -2600,7 +2600,7 @@ class MenuBar extends React.Component {
                                 variant="secondary"
                                 iconElem={Globe}
                                 onClick={this.handleClickUploadProject}
-                                title="Tải fork lên TurboShare"
+                                title="Upload fork to TurboShare"
                                 style={{color: '#fff'}}
                             >
                                 <FormattedMessage {...twMessages.uploadForkedProject} />

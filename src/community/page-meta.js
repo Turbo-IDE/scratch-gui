@@ -1,6 +1,6 @@
-const SITE_NAME = 'MistWarp';
+const SITE_NAME = 'Turbo-IDE';
 const DEFAULT_DESCRIPTION =
-    'MistWarp is a powerful Scratch mod. Create, share, and explore projects on the MistWarp community.';
+    'Turbo-IDE is a powerful Scratch mod. Create, share, and explore projects on the Turbo-IDE community.';
 
 const setMeta = (attr, key, content) => {
     let el = document.head.querySelector(`meta[${attr}="${key}"]`);

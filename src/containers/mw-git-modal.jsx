@@ -276,12 +276,12 @@ export class TWGitModal extends React.Component {
             handleClone: [
                 'Open cloned project in a new workspace',
                 'Clone into new workspace',
-                'The clone replaces the editor contents and local history. Your saved MistWarp project stays unchanged.'
+                'The clone replaces editor contents and local history. Your saved Turbo-IDE project stays unchanged.'
             ],
             handleRoturClone: [
                 'Open cloned project in a new workspace',
                 'Clone into new workspace',
-                'The clone replaces the editor contents and local history. Your saved MistWarp project stays unchanged.'
+                'The clone replaces editor contents and local history. Your saved Turbo-IDE project stays unchanged.'
             ],
             handleUndoCommit: [
                 'Undo the latest commit',
@@ -303,7 +303,7 @@ export class TWGitModal extends React.Component {
                 'Delete local project history',
                 'Delete local history',
                 'This removes all local commits, branches and connections. Your editor code and the ' +
-                    'saved MistWarp project remain. Download an MWP first to keep local history.'
+                    'saved Turbo-IDE project remain. Download an MWP first to keep local history.'
             ],
             handleDeleteBranch: [
                 'Delete this branch',

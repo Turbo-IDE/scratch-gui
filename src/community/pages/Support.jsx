@@ -99,7 +99,7 @@ const Support = () => {
             <PageHeader
                 icon={LifeBuoy}
                 title={communityText('Support')}
-                lead={communityText('Contact MistWarp about accounts, safety, legal questions, or moderation decisions.')}
+                lead={communityText('Contact Turbo-IDE about accounts, safety, legal questions, or moderation decisions.')}
             />
             <section className={styles.section}>
                 <SectionHeading icon={Bug} title={communityText('Found a product bug?')} />
@@ -108,11 +108,11 @@ const Support = () => {
             </section>
             <section className={styles.section}>
                 <SectionHeading icon={MessagesSquare} title={communityText('Ask the community')} />
-                <p>{communityText('The MistWarp chat is the best place to ask quick questions and talk with other creators. It runs on OriginChats, so you can open it beside your project with the Chat button in the editor, or use any OriginChats client with chats.mistwarp.org.')}</p>
+                <p>{communityText('The Turbo-IDE chat is the best place to ask quick questions and talk with other creators. It runs on OriginChats, so you can open it beside your project with the Chat button in the editor, or use any OriginChats client with chats.mistwarp.org.')}</p>
                 <p><a href={editorUrl({chat: true})}>{communityText('Open chat in the editor')}</a></p>
                 <p><a href={CHAT_INVITE} target="_blank" rel="noreferrer">{communityText('Join the server in OriginChats')}</a></p>
-                <p>{communityText('Prefer Discord? The chat is bridged with the MistWarp Discord server, so you can join the same conversations there.')}</p>
-                <p><a href={DISCORD_INVITE} target="_blank" rel="noreferrer">{communityText('Join the MistWarp Discord server')}</a></p>
+                <p>{communityText('Prefer Discord? The chat is bridged with the Turbo-IDE Discord server, so you can join the same conversations there.')}</p>
+                <p><a href={DISCORD_INVITE} target="_blank" rel="noreferrer">{communityText('Join the Turbo-IDE Discord server')}</a></p>
             </section>
             <section className={styles.section}>
                 <SectionHeading icon={Send} title={communityText('Send a private request')} />
@@ -129,7 +129,7 @@ const Support = () => {
                             >{communityText('Send another request')}</Button>
                         )}
                     >
-                        {communityText('Your request was sent to the MistWarp moderators.')}
+                        {communityText('Your request was sent to the Turbo-IDE moderators.')}
                     </Notice>
                 ) : (
                     <form className={styles.form} onSubmit={submit}>

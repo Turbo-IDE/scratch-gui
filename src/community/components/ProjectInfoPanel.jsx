@@ -237,8 +237,8 @@ const ProjectInfoPanel = ({project, onSaved, embedded = false, facts = null}) =>
                                                     value={c.who}
                                                     disabled={saving}
                                                     maxLength={60}
-                                                    placeholder={communityText('name or MistWarp username')}
-                                                    aria-label={communityText('Name or MistWarp username')}
+                                                    placeholder={communityText('name or Turbo-IDE username')}
+                                                    aria-label={communityText('Name or Turbo-IDE username')}
                                                     onChange={e => updateCredit(i, 'who', e.target.value)}
                                                 />
                                                 <input

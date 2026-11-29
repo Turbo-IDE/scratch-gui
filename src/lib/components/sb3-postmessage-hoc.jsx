@@ -230,7 +230,7 @@ const SB3PostMessageHOC = function (WrappedComponent) {
                     type: 'confirm',
                     title: 'Open a project sent by another page?',
                     message: 'This replaces the editor contents in a new workspace. A device backup keeps your ' +
-                        'current code. Your saved MistWarp project stays unchanged. Cancel keeps editing here.',
+                        'current code. Your saved Turbo-IDE project stays unchanged. Cancel keeps editing here.',
                     choices: [{value: 'open', label: 'Back up and open new workspace'}],
                     onOk: () => resolve(true),
                     onCancel: () => resolve(false)

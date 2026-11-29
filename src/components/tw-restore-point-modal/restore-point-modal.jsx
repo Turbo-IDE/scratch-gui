@@ -143,7 +143,7 @@ const RestorePointModal = props => (
                     <span>
                         <FormattedMessage
                             // eslint-disable-next-line max-len
-                            defaultMessage="Recovery copies kept in this browser only. Versions you saved to MistWarp are under Project history."
+                            defaultMessage="Recovery copies kept in this browser only. Versions you saved to Turbo-IDE are under Project history."
                             // eslint-disable-next-line max-len
                             description="Explains device backups. Project history is the name of another window that lists saved versions."
                             id="mw.restorePoints.automaticDescription"

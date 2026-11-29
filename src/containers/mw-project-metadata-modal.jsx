@@ -262,10 +262,10 @@ const ProjectMetadataModal = ({initialView, onRequestClose, projectTitle, roturU
     const hasLocalProblem = report.overAssetLimit || report.overAssetsLimit || report.overExpandedLimit;
     const hasServerProblem = serverStoredJson > limits.storedJson;
     const storageStatus = hasLocalProblem || hasServerProblem ?
-        'This project is over a MistWarp upload limit.' :
+        'This project is over a Turbo-IDE upload limit.' :
         serverProject ?
-            'The saved project is within MistWarp’s storage limits.' :
-            'MistWarp checks compressed project data when you upload.';
+            'The saved project is within Turbo-IDE’s storage limits.' :
+            'Turbo-IDE checks compressed project data when you upload.';
     const perkSummary = perks ?
         `${formatBytes(limits.assets)} of assets per project, ${formatBytes(limits.asset)} per asset, ` +
             `and ${formatBytes(perks.mistwarp.storageBytes)} of storage for all your projects.` :
@@ -282,7 +282,7 @@ const ProjectMetadataModal = ({initialView, onRequestClose, projectTitle, roturU
         {
             label: 'Analysis',
             items: [
-                {id: 'optimiser', label: 'MistWarp storage', icon: Gauge},
+                {id: 'optimiser', label: 'Turbo-IDE storage', icon: Gauge},
                 {id: 'breakdown', label: 'Size breakdown', icon: HardDrive}
             ]
         }
@@ -297,7 +297,7 @@ const ProjectMetadataModal = ({initialView, onRequestClose, projectTitle, roturU
             <React.Fragment>
                 <div className={styles.pageTitle}>
                     <div>
-                        <Header>{'MistWarp storage'}</Header>
+                        <Header>{'Turbo-IDE storage'}</Header>
                         <p>{'Current size, server usage and upload limits.'}</p>
                     </div>
                     <button
@@ -326,7 +326,7 @@ const ProjectMetadataModal = ({initialView, onRequestClose, projectTitle, roturU
                         <strong>{formatBytes(report.localEstimate)}</strong>
                     </div>
                     <div>
-                        <span>{'Stored on MistWarp'}</span>
+                        <span>{'Stored on Turbo-IDE'}</span>
                         <strong>
                             {serverProject ? formatBytes(serverProject.sizeBytes || 0) :
                                 serverLoading ? 'Loading...' : 'Not uploaded'}

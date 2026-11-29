@@ -72,7 +72,7 @@ const ROUTE_TITLES = [
     ['/notifications', 'Notifications'],
     ['/posts/', 'Post'],
     ['/news', 'News'],
-    ['/stats', 'MistWarp stats'],
+    ['/stats', 'Turbo-IDE stats'],
     ['/leaderboard', 'Leaderboard'],
     ['/spaces/', 'Space'],
     ['/spaces', 'Spaces'],

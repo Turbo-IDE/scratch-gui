@@ -23,7 +23,7 @@ const Footer = () => {
                     alt=""
                 />
                 <div>
-                    <span className={styles.wordmark}>{communityText('MistWarp')}</span>
+                    <span className={styles.wordmark}>{communityText('Turbo-IDE')}</span>
                     <p className={styles.tagline}>{communityText('Build, share, and remix projects together.')}</p>
                 </div>
             </div>
@@ -82,7 +82,7 @@ const Footer = () => {
         </div>
         <div className={styles.legal}>{communityText(
             // eslint-disable-next-line max-len
-            'MistWarp is a mod of TurboWarp and Scratch. Not affiliated with Scratch or the Scratch Foundation.'
+            'Turbo-IDE is a mod of TurboWarp and Scratch. Not affiliated with Scratch or the Scratch Foundation.'
         )}<span
             className={styles.version}
             title={BUILD_TIME ? communityText('Deployed {value1}', {value1: BUILD_TIME}) : BUILD_ID}

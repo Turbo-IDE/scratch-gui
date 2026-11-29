@@ -94,7 +94,7 @@ const Bounties = () => {
 
     return (
         <main className={styles.page}>
-            <ExploreHeader active="bounties" lead={communityText('Funded improvements open across public MistWarp projects.')}>
+            <ExploreHeader active="bounties" lead={communityText('Funded improvements open across public Turbo-IDE projects.')}>
                 <ExploreSearch ariaLabel={communityText('Search bounties')} value={query} onChange={setQuery} />
             </ExploreHeader>
             {entries === null ? <StatusMessage>{communityText('Loading bounties…')}</StatusMessage> : error ? (

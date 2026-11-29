@@ -113,7 +113,7 @@ export const markdownLink = value => {
 const InternalLink = ({route, label}) => {
     const {text: communityText} = useCommunityText();
     if (label) return <Link className={styles.internalLink} to={route}>{label}</Link>;
-    if (route === '/') return <Link className={styles.internalLink} to="/">{communityText('MistWarp')}</Link>;
+    if (route === '/') return <Link className={styles.internalLink} to="/">{communityText('Turbo-IDE')}</Link>;
     const project = route.match(/^\/project\/([A-Za-z0-9]+)\/?$/);
     if (project) return <ProjectLink id={project[1]} />;
     const space = route.match(/^\/spaces\/([A-Za-z0-9_-]+)\/?$/);

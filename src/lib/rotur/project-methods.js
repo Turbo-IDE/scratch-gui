@@ -187,7 +187,7 @@ const authorizeProjectCall = (method, args, granted, storageId) => {
 
 const OFS_HOME = 'origin/(c) users/';
 
-const outsideFolder = root => new Error(`Projects can only read files in MistWarp's folder${root ? `, ${root}` : ''}`);
+const outsideFolder = root => new Error(`Projects can only read files in Turbo-IDE's folder${root ? `, ${root}` : ''}`);
 
 // Rotur's folder for the signed-in account, read once per token from the path
 // index. A failed read isn't kept, so the next call tries again.

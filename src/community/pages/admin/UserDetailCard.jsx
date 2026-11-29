@@ -199,7 +199,7 @@ const UserDetailCard = ({username, onBack, onChanged}) => {
             kind: 'standing',
             title: level === 'banned' ? communityText('Ban @{value1}?', {value1: data.username}) : communityText('Suspend @{value1}?', {value1: data.username}),
             description: level === 'banned' ?
-                communityText('They will be banned from MistWarp and Rotur and get a notification with your reason.') :
+                communityText('They will be banned from Turbo-IDE and Rotur and get a notification with your reason.') :
                 communityText('They will be suspended and get a notification with your reason.'),
             action: level === 'banned' ? communityText('Ban user') : communityText('Suspend user'),
             danger: true,
@@ -402,7 +402,7 @@ const UserDetailCard = ({username, onBack, onChanged}) => {
 
             <div className={styles.facts}>
                 <Fact
-                    label={communityText('Joined MistWarp')}
+                    label={communityText('Joined Turbo-IDE')}
                     value={data.created ? formatDate(data.created) : communityText('Unknown')}
                     detail={timeAgoText(data.created) || null}
                 />

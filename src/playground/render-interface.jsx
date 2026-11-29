@@ -239,7 +239,7 @@ const Footer = () => (
                 <div className={styles.footerSection}>
                     <a href="https://packager.warp.mistium.com/">
                         {/* Do not translate */}
-                        {'MistWarp Packager'}
+                        {'Turbo-IDE Packager'}
                     </a>
                     <a href={docsUrl('/advanced/embedding')}>
                         <FormattedMessage

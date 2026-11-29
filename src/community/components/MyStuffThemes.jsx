@@ -250,7 +250,7 @@ const MyStuffThemes = ({username}) => {
                     onCancel={() => setRemoveTheme(null)}
                 >
                     {applied === removeTheme.uuid ?
-                        communityText('"{value1}" is active. Removing it will switch MistWarp to its fallback theme.', {
+                        communityText('"{value1}" is active. Removing it switches Turbo-IDE to its fallback theme.', {
                             value1: removeTheme.name
                         }) :
                         communityText('"{value1}" will be removed from this device.', {value1: removeTheme.name})}

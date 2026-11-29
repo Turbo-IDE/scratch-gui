@@ -31,7 +31,7 @@ const STATUS_LABELS = {
 
 const STAGES = [
     {id: 'building', label: 'In progress', description: 'Work the team is building now.', icon: Hammer},
-    {id: 'shipped', label: 'Done', description: 'Finished work available in MistWarp.', icon: Check},
+    {id: 'shipped', label: 'Done', description: 'Finished work available in Turbo-IDE.', icon: Check},
     {id: 'planned', label: 'Planned', description: 'Accepted work that is up next.', icon: Circle},
     {id: 'open', label: 'Suggested', description: 'New requests waiting for review.', icon: Lightbulb},
     {id: 'declined', label: 'Not planned', description: 'Requests the team has closed.', icon: X}
@@ -464,7 +464,7 @@ const Roadmap = ({changes = false}) => {
                 className={styles.head}
                 icon={PageIcon}
                 title={changes ? communityText('Changes') : entryId ? (selectedIdea ? selectedIdea.title : communityText('Roadmap entry')) : communityText(stage ? stage.label : 'Roadmap')}
-                lead={changes ? communityText('Pull requests open against MistWarp\u2019s repositories, and the work that recently merged.') : entryId ? null : (stage ? communityText(stage.description) : communityText('Follow work in progress, see what is done, and vote on what comes next.'))}
+                lead={changes ? communityText('Pull requests open against Turbo-IDE\u2019s repositories, and the work that recently merged.') : entryId ? null : (stage ? communityText(stage.description) : communityText('Follow work in progress, see what is done, and vote on what comes next.'))}
                 backTo={stageId || entryId ? (entryId && selectedIdea ? (location.state?.roadmapFrom || `/roadmap/${selectedIdea.status}${filterSearch}`) : `/roadmap${filterSearch}`) : null}
                 backLabel={entryId ? communityText('Back to roadmap entries') : communityText('Roadmap overview')}
                 actions={changes ? null : <Button variant="primary" disabled={createBusy} onClick={() => (user ? (creating ? closeComposer() : openComposer('idea')) : login())}><Plus size={16} />{communityText('Add an entry')}</Button>}
@@ -508,7 +508,7 @@ const Roadmap = ({changes = false}) => {
                     <div className={styles.searchFilter}><Search size={16} /><input aria-label={communityText('Search roadmap')} value={query} onChange={event => setFilter('q', event.target.value, true)} placeholder={communityText('Search ideas and bugs')} /></div>
                     <select aria-label={communityText('Filter by type')} value={kindFilter} onChange={event => setFilter('kind', event.target.value)}><option value="">{communityText('All types')}</option><option value="idea">{communityText('Ideas')}</option><option value="bug">{communityText('Bugs')}</option></select>
                     <select aria-label={communityText('Filter by area')} value={categoryFilter} onChange={event => setFilter('area', event.target.value)}><option value="">{communityText('Any area')}</option>{categories.map(category => <option key={category} value={category}>{category}</option>)}</select>
-                    <select aria-label={communityText('Filter by submitter')} value={sourceFilter} onChange={event => setFilter('source', event.target.value)}><option value="">{communityText('Anyone')}</option><option value="community">{communityText('Community')}</option><option value="mistwarp">{communityText('MistWarp')}</option></select>
+                    <select aria-label={communityText('Filter by submitter')} value={sourceFilter} onChange={event => setFilter('source', event.target.value)}><option value="">{communityText('Anyone')}</option><option value="community">{communityText('Community')}</option><option value="mistwarp">{communityText('Turbo-IDE')}</option></select>
                     <div className={styles.filterSummary}>
                         <span>{resultCount} {resultCount === 1 ? communityText('result') : communityText('results')}</span>
                         {filtering ? <button type="button" onClick={clearFilters}>{communityText('Clear filters')}</button> : null}
@@ -534,7 +534,7 @@ const Roadmap = ({changes = false}) => {
                     ) : null}
                     {!pulls && !pullsError ? <StatusMessage>{communityText('Loading changes…')}</StatusMessage> : null}
                     {pullsError ? <StatusMessage error onRetry={loadPulls}>{communityText('Could not load changes.')}</StatusMessage> : null}
-                    {pulls && !pulls.length ? <EmptyState icon={GitPullRequest} title={communityText('No pull requests yet')}>{communityText('Pull requests against MistWarp\u2019s repositories will show up here.')}</EmptyState> : null}
+                    {pulls && !pulls.length ? <EmptyState icon={GitPullRequest} title={communityText('No pull requests yet')}>{communityText('Pull requests against Turbo-IDE\u2019s repositories will show up here.')}</EmptyState> : null}
                     {pulls && pulls.length ? pullGroups.map(group => {
                         const GroupIcon = PULL_GROUP_ICONS[group.key];
                         return (

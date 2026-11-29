@@ -52,7 +52,7 @@ const ActualAuthorInfo = ({
                     <div>
                         <span className={styles.usernameLine}>
                             <FormattedMessage
-                                defaultMessage="Nhà phát triển {username}"
+                                defaultMessage="Developer {username}"
                                 description="Shows that a project was created by this user"
                                 id="gui.authorInfo.byUser"
                                 values={{

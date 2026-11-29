@@ -39,7 +39,7 @@ const ScratchImport = ({source}) => {
                     setInvalid(false);
                 }}
             />
-            <button type="submit"><Import size={15} />{text('Open in MistWarp')}</button>
+            <button type="submit"><Import size={15} />{text('Open in Turbo-IDE')}</button>
             {invalid ? (
                 <p role="alert">{text('Enter a link like scratch.mit.edu/projects/123456 or a project ID.')}</p>
             ) : null}

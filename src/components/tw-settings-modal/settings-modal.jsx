@@ -528,7 +528,7 @@ const AdvancedBlocks = createBooleanSetting('AdvancedBlocks', settingDefinitions
 
 const STYLE_OPTIONS = {
     'tab-style': [
-        {value: 'mistwarp', label: 'MistWarp'},
+        {value: 'mistwarp', label: 'Turbo-IDE'},
         {value: 'turbowarp', label: 'TurboWarp'},
         {value: 'scratchbox', label: 'ScratchBox'}
     ],
@@ -538,7 +538,7 @@ const STYLE_OPTIONS = {
         {value: 'text-only', label: 'Text Only'}
     ],
     'window-style': [
-        {value: 'mistwarp', label: 'MistWarp'},
+        {value: 'mistwarp', label: 'Turbo-IDE'},
         {value: 'macos', label: 'macOS'},
         {value: 'windows10', label: 'Windows 10'}
     ]
@@ -817,7 +817,7 @@ const StoreProjectOptions = ({
             <p>
                 <FormattedMessage
                     // eslint-disable-next-line max-len
-                    defaultMessage='Also save the current theme when you click "Store settings in project." Anyone who opens the project in MistWarp will see that theme.'
+                    defaultMessage='Also save the current theme when you click "Store settings in project." Anyone who opens the project in Turbo-IDE will see that theme.'
                     description="Help text for the store theme in project checkbox"
                     id="mw.settingsModal.storeThemeInProjectHelp"
                 />

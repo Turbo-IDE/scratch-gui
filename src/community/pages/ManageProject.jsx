@@ -753,7 +753,7 @@ const ManageProject = () => {
                                                 </label>
                                             ) : null}
                                         </div>
-                                        {perks ? <p className={styles.cardHint}>{communityText('Your {value1} membership supports project prices up to {value2} credits. Each sale includes a {value3}% MistWarp fee.', {value1: perks.tier, value2: perks.mistwarp.maxProjectPrice, value3: perks.mistwarp.salesFeeBasisPoints / 100})}</p> : null}
+                                        {perks ? <p className={styles.cardHint}>{communityText('Your {value1} membership supports project prices up to {value2} credits. Each sale includes a {value3}% Turbo-IDE fee.', {value1: perks.tier, value2: perks.mistwarp.maxProjectPrice, value3: perks.mistwarp.salesFeeBasisPoints / 100})}</p> : null}
                                         <div className={styles.formActions}>
                                             <span className={styles.formStatus} role="status" aria-live="polite">{status}</span>
                                             <Button variant="primary" busy={saving} busyLabel={communityText('Saving…')} onClick={save}><Check size={16} />{communityText('Save price')}</Button>
@@ -1111,7 +1111,7 @@ const BountiesPanel = ({project}) => {
             <div className={styles.card}>
                 <SectionHeading as="h3" icon={Gift} title={communityText('Create a bounty')} />
                 <Notice variant="info">
-                    {communityText('New bounties are paused while MistWarp moves payments to Rotur. Bounties already funded still pay out when you merge a linked pull request, and you can cancel them for a refund.')}
+                    {communityText('New bounties are paused while Turbo-IDE moves payments to Rotur. Bounties already funded still pay out when you merge a linked pull request, and you can cancel them for a refund.')}
                 </Notice>
                 <div className={styles.cardStatus} role="status" aria-live="polite">{status}</div>
             </div>

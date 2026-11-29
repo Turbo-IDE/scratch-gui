@@ -139,7 +139,7 @@ const Themes = () => {
         } catch (parseError) {
             if (fileReadSequence.current !== sequence) return;
             setThemeFile(null);
-            setPublishError(communityText('That file is not valid MistWarp theme JSON.'));
+            setPublishError(communityText('That file is not valid Turbo-IDE theme JSON.'));
         }
     };
     const publish = async event => {
@@ -147,7 +147,7 @@ const Themes = () => {
         if (publishInFlight.current) return;
         const config = source === 'file' ? themeFile : exportCurrentTheme(detectTheme());
         if (!config) {
-            setPublishError(communityText('Choose a MistWarp theme JSON file.'));
+            setPublishError(communityText('Choose a Turbo-IDE theme JSON file.'));
             return;
         }
         publishInFlight.current = true;
@@ -172,7 +172,7 @@ const Themes = () => {
         <main className={styles.page}>
             <ExploreHeader
                 active="themes"
-                lead={tab === 'publish' ? communityText('Share your current look with the WarpTheme community.') : communityText('Discover community-made looks for MistWarp.')}
+                lead={tab === 'publish' ? communityText('Share your current look with the WarpTheme community.') : communityText('Discover community-made looks for Turbo-IDE.')}
                 actions={tab === 'publish' ? (
                     <Button variant="secondary" onClick={() => setTab('browse')}><ArrowLeft size={16} />{communityText('Browse themes')}</Button>
                 ) : (
@@ -208,7 +208,7 @@ const Themes = () => {
                     <SectionHeading icon={Upload} title={communityText('Publish a theme')} lead={communityText('WarpTheme builds the marketplace preview from your theme colours.')} />
                     <div className={styles.sourceRow}>
                         <button className={source === 'current' ? styles.sourceActive : styles.source} onClick={() => selectSource('current')} type="button"><Palette size={19} /><span><strong>{communityText('Current theme')}</strong><small>{communityText('Use the look you have applied now')}</small></span></button>
-                        <button className={source === 'file' ? styles.sourceActive : styles.source} onClick={() => selectSource('file')} type="button"><FileJson size={19} /><span><strong>{communityText('Theme JSON')}</strong><small>{communityText('Upload a MistWarp theme export')}</small></span></button>
+                        <button className={source === 'file' ? styles.sourceActive : styles.source} onClick={() => selectSource('file')} type="button"><FileJson size={19} /><span><strong>{communityText('Theme JSON')}</strong><small>{communityText('Upload a Turbo-IDE theme export')}</small></span></button>
                     </div>
                     <label>{communityText('Name')}<input maxLength="100" required value={name} onChange={event => setName(event.target.value)} /></label>
                     <label>{communityText('Description')}<textarea maxLength="500" value={description} onChange={event => setDescription(event.target.value)} /></label>

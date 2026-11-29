@@ -79,7 +79,7 @@ const messages = defineMessages({
     },
     introBody: {
         // eslint-disable-next-line max-len
-        defaultMessage: 'This is the start of the channel. MistWarp chat runs on OriginChats and is bridged to the MistWarp Discord, so people on either side see the same messages.',
+        defaultMessage: 'This is the start of the channel. Turbo-IDE chat runs on OriginChats and is bridged to the Turbo-IDE Discord, so people on either side see the same messages.',
         description: 'Explanation above the oldest message in a chat channel',
         id: 'mw.chat.introBody'
     },
@@ -95,12 +95,12 @@ const messages = defineMessages({
     },
     serverLink: {
         defaultMessage: 'Join in OriginChats',
-        description: 'Link that opens the invite to the MistWarp server in an OriginChats client',
+        description: 'Link that opens the invite to the Turbo-IDE server in an OriginChats client',
         id: 'mw.chat.serverLink'
     },
     discordLink: {
         defaultMessage: 'Join on Discord',
-        description: 'Link to the bridged MistWarp Discord server',
+        description: 'Link to the bridged Turbo-IDE Discord server',
         id: 'mw.chat.discordLink'
     },
     bridged: {

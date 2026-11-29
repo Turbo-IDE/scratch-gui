@@ -199,7 +199,7 @@ const getRoturToken = () => getRotur().token;
 const getMistWarpAuthor = async () => {
     const user = state.user || await restore();
     const username = user && typeof user.username === 'string' ? user.username.trim() : '';
-    if (!username) throw new Error('Sign in to Rotur before saving a MistWarp project');
+    if (!username) throw new Error('Sign in to Rotur before saving a Turbo-IDE project');
     const emailName = username.toLowerCase()
         .replace(/[^a-z0-9._-]+/g, '-')
         .replace(/^-+|-+$/g, '') || 'user';
@@ -227,7 +227,7 @@ onBanned((message, redirectUrl) => {
     setState({
         status: 'idle',
         user: null,
-        banMessage: message || 'This account is restricted from using Rotur and MistWarp.',
+        banMessage: message || 'This account is restricted from using Rotur and Turbo-IDE.',
         redirectUrl: redirectUrl || 'https://rotur.dev/me'
     });
 });

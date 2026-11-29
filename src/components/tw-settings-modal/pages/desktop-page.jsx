@@ -269,7 +269,7 @@ class DesktopPage extends React.Component {
                         />}
                         help={<FormattedMessage
                             // eslint-disable-next-line max-len
-                            defaultMessage="Shows that you are using MistWarp on your Discord profile while the app is open."
+                            defaultMessage="Shows that you are using Turbo-IDE on your Discord profile while the app is open."
                             id="mw.settingsModal.desktop.richPresenceHelp"
                         />}
                     />

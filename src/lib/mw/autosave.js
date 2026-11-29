@@ -9,12 +9,12 @@ import {getSettings} from './autosave-settings.js';
 const messages = defineMessages({
     autosaved: {
         defaultMessage: 'Project autosaved.',
-        description: 'Toast shown after the project was automatically saved to MistWarp',
+        description: 'Toast shown after the project was automatically saved to Turbo-IDE',
         id: 'mw.autosave.saved'
     },
     failed: {
         defaultMessage: 'Autosave failed.',
-        description: 'Toast shown when automatically saving the project to MistWarp failed',
+        description: 'Toast shown when automatically saving the project to Turbo-IDE failed',
         id: 'mw.autosave.failed'
     }
 });

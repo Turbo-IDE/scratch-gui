@@ -501,7 +501,7 @@ const Settings = () => {
         if (actionLocks.current.has(actionKey)) return;
         actionLocks.current.add(actionKey);
         setDataBusy('delete');
-        setDataStatus('Deleting your MistWarp data…');
+        setDataStatus('Deleting your Turbo-IDE data…');
         try {
             await api.deleteMyData(confirmation);
             if (dataContext.current !== usernameContext) return;
@@ -545,7 +545,7 @@ const Settings = () => {
             <PageHeader
                 icon={SlidersHorizontal}
                 title={communityText('Settings')}
-                lead={communityText('These settings apply across all of MistWarp, including the editor and site.')}
+                lead={communityText('These settings apply across all of Turbo-IDE, including the editor and site.')}
             />
 
             <div className={styles.layout}>
@@ -583,7 +583,7 @@ const Settings = () => {
                                 <SectionHeading
                                     icon={Paintbrush}
                                     title={communityText('Project themes')}
-                                    lead={communityText('Some projects come with their own MistWarp theme. Choose when the player should switch to it.')}
+                                    lead={communityText('Some projects come with their own Turbo-IDE theme. Choose when the player should switch to it.')}
                                 />
                                 <label className={styles.field}>
                                     <span>{communityText('Apply project themes for')}</span>
@@ -680,14 +680,14 @@ const Settings = () => {
                             <SectionHeading
                                 icon={Eye}
                                 title={communityText('Privacy')}
-                                lead={communityText('Choose which MistWarp activity appears publicly on your profile.')}
+                                lead={communityText('Choose which Turbo-IDE activity appears publicly on your profile.')}
                             />
                             {minorAccount ? (
                                 <Notice
                                     variant="info"
                                     className={styles.noticeBefore}
                                 >
-                                    {communityText('Your Rotur account is under 18, so MistWarp keeps your profile out of user search and creator leaderboards, and keeps your hearts and saves out of activity feeds. Game activity and profile comments start turned off.')}
+                                    {communityText('Your Rotur account is under 18, so Turbo-IDE keeps your profile out of user search and creator leaderboards, and keeps your hearts and saves out of activity feeds. Game activity and profile comments start turned off.')}
                                 </Notice>
                             ) : null}
                             {!user ? <p className={styles.note}>{communityText('Sign in to manage profile privacy.')}</p> : (
@@ -733,7 +733,7 @@ const Settings = () => {
                                 <div className={styles.accountRow}>
                                     <div>
                                         <strong>@{user.username}</strong>
-                                        <small>{communityText('To rename your account, change your username on rotur.dev. MistWarp moves your profile, projects and comments to the new name within a few minutes.')}</small>
+                                        <small>{communityText('To rename your account, change your username on rotur.dev. Turbo-IDE moves your profile, projects and comments to the new name within a few minutes.')}</small>
                                     </div>
                                     <a
                                         href="https://rotur.dev/me"
@@ -767,7 +767,7 @@ const Settings = () => {
                             <SectionHeading
                                 icon={Shield}
                                 title={communityText('Safety')}
-                                lead={communityText('Block or mute someone from their MistWarp profile. Blocking stops MistWarp comments and notifications between you. Muting only hides their MistWarp notifications.')}
+                                lead={communityText('Block or mute someone from their Turbo-IDE profile. Blocking stops Turbo-IDE comments and notifications between you. Muting only hides their Turbo-IDE notifications.')}
                             />
                             {!user ? <p className={styles.note}>{communityText('Sign in to manage blocked and muted users.')}</p> : null}
                             {safetyError ? (
@@ -840,7 +840,7 @@ const Settings = () => {
                                 )}
                             </div>
                             <p className={styles.note}>
-                                {communityText('Contact MistWarp support for immediate safety concerns.')}
+                                {communityText('Contact Turbo-IDE support for immediate safety concerns.')}
                                 {' '}
                                 <Link to="/support?topic=safety">{communityText('Contact support')}</Link>
                             </p>
@@ -851,8 +851,8 @@ const Settings = () => {
                         <section className={styles.card}>
                             <SectionHeading
                                 icon={Database}
-                                title={communityText('Your MistWarp data')}
-                                lead={communityText('These controls apply to MistWarp. Your Rotur account and Rotur data are managed separately on rotur.dev.')}
+                                title={communityText('Your Turbo-IDE data')}
+                                lead={communityText('These controls apply to Turbo-IDE. Your Rotur account and Rotur data are managed separately on rotur.dev.')}
                             />
                             <UnderlineTabs items={DATA_TABS} value={dataTab} onChange={setDataTab} className={styles.themeTabs} ariaLabel="Data sections" idPrefix="settings-data" />
                             {dataTab === 'account' ? <div {...tabPanelProps('settings-data', dataTab)}>
@@ -872,14 +872,14 @@ const Settings = () => {
                                 </div>
                                 {!user ? (
                                     <SignInPrompt compact onSignIn={login}>
-                                        {communityText('Sign in to download or delete your MistWarp data.')}
+                                        {communityText('Sign in to download or delete your Turbo-IDE data.')}
                                     </SignInPrompt>
                                 ) : (
                                     <React.Fragment>
                                         <div className={styles.dataAction}>
                                             <div>
                                                 <h3>{communityText('Download your data')}</h3>
-                                                <p>{communityText('Get a JSON copy of your MistWarp profile, project metadata, comments, activity, settings, notifications, and safety list.')}</p>
+                                                <p>{communityText('Get a JSON copy of your Turbo-IDE profile, project metadata, comments, activity, settings, notifications, and safety list.')}</p>
                                             </div>
                                             <Button
                                                 busy={dataBusy === 'export'}
@@ -892,8 +892,8 @@ const Settings = () => {
                                             <SectionHeading
                                                 as="h3"
                                                 icon={Trash2}
-                                                title={communityText('Delete your MistWarp data')}
-                                                lead={communityText('This deletes your MistWarp projects and profile data, anonymizes your public comments, and signs you out. Your Rotur account remains active, and signing in later creates a fresh MistWarp profile.')}
+                                                title={communityText('Delete your Turbo-IDE data')}
+                                                lead={communityText('This deletes your Turbo-IDE projects and profile data, anonymizes your public comments, and signs you out. Your Rotur account remains active, and signing in later creates a fresh Turbo-IDE profile.')}
                                             />
                                             <label className={styles.field}>
                                                 <span>{communityText('Type {value1} to confirm', {value1: user.username})}</span>
@@ -910,7 +910,7 @@ const Settings = () => {
                                                 disabled={Boolean(dataBusy) ||
                                                 !matchesDeleteConfirmation(deleteConfirmation, user.username)}
                                                 onClick={openDeleteModal}
-                                            ><Trash2 size={15} />{communityText('Delete MistWarp data')}</Button>
+                                            ><Trash2 size={15} />{communityText('Delete Turbo-IDE data')}</Button>
                                         </div>
                                     </React.Fragment>
                                 )}
@@ -987,7 +987,7 @@ const Settings = () => {
             {deleteModalOpen && user ? (
                 <ConfirmModal
                     icon={Trash2}
-                    title={communityText('Delete MistWarp data?')}
+                    title={communityText('Delete Turbo-IDE data?')}
                     destructive
                     busy={dataBusy === 'delete'}
                     busyLabel={communityText('Deleting…')}
@@ -996,7 +996,7 @@ const Settings = () => {
                     onConfirm={deleteData}
                     onCancel={closeDeleteModal}
                 >
-                    {communityText('MistWarp will delete projects and profile data for @{value1}. Public comments and other shared history will be anonymized. This cannot be undone.', {value1: user.username})}
+                    {communityText('Turbo-IDE will delete projects and profile data for @{value1}. Public comments and other shared history will be anonymized. This cannot be undone.', {value1: user.username})}
                 </ConfirmModal>
             ) : null}
             {saveToDelete ? (

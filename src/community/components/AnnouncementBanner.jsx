@@ -41,7 +41,7 @@ const AnnouncementBanner = () => {
                     />
                     <span>
                         {communityText(
-                            'MistWarp now has a community server, bridged between OriginChats and Discord.'
+                            'Turbo-IDE now has a community server, bridged between OriginChats and Discord.'
                         )}{' '}
                         <button
                             type="button"

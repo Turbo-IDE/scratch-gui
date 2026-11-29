@@ -36,8 +36,8 @@ const ProjectLoadError = ({error, isEmbedded, onNewProject, onOpenFile, onRetry}
                     <p>
                         <FormattedMessage
                             // eslint-disable-next-line max-len
-                            defaultMessage="This project uses the extension {extension}, which MistWarp does not have. It was probably made in another Scratch mod."
-                            description="Shown when a project needs an extension MistWarp does not include"
+                            defaultMessage="This project uses the extension {extension}, which Turbo-IDE does not have. It was probably made in another Scratch mod."
+                            description="Shown when a project needs an extension Turbo-IDE does not include"
                             id="mw.projectLoadError.unknownExtension"
                             values={{extension: <code>{missingExtension}</code>}}
                         />

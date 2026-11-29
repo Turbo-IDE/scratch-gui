@@ -47,13 +47,13 @@ const messages = defineMessages({
         id: 'mw.collaboration.joinConfirmTitle'
     },
     joinConfirmMessage: {
-        defaultMessage: 'The host\'s project will replace the one you have open. A device backup of your current project is saved first. This project stops saving to MistWarp until you leave the session.',
+        defaultMessage: 'The host\'s project will replace the one you have open. A device backup of your current project is saved first. This project stops saving to Turbo-IDE until you leave the session.',
         description: 'Message of the dialog confirming that joining a live collaboration room replaces the open project',
         id: 'mw.collaboration.joinConfirmMessage'
     },
     joinConfirmMessageProject: {
-        defaultMessage: 'The host\'s project will replace the one you have open. A device backup of your current project is saved first. Your edits can be saved to this MistWarp project.',
-        description: 'Message of the dialog confirming that joining a live session of a MistWarp project replaces the open project',
+        defaultMessage: 'The host\'s project will replace the one you have open. A device backup of your current project is saved first. Your edits can be saved to this Turbo-IDE project.',
+        description: 'Message of the dialog confirming that joining a live session of a Turbo-IDE project replaces the open project',
         id: 'mw.collaboration.joinConfirmMessageProject'
     },
     joinConfirmButton: {
