@@ -1,15 +1,13 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {connect} from 'react-redux';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
-import {BarChart3, FolderOpen, MessagesSquare} from 'lucide-react';
+import {BarChart3, FolderOpen} from 'lucide-react';
 
 import menuBarStyles from './menu-bar.css';
 import notificationStyles from './mw-notifications.css';
 import MwNotifications from './mw-notifications.jsx';
-import {getChatUi, subscribeChatUi, toggleChat} from '../../lib/originchats/chat-ui.js';
-import {getChatConnection, getDirectConnection} from '../../lib/originchats/connection.js';
 import {openProductsModal} from '../../reducers/modals.js';
 
 const messages = defineMessages({
@@ -17,16 +15,6 @@ const messages = defineMessages({
         defaultMessage: 'Project analytics',
         description: 'Menu bar button that opens the project analytics and management window',
         id: 'mw.editorNav.analytics'
-    },
-    chat: {
-        defaultMessage: 'Chat',
-        description: 'Menu bar button that opens or closes the community chat pane',
-        id: 'mw.editorNav.chat'
-    },
-    chatUnread: {
-        defaultMessage: 'Chat ({count} new)',
-        description: 'Menu bar chat button label when there are unread chat messages',
-        id: 'mw.editorNav.chatUnread'
     },
     myStuff: {
         defaultMessage: 'My stuff',
@@ -72,42 +60,6 @@ NavItem.propTypes = {
     value: PropTypes.string
 };
 
-const useChatButton = () => {
-    const [open, setOpen] = useState(() => getChatUi().open);
-    const total = () => getChatConnection().getState().unread + getDirectConnection().getState().unread;
-    const [unread, setUnread] = useState(total);
-    useEffect(() => {
-        const offUi = subscribeChatUi(ui => setOpen(ui.open));
-        const offChat = getChatConnection().subscribe(() => setUnread(total()));
-        const offDirect = getDirectConnection().subscribe(() => setUnread(total()));
-        return () => {
-            offUi();
-            offChat();
-            offDirect();
-        };
-    }, []);
-    return {open, unread};
-};
-
-const ChatNavItem = ({intl}) => {
-    const {open, unread} = useChatButton();
-    return (
-        <NavItem
-            icon={MessagesSquare}
-            title={unread && !open ?
-                intl.formatMessage(messages.chatUnread, {count: unread}) :
-                intl.formatMessage(messages.chat)}
-            active={open}
-            badge={open ? 0 : unread}
-            onClick={toggleChat}
-        />
-    );
-};
-
-ChatNavItem.propTypes = {
-    intl: intlShape.isRequired
-};
-
 const MwEditorNav = ({intl, username, projectId, onOpenAnalytics}) => {
     if (!username) {
         return null;
@@ -122,11 +74,10 @@ const MwEditorNav = ({intl, username, projectId, onOpenAnalytics}) => {
                     onClick={onOpenAnalytics}
                 />
             )}
-            <ChatNavItem intl={intl} />
             <NavItem
                 title={intl.formatMessage(messages.myStuff)}
                 icon={FolderOpen}
-                href="/mystuff"
+                href="https://turboshare.org.uk/#mystuff"
             />
             <MwNotifications />
         </React.Fragment>

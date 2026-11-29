@@ -2091,20 +2091,6 @@ class MenuBar extends React.Component {
                                             />
                                         </MenuItem>
                                     )}
-                                    {!this.state.forkedSource && this.canUploadTurboShareProject() && (
-                                        <MenuSection>
-                                            <MenuItem
-                                                onClick={this.handleClickUploadProject}
-                                            >
-                                                <Globe />
-                                                <FormattedMessage
-                                                    defaultMessage="Upload to TurboShare"
-                                                    description="File menu item to upload project to TurboWorkshop"
-                                                    id="tw.menuBar.uploadTurboworkshop"
-                                                />
-                                            </MenuItem>
-                                        </MenuSection>
-                                    )}
                                     <MenuSection>
                                         <MenuItem
                                             onClick={this.handleClickLoadFromComputer}

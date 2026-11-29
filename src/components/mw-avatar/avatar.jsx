@@ -20,6 +20,7 @@ const Avatar = ({username, src, size = 40, className}) => {
     const imageSize = Math.max(64, size * 2);
     const imageRadius = Math.max(32, size);
     const imageSource = src || `${AVATARS}/${name}?s=${imageSize}&radius=${imageRadius}`;
+    const showOverlay = !src && !overlayFailed;
     return (
         <span
             className={className ? `${styles.wrapper} ${className}` : styles.wrapper}
@@ -31,7 +32,7 @@ const Avatar = ({username, src, size = 40, className}) => {
                 alt=""
                 loading="lazy"
             />
-            {overlayFailed ? null : (
+            {showOverlay ? (
                 <img
                     className={styles.overlay}
                     src={`${AVATARS}/.overlay/${name}`}
@@ -40,7 +41,7 @@ const Avatar = ({username, src, size = 40, className}) => {
                     onError={handleOverlayError}
                     onLoad={handleOverlayLoad}
                 />
-            )}
+            ) : null}
         </span>
     );
 };

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';
 import {FormattedMessage} from 'react-intl';
-import {LogOut, Settings, ShieldCheck, Trophy, User, UserCog, Users, Wallet} from 'lucide-react';
+import {LogOut, Settings, ShieldCheck, Trophy, User, UserCog, Wallet} from 'lucide-react';
 
 import MenuLabel from './tw-menu-label.jsx';
 import MenuBarMenu from './menu-bar-menu.jsx';
@@ -21,6 +21,7 @@ import {
 import {openSettingsModal} from '../../reducers/modals.js';
 import communityEnabled from '../../lib/community/enabled.js';
 import {hasRotur} from '../../lib/rotur/availability.js';
+import {resolveAvatarUrl} from '../../lib/mw/turboshare-avatar.js';
 
 const ACCOUNTS_URL = 'https://accounts.turboshare.org.uk';
 
@@ -72,15 +73,19 @@ const RoturAccount = props => {
     // True when the shown identity comes from the main page (cosmetic), not Rotur.
     const cosmetic = Boolean(props.usernameOverride) && !props.username;
 
-    const handleSwitchAccount = React.useCallback(() => {
-        props.onCloseMenu();
-        if (props.onLogout) {
-            props.onLogout();
-            if (props.onOpenLogin) props.onOpenLogin();
-            return;
+    const [avatarSrc, setAvatarSrc] = React.useState('');
+    React.useEffect(() => {
+        let cancelled = false;
+        setAvatarSrc('');
+        if (displayName) {
+            resolveAvatarUrl(displayName).then(url => {
+                if (!cancelled) setAvatarSrc(url);
+            });
         }
-        signOutRedirect();
-    }, [props.onCloseMenu, props.onLogout, props.onOpenLogin]);
+        return () => {
+            cancelled = true;
+        };
+    }, [displayName]);
 
     const handleLogout = React.useCallback(() => {
         props.onCloseMenu();
@@ -98,8 +103,8 @@ const RoturAccount = props => {
 
     const handleProfile = React.useCallback(() => {
         props.onCloseMenu();
-        window.location.href = 'https://turboshare.org.uk/';
-    }, [props.onCloseMenu]);
+        window.location.href = `https://turboshare.org.uk/users/${encodeURIComponent(displayName)}`;
+    }, [props.onCloseMenu, displayName]);
 
     // The desktop app has no Rotur, so nobody signs in.
     if (!hasRotur()) return null;
@@ -143,6 +148,7 @@ const RoturAccount = props => {
             <Avatar
                 className={accountNavStyles.avatar}
                 username={displayName}
+                src={avatarSrc}
                 size={32}
             />
             <span className={accountNavStyles.profileName}>
@@ -242,16 +248,6 @@ const RoturAccount = props => {
                     </MenuItemContainer>
                 ))}
                 <MenuSection>
-                    <MenuItemContainer
-                        onClick={handleSwitchAccount}
-                    >
-                        <Users />
-                        <FormattedMessage
-                            defaultMessage="Switch account"
-                            description="Account menu item that signs out and opens the TurboShare login page"
-                            id="mw.rotur.accountMenu.switchAccount"
-                        />
-                    </MenuItemContainer>
                     <MenuItemContainer
                         onClick={handleLogout}
                     >
