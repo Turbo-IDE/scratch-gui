@@ -4,17 +4,30 @@
 const WORKSHOP_UPLOAD_URL = 'https://turboshare.org.uk/#upload';
 
 /**
- * Open TurboShare in a new tab and send it the packaged project.
+ * Open TurboShare in a sized popup window and send it the packaged project.
  * @param {object} options - {vm, projectTitle, onOpened}
  * @param {object} options.vm - the project VM to package.
  * @param {string} [options.projectTitle] - title sent with the project.
- * @param {Function} [options.onOpened] - called once the tab opened successfully.
- * @returns {Promise<boolean>} true when the upload was handed off to the tab.
+ * @param {Function} [options.onOpened] - called once the popup opened successfully.
+ * @returns {Promise<boolean>} true when the upload was handed off to the popup.
  */
 const uploadProjectToWorkshop = async ({vm, projectTitle, onOpened}) => {
     try {
-        // 1. Mo tab truoc de trinh duyet khong chan Popup
-        const workshopTab = window.open(WORKSHOP_UPLOAD_URL, '_blank');
+        // 1. Mo cua so popup co kich thuoc (khong mo tab moi) de trinh duyet khong chan Popup
+        const popupWidth = 1100;
+        const popupHeight = 720;
+        const popupLeft = Math.max(0, Math.round((window.screen.availWidth - popupWidth) / 2));
+        const popupTop = Math.max(0, Math.round((window.screen.availHeight - popupHeight) / 2));
+        const popupFeatures = [
+            'popup=1',
+            `width=${popupWidth}`,
+            `height=${popupHeight}`,
+            `left=${popupLeft}`,
+            `top=${popupTop}`,
+            'resizable=yes',
+            'scrollbars=yes'
+        ].join(',');
+        const workshopTab = window.open(WORKSHOP_UPLOAD_URL, 'mw-turboshare-upload', popupFeatures);
 
         if (!workshopTab) {
             // eslint-disable-next-line no-alert

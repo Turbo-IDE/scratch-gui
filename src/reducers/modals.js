@@ -18,6 +18,7 @@ const MODAL_CUSTOM_EXTENSION = 'customExtensionModal';
 const MODAL_RESTORE_POINTS = 'restorePointModal';
 const MODAL_FONTS = 'fontsModal';
 const MODAL_ASSETS = 'assetsModal';
+const MODAL_ASSET_STORE = 'assetStoreModal';
 const MODAL_UNKNOWN_PLATFORM = 'unknownPlatformModal';
 const MODAL_INVALID_PROJECT = 'invalidProjectModal';
 const MODAL_EXTENSION_MANAGER = 'extensionManagerModal';
@@ -49,6 +50,7 @@ const initialState = {
     [MODAL_RESTORE_POINTS]: false,
     [MODAL_FONTS]: false,
     [MODAL_ASSETS]: false,
+    [MODAL_ASSET_STORE]: false,
     [MODAL_UNKNOWN_PLATFORM]: false,
     [MODAL_INVALID_PROJECT]: false,
     [MODAL_EXTENSION_MANAGER]: false,
@@ -155,6 +157,9 @@ const openFontsModal = function () {
 };
 const openAssetsModal = function () {
     return openModal(MODAL_ASSETS);
+};
+const openAssetStoreModal = function () {
+    return openModal(MODAL_ASSET_STORE);
 };
 const openUnknownPlatformModal = function () {
     return openModal(MODAL_UNKNOWN_PLATFORM);
@@ -275,6 +280,9 @@ const closeFontsModal = function () {
 const closeAssetsModal = function () {
     return closeModal(MODAL_ASSETS);
 };
+const closeAssetStoreModal = function () {
+    return closeModal(MODAL_ASSET_STORE);
+};
 const closeUnknownPlatformModal = function () {
     return closeModal(MODAL_UNKNOWN_PLATFORM);
 };
@@ -310,6 +318,7 @@ export {
     openRestorePointModal,
     openFontsModal,
     openAssetsModal,
+    openAssetStoreModal,
     openUnknownPlatformModal,
     openInvalidProjectModal,
     openExtensionManagerModal,
@@ -346,6 +355,7 @@ export {
     closeRestorePointModal,
     closeFontsModal,
     closeAssetsModal,
+    closeAssetStoreModal,
     closeUnknownPlatformModal,
     closeInvalidProjectModal,
     closeExtensionManagerModal,

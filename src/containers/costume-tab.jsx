@@ -17,7 +17,8 @@ import {projectFilename} from '../lib/utils/safe-filename.js';
 
 import {
     openCostumeLibrary,
-    openBackdropLibrary
+    openBackdropLibrary,
+    openAssetStoreModal
 } from '../reducers/modals';
 
 import {
@@ -53,6 +54,11 @@ let messages = defineMessages({
         defaultMessage: 'Paint',
         description: 'Button to add a blank costume in the editor tab',
         id: 'gui.costumeTab.addBlankCostume'
+    },
+    browseAssetStore: {
+        defaultMessage: 'Asset Store',
+        description: 'Button to browse the TurboShare asset store from the costume menu',
+        id: 'gui.costumeTab.browseAssetStore'
     },
     addSurpriseCostumeMsg: {
         defaultMessage: 'Surprise',
@@ -342,6 +348,11 @@ class CostumeTab extends React.Component {
                         onClick: addLibraryFunc
                     },
                     {
+                        title: intl.formatMessage(messages.browseAssetStore),
+                        img: searchIcon,
+                        onClick: this.props.onOpenAssetStore
+                    },
+                    {
                         title: intl.formatMessage(addFileMessage),
                         img: fileUploadIcon,
                         onClick: this.handleFileUploadClick,
@@ -398,6 +409,7 @@ CostumeTab.propTypes = {
     onShowExportError: PropTypes.func.isRequired,
     onShowDeleteError: PropTypes.func.isRequired,
     onShowImportError: PropTypes.func.isRequired,
+    onOpenAssetStore: PropTypes.func.isRequired,
     onNewLibraryBackdropClick: PropTypes.func.isRequired,
     onNewLibraryCostumeClick: PropTypes.func.isRequired,
     onShowImporting: PropTypes.func.isRequired,
@@ -428,6 +440,7 @@ const mapStateToProps = state => ({
 
 const mapDispatchToProps = dispatch => ({
     onActivateSoundsTab: () => dispatch(activateTab(SOUNDS_TAB_INDEX)),
+    onOpenAssetStore: () => dispatch(openAssetStoreModal()),
     onNewLibraryBackdropClick: e => {
         e.preventDefault();
         dispatch(openBackdropLibrary());

@@ -7,8 +7,15 @@ import {showStandardAlert} from '../reducers/alerts';
 import downloadBlob from '../lib/utils/download-blob';
 import storage from '../lib/persistence/storage';
 import log from '../lib/utils/log';
-import {costumeUpload, soundUpload} from '../lib/file-uploader.js';
 import AssetsModalComponent from '../components/mw-assets-modal/assets-modal.jsx';
+import {
+    fetchAssetList,
+    filterAssets,
+    getAssetFileUrl,
+    getAssetTitle,
+    WORKER_URL
+} from '../lib/mw/turboshare-assets.js';
+import {importStoreAsset, MAX_ASSET_BYTES} from '../lib/mw/import-store-asset.js';
 
 const IMAGE_FORMATS = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg'];
 const AUDIO_FORMATS = ['wav', 'mp3', 'ogg'];
@@ -52,9 +59,14 @@ class MWAssetsModal extends React.Component {
             'handleDialogKeyDown',
             'handleDialogCancel',
             'handleDialogConfirm',
-            'handleStoreMessage',
             'handleToggleStore',
-            'setStoreFrame',
+            'loadStoreAssets',
+            'handleStoreQueryChange',
+            'handleStoreCategoryChange',
+            'handleStoreSelect',
+            'handleStoreInsert',
+            'handleStoreUpload',
+            'handleStoreRetry',
             'setFileInput'
         ]);
         this.state = {
@@ -66,7 +78,14 @@ class MWAssetsModal extends React.Component {
             dialogError: '',
             importing: false,
             storeOpen: false,
-            storeStatus: ''
+            storeStatus: '',
+            storeAssets: [],
+            storeLoading: false,
+            storeError: '',
+            storeQuery: '',
+            storeCategory: 'all',
+            storeSelected: null,
+            storeInserting: false
         };
         this.selectedEntry = null;
         this.importPromise = null;
@@ -77,14 +96,12 @@ class MWAssetsModal extends React.Component {
         this.mounted = true;
         this.assetManager.on('change', this.handleAssetsChanged);
         document.addEventListener('paste', this.handlePaste);
-        window.addEventListener('message', this.handleStoreMessage);
     }
 
     componentWillUnmount () {
         this.mounted = false;
         this.assetManager.off('change', this.handleAssetsChanged);
         document.removeEventListener('paste', this.handlePaste);
-        window.removeEventListener('message', this.handleStoreMessage);
     }
 
     get assetManager () {
@@ -150,27 +167,80 @@ class MWAssetsModal extends React.Component {
         this.fileInput = input;
     }
 
-    setStoreFrame (frame) {
-        this.storeFrame = frame;
-    }
-
     handleToggleStore () {
-        this.setState(state => ({
-            storeOpen: !state.storeOpen,
+        const opening = !this.state.storeOpen;
+        this.setState({
+            storeOpen: opening,
             storeStatus: ''
-        }));
+        });
+        if (opening) this.loadStoreAssets();
     }
 
-    async handleStoreMessage (event) {
-        if (event.origin !== 'https://turboshare.org.uk' ||
-            !this.storeFrame || event.source !== this.storeFrame.contentWindow ||
-            !event.data || event.data.type !== 'turbo-ide:import-asset') return;
+    loadStoreAssets (forceRefresh = false) {
+        this.setState({storeLoading: true, storeError: ''});
+        fetchAssetList(forceRefresh).then(({assets, error}) => {
+            if (!this.mounted) return;
+            this.setState({storeAssets: assets, storeError: error, storeLoading: false});
+        });
+    }
 
-        const {asset} = event.data;
-        if (!asset || typeof asset.name !== 'string' ||
-            !(asset.data instanceof ArrayBuffer) ||
-            asset.data.byteLength === 0 || asset.data.byteLength > 20 * 1024 * 1024) return;
+    handleStoreQueryChange (storeQuery) {
+        this.setState({storeQuery});
+    }
 
+    handleStoreCategoryChange (storeCategory) {
+        this.setState({storeCategory});
+    }
+
+    handleStoreSelect (storeSelected) {
+        this.setState({storeSelected, storeStatus: ''});
+    }
+
+    handleStoreRetry () {
+        this.loadStoreAssets(true);
+    }
+
+    handleStoreUpload () {
+        window.open(`${WORKER_URL}/#assets`, '_blank', 'noopener');
+    }
+
+    async handleStoreInsert () {
+        const {storeSelected} = this.state;
+        if (!storeSelected || this.state.storeInserting) return;
+        const target = this.props.vm.editingTarget;
+        if (!target) {
+            this.setState({storeStatus: 'Select a sprite or the stage before importing.'});
+            return;
+        }
+
+        const name = getAssetTitle(storeSelected).replace(/\.[^.]+$/, '')
+            .slice(0, 100) || 'Asset';
+        const format = String(storeSelected.fileType || storeSelected.format || '').toLowerCase();
+        const mimeType = this.getStoreMimeType(format);
+        this.setState({storeInserting: true, importing: true, storeStatus: `Importing ${name}…`});
+        try {
+            const response = await fetch(getAssetFileUrl(storeSelected));
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.arrayBuffer();
+            if (!data.byteLength || data.byteLength > MAX_ASSET_BYTES) {
+                throw new Error('Invalid file or file exceeds 20 MB.');
+            }
+            await importStoreAsset(this.props.vm, {name, format, mimeType, data});
+            if (this.mounted) {
+                this.setState({
+                    storeStatus: `Added “${name}” to the current ${target.isStage ? 'stage' : 'sprite'}.`
+                });
+            }
+        } catch (error) {
+            log.error('could not import a store asset', error);
+            if (this.mounted) this.setState({storeStatus: `Could not import ${name}.`});
+            this.props.onShowImportError(error);
+        } finally {
+            if (this.mounted) this.setState({storeInserting: false, importing: false});
+        }
+    }
+
+    getStoreMimeType (format) {
         const imageTypes = {
             png: 'image/png',
             jpg: 'image/jpeg',
@@ -180,51 +250,8 @@ class MWAssetsModal extends React.Component {
             webp: 'image/webp',
             svg: 'image/svg+xml'
         };
-        const soundTypes = {
-            mp3: 'audio/mpeg',
-            wav: 'audio/wav',
-            ogg: 'audio/ogg'
-        };
-        const format = String(asset.format || '').toLowerCase();
-        const expectedType = imageTypes[format] || soundTypes[format];
-        if (!expectedType || asset.mimeType !== expectedType || this.importingStoreAsset) return;
-
-        const target = this.props.vm.editingTarget;
-        if (!target) {
-            this.setState({storeStatus: 'Select a sprite or the stage before importing.'});
-            return;
-        }
-
-        const name = asset.name.replace(/\.[^.]+$/, '').slice(0, 100) || 'Asset';
-        this.importingStoreAsset = true;
-        this.setState({importing: true, storeStatus: `Importing ${name}…`});
-        try {
-            if (imageTypes[format]) {
-                await new Promise((resolve, reject) => {
-                    costumeUpload(asset.data, expectedType, this.props.vm, costumes => {
-                        Promise.all(costumes.map((costume, index) => {
-                            costume.name = `${name}${index ? index + 1 : ''}`;
-                            return this.props.vm.addCostume(costume.md5, costume, target.id);
-                        })).then(resolve, reject);
-                    }, reject);
-                });
-            } else {
-                await new Promise((resolve, reject) => {
-                    soundUpload(asset.data, expectedType, this.props.vm.runtime.storage, sound => {
-                        sound.name = name;
-                        this.props.vm.addSound(sound, target.id).then(resolve, reject);
-                    }, reject);
-                });
-            }
-            this.setState({storeStatus: `Added “${name}” to the current ${target.isStage ? 'stage' : 'sprite'}.`});
-        } catch (error) {
-            log.error('could not import a store asset', error);
-            this.setState({storeStatus: `Could not import ${name}.`});
-            this.props.onShowImportError(error);
-        } finally {
-            this.importingStoreAsset = false;
-            this.setState({importing: false});
-        }
+        const soundTypes = {mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg'};
+        return imageTypes[format] || soundTypes[format] || '';
     }
 
     addFiles (files, folder) {
@@ -263,7 +290,7 @@ class MWAssetsModal extends React.Component {
     }
 
     handleClose () {
-        if (this.importPromise || this.importingStoreAsset) return;
+        if (this.importPromise || this.state.storeInserting) return;
         if (this.state.dialog) this.handleDialogCancel();
         else this.props.onClose();
     }
@@ -404,7 +431,21 @@ class MWAssetsModal extends React.Component {
                 storeOpen={this.state.storeOpen}
                 storeStatus={this.state.storeStatus}
                 onToggleStore={this.handleToggleStore}
-                storeFrameRef={this.setStoreFrame}
+                storeAssets={filterAssets(this.state.storeAssets, this.state.storeQuery, this.state.storeCategory)}
+                storeLoading={this.state.storeLoading}
+                storeError={this.state.storeError}
+                storeQuery={this.state.storeQuery}
+                storeCategory={this.state.storeCategory}
+                storeSelected={this.state.storeSelected}
+                storeInserting={this.state.storeInserting}
+                hasTarget={Boolean(this.props.vm.editingTarget)}
+                targetIsStage={Boolean(this.props.vm.editingTarget && this.props.vm.editingTarget.isStage)}
+                onStoreQueryChange={this.handleStoreQueryChange}
+                onStoreCategoryChange={this.handleStoreCategoryChange}
+                onStoreSelect={this.handleStoreSelect}
+                onStoreInsert={this.handleStoreInsert}
+                onStoreUpload={this.handleStoreUpload}
+                onStoreRetry={this.handleStoreRetry}
                 onClose={this.handleClose}
                 assets={this.state.assets}
                 folders={this.state.folders}

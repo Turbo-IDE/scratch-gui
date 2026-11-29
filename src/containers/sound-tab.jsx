@@ -11,6 +11,7 @@ import addSoundFromLibraryIcon from '../components/asset-panel/icon--add-sound-l
 import addSoundFromRecordingIcon from '../components/asset-panel/icon--add-sound-record.svg';
 import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
 import surpriseIcon from '../components/action-menu/icon--surprise.svg';
+import searchIcon from '../components/action-menu/icon--search.svg';
 
 import RecordModal from './record-modal.jsx';
 import SoundEditor from './sound-editor.jsx';
@@ -31,7 +32,8 @@ import {connect} from 'react-redux';
 import {
     closeSoundLibrary,
     openSoundLibrary,
-    openSoundRecorder
+    openSoundRecorder,
+    openAssetStoreModal
 } from '../reducers/modals';
 
 import {
@@ -63,6 +65,11 @@ const messages = defineMessages({
         defaultMessage: 'Add sound',
         description: 'Button to add a sound from the library in the editor tab',
         id: 'gui.soundTab.addSound'
+    },
+    browseAssetStore: {
+        defaultMessage: 'Asset Store',
+        description: 'Button to browse the TurboShare asset store from the sound menu',
+        id: 'gui.soundTab.browseAssetStore'
     }
 });
 
@@ -307,6 +314,10 @@ class SoundTab extends React.Component {
                     img: addSoundFromLibraryIcon,
                     onClick: onNewSoundFromLibraryClick
                 }, {
+                    title: intl.formatMessage(messages.browseAssetStore),
+                    img: searchIcon,
+                    onClick: this.props.onOpenAssetStore
+                }, {
                     title: intl.formatMessage(messages.fileUploadSound),
                     img: fileUploadIcon,
                     onClick: this.handleFileUploadClick,
@@ -367,6 +378,7 @@ SoundTab.propTypes = {
     onShowExportError: PropTypes.func.isRequired,
     onShowDeleteError: PropTypes.func.isRequired,
     onShowImportError: PropTypes.func.isRequired,
+    onOpenAssetStore: PropTypes.func.isRequired,
     onNewSoundFromLibraryClick: PropTypes.func.isRequired,
     onNewSoundFromRecordingClick: PropTypes.func.isRequired,
     onRequestCloseSoundLibrary: PropTypes.func.isRequired,
@@ -399,6 +411,7 @@ const mapStateToProps = state => ({
 
 const mapDispatchToProps = dispatch => ({
     onActivateCostumesTab: () => dispatch(activateTab(COSTUMES_TAB_INDEX)),
+    onOpenAssetStore: () => dispatch(openAssetStoreModal()),
     onNewSoundFromLibraryClick: e => {
         e.preventDefault();
         dispatch(openSoundLibrary());

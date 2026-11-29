@@ -6,6 +6,7 @@ import Modal from '../../containers/windowed-modal.jsx';
 import Button from '../button/button.jsx';
 import {buildTree, AssetFolder} from './asset-tree.jsx';
 import AssetPreview from './asset-preview.jsx';
+import AssetStore from '../mw-asset-store/asset-store.jsx';
 import {formatBytes} from '../../lib/utils/bytes';
 import styles from './assets-modal.css';
 
@@ -155,17 +156,31 @@ const AssetsModal = props => {
                 </div>
 
                 {props.storeOpen ? (
-                    <div style={{display: 'flex', flex: '1 1 auto', minHeight: 0, flexDirection: 'column'}}>
-                        {props.storeStatus ? <p
-                            role="status"
-                            style={{margin: '6px 12px'}}
-                        >{props.storeStatus}</p> : null}
-                        <iframe
-                            ref={props.storeFrameRef}
-                            title="TurboShare Assets Store"
-                            src="https://turboshare.org.uk/?embed=editor#assets?editor=1"
-                            referrerPolicy="origin"
-                            style={{border: 0, flex: '1 1 auto', minHeight: 0, width: '100%'}}
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            flex: '1 1 auto',
+                            minHeight: 0
+                        }}
+                    >
+                        <AssetStore
+                            assets={props.storeAssets || []}
+                            loading={props.storeLoading}
+                            error={props.storeError}
+                            query={props.storeQuery}
+                            category={props.storeCategory}
+                            selected={props.storeSelected}
+                            inserting={props.storeInserting}
+                            status={props.storeStatus}
+                            hasTarget={props.hasTarget}
+                            targetIsStage={props.targetIsStage}
+                            onQueryChange={props.onStoreQueryChange}
+                            onCategoryChange={props.onStoreCategoryChange}
+                            onSelect={props.onStoreSelect}
+                            onInsert={props.onStoreInsert}
+                            onUpload={props.onStoreUpload}
+                            onRetry={props.onStoreRetry}
                         />
                     </div>
                 ) : (
@@ -211,7 +226,21 @@ AssetsModal.propTypes = {
     intl: intlShape,
     onClose: PropTypes.func.isRequired,
     onToggleStore: PropTypes.func.isRequired,
-    storeFrameRef: PropTypes.func.isRequired,
+    storeAssets: PropTypes.arrayOf(PropTypes.object),
+    storeLoading: PropTypes.bool,
+    storeError: PropTypes.string,
+    storeQuery: PropTypes.string,
+    storeCategory: PropTypes.string,
+    storeSelected: PropTypes.object,
+    storeInserting: PropTypes.bool,
+    hasTarget: PropTypes.bool,
+    targetIsStage: PropTypes.bool,
+    onStoreQueryChange: PropTypes.func.isRequired,
+    onStoreCategoryChange: PropTypes.func.isRequired,
+    onStoreSelect: PropTypes.func.isRequired,
+    onStoreInsert: PropTypes.func.isRequired,
+    onStoreUpload: PropTypes.func.isRequired,
+    onStoreRetry: PropTypes.func.isRequired,
     storeOpen: PropTypes.bool,
     storeStatus: PropTypes.string,
     assets: PropTypes.arrayOf(PropTypes.shape({

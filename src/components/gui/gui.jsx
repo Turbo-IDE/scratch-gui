@@ -25,6 +25,7 @@ import MistWarpGameHost from '../../containers/mistwarp-game-host.jsx';
 import RoturLoginModal from '../mw-rotur-login-modal/rotur-login-modal.jsx';
 import {
     closeAssetsModal,
+    closeAssetStoreModal,
     closeConnectionModal,
     closeCustomExtensionModal,
     closeDebuggerModal,
@@ -228,6 +229,7 @@ const GUIComponent = props => {
         TWRestorePointManager,
         TWFontsModal,
         MWAssetsModal,
+        MWAssetStoreModal,
         MWProjectMetadataModal,
         TWDebugger,
         TWVariableManager,
@@ -906,6 +908,7 @@ const GUIComponent = props => {
         customExtensionModalVisible,
         fontsModalVisible,
         assetsModalVisible,
+        assetStoreModalVisible,
         projectMetadataModalVisible,
         unknownPlatformModalVisible,
         invalidProjectModalVisible,
@@ -1068,6 +1071,15 @@ const GUIComponent = props => {
                     onClosePanel={onClosePanel}
                 >
                     <MWAssetsModal />
+                </IsolatedPanel>
+            )}
+            {assetStoreModalVisible && (
+                <IsolatedPanel
+                    name="Asset Store"
+                    closeAction={closeAssetStoreModal}
+                    onClosePanel={onClosePanel}
+                >
+                    <MWAssetStoreModal />
                 </IsolatedPanel>
             )}
             {projectMetadataModalVisible && (
@@ -1773,6 +1785,7 @@ GUIComponent.propTypes = {
     customExtensionModalVisible: PropTypes.bool,
     fontsModalVisible: PropTypes.bool,
     assetsModalVisible: PropTypes.bool,
+    assetStoreModalVisible: PropTypes.bool,
     projectMetadataModalVisible: PropTypes.bool,
     unknownPlatformModalVisible: PropTypes.bool,
     invalidProjectModalVisible: PropTypes.bool,

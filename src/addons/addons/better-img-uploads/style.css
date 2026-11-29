@@ -1,3 +1,24 @@
+.sa-better-img-uploads-tooltip {
+  position: absolute;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: #333;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: opacity .15s;
+}
+
+.sa-better-img-uploads-btn:hover + .sa-better-img-uploads-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
 [data-for*="HD Upload"]:hover + .__react_component_tooltip {
   visibility: visible;
 }

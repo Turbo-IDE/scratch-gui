@@ -365,6 +365,7 @@ const mapStateToProps = state => {
         customExtensionModalVisible: state.scratchGui.modals.customExtensionModal,
         fontsModalVisible: state.scratchGui.modals.fontsModal,
         assetsModalVisible: state.scratchGui.modals.assetsModal,
+        assetStoreModalVisible: state.scratchGui.modals.assetStoreModal,
         unknownPlatformModalVisible: state.scratchGui.modals.unknownPlatformModal,
         invalidProjectModalVisible: state.scratchGui.modals.invalidProjectModal,
         gitModalVisible: state.scratchGui.modals.gitModal,

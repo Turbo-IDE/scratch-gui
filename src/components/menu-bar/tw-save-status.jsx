@@ -15,7 +15,6 @@ import {isMac} from '../../lib/utils/browser';
 
 import {Cloud, Globe} from 'lucide-react';
 import {guardSavedCallback} from '../../lib/mw/smart-save.js';
-import uploadProjectToWorkshop from '../../lib/mw/upload-to-workshop.js';
 import {getSaveFeedback, setSaveFeedback, SAVE_FEEDBACK_EVENT} from '../../lib/mw/save-feedback.js';
 import {getSetting, onSettingsChanged} from '../../lib/mw/autosave-settings.js';
 import {
@@ -181,7 +180,9 @@ const TWSaveStatus = ({
     const [feedback, setFeedback] = useState(() => getSaveFeedback(vm));
     const [autosave, setAutosave] = useState(() => getSetting('enabled'));
     const [downloadError, setDownloadError] = useState(false);
-    const [uploading, setUploading] = useState(false);
+    // Uploads are handled by the menu bar upload button; this status only
+    // reflects save/download progress, so it is never "uploading" itself.
+    const uploading = false;
     const [operationActive, setOperationActive] = useState(() => isProjectOperationActive(vm));
     const [, refreshPlatform] = useState(0);
     const [forkAccess, setForkAccess] = useState(() => ({
@@ -247,23 +248,15 @@ const TWSaveStatus = ({
     const hideSaveStatus = forkAccess.hasSource && (turboShareUploadBlocked || forkAccess.isForked);
     const unavailable = readOnly || uploading || operationActive;
     const onSaveClick = useCallback(() => {
-        // Saves, uploads and project replacements share one lock; a second
-        // click while one runs would only fail, so ignore it.
+        // Saves and project replacements share one lock; a second click while
+        // one runs would only fail, so ignore it.
         if (unavailable || turboShareUploadBlocked || isProjectOperationActive(vm)) return;
-        if (communityEnabled) {
-            openMistWarpShareWindow({
-                vm,
-                initialTitle: projectTitle,
-                action: mistwarpAction,
-                onPublished: guardSavedCallback(vm, onProjectUnchanged)
-            });
-        } else {
-            // Same mechanism as File > Upload to TurboWorkshop: the label
-            // promises an upload, so send the project instead of downloading.
-            setUploading(true);
-            uploadProjectToWorkshop({vm, projectTitle})
-                .finally(() => setUploading(false));
-        }
+        openMistWarpShareWindow({
+            vm,
+            initialTitle: projectTitle,
+            action: mistwarpAction,
+            onPublished: guardSavedCallback(vm, onProjectUnchanged)
+        });
     }, [vm, projectTitle, mistwarpAction, onProjectUnchanged, unavailable, turboShareUploadBlocked]);
     const status = getSaveStatus({downloadError, feedback, isOwner, projectChanged, readOnly, uploading});
     const statusText = status ? intl.formatMessage(messages[status]) : '';
@@ -295,6 +288,36 @@ const TWSaveStatus = ({
     const Icon = communityEnabled ? Cloud : Globe;
     const tone = status ? STATUS_TONES[status] : null;
     if (hideSaveStatus) return null;
+    if (!communityEnabled) {
+        // Editor-only build: the upload action lives on the menu bar upload
+        // button, so this slot only reports save/download progress and is not
+        // clickable.
+        return (
+            <React.Fragment>
+                {status ? (
+                    <span className={styles.saveIconWrapper}>
+                        <Icon
+                            className={styles.saveIconAlways}
+                            size={16}
+                        />
+                        <span
+                            className={classNames(styles.statusDot, styles[tone])}
+                            data-status={status}
+                        />
+                    </span>
+                ) : null}
+                {statusText ? (
+                    <span
+                        className={classNames(styles.statusText, styles[tone])}
+                        role="status"
+                    >
+                        {statusText}
+                    </span>
+                ) : null}
+                {filterInlineAlerts(alertsList).length > 0 ? <InlineMessages /> : null}
+            </React.Fragment>
+        );
+    }
     return (
         <React.Fragment>
             <button
