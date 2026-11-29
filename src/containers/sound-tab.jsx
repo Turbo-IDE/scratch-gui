@@ -27,13 +27,18 @@ import {projectFilename} from '../lib/utils/safe-filename.js';
 import {selectedIndexAfterDelete} from '../lib/utils/asset-selection.js';
 import SharedAudioContext from '../lib/audio/shared-audio-context.js';
 
+const AssetStoreIcon = props => (<Store
+    {...props}
+    color="#fff"
+/>);
+
 import {connect} from 'react-redux';
 
 import {
     closeSoundLibrary,
     openSoundLibrary,
     openSoundRecorder,
-    openAssetStoreModal
+    openAssetsStoreModal
 } from '../reducers/modals';
 
 import {
@@ -331,7 +336,7 @@ class SoundTab extends React.Component {
                     onClick: onNewSoundFromRecordingClick
                 }, {
                     title: intl.formatMessage(messages.browseAssetStore),
-                    img: Store,
+                    img: AssetStoreIcon,
                     onClick: this.props.onOpenAssetStore
                 }] : []}
                 dragType={DragConstants.SOUND}
@@ -411,7 +416,7 @@ const mapStateToProps = state => ({
 
 const mapDispatchToProps = dispatch => ({
     onActivateCostumesTab: () => dispatch(activateTab(COSTUMES_TAB_INDEX)),
-    onOpenAssetStore: () => dispatch(openAssetStoreModal()),
+    onOpenAssetStore: () => dispatch(openAssetsStoreModal()),
     onNewSoundFromLibraryClick: e => {
         e.preventDefault();
         dispatch(openSoundLibrary());

@@ -18,7 +18,6 @@ const MODAL_CUSTOM_EXTENSION = 'customExtensionModal';
 const MODAL_RESTORE_POINTS = 'restorePointModal';
 const MODAL_FONTS = 'fontsModal';
 const MODAL_ASSETS = 'assetsModal';
-const MODAL_ASSET_STORE = 'assetStoreModal';
 const MODAL_UNKNOWN_PLATFORM = 'unknownPlatformModal';
 const MODAL_INVALID_PROJECT = 'invalidProjectModal';
 const MODAL_EXTENSION_MANAGER = 'extensionManagerModal';
@@ -50,7 +49,6 @@ const initialState = {
     [MODAL_RESTORE_POINTS]: false,
     [MODAL_FONTS]: false,
     [MODAL_ASSETS]: false,
-    [MODAL_ASSET_STORE]: false,
     [MODAL_UNKNOWN_PLATFORM]: false,
     [MODAL_INVALID_PROJECT]: false,
     [MODAL_EXTENSION_MANAGER]: false,
@@ -64,6 +62,7 @@ const initialState = {
     [MODAL_VARIABLE_MANAGER]: false,
     [MODAL_PRODUCTS]: false,
     [MODAL_GAME_ITEMS]: false,
+    assetsStoreMode: false,
     projectMetadataView: 'project',
     helpEntry: null
 };
@@ -74,6 +73,9 @@ const reducer = function (state, action) {
     case OPEN_MODAL:
         return Object.assign({}, state, {
             [action.modal]: true,
+            assetsStoreMode: action.modal === MODAL_ASSETS ?
+                Boolean(action.assetsStoreMode) :
+                state.assetsStoreMode,
             projectMetadataView: action.modal === MODAL_PROJECT_METADATA ?
                 (action.view || 'project') :
                 state.projectMetadataView
@@ -81,6 +83,7 @@ const reducer = function (state, action) {
     case CLOSE_MODAL:
         return Object.assign({}, state, {
             [action.modal]: false,
+            assetsStoreMode: action.modal === MODAL_ASSETS ? false : state.assetsStoreMode,
             simpleDialogConfig: null,
             helpEntry: action.modal === MODAL_HELP ? null : state.helpEntry
         });
@@ -158,8 +161,8 @@ const openFontsModal = function () {
 const openAssetsModal = function () {
     return openModal(MODAL_ASSETS);
 };
-const openAssetStoreModal = function () {
-    return openModal(MODAL_ASSET_STORE);
+const openAssetsStoreModal = function () {
+    return Object.assign(openModal(MODAL_ASSETS), {assetsStoreMode: true});
 };
 const openUnknownPlatformModal = function () {
     return openModal(MODAL_UNKNOWN_PLATFORM);
@@ -280,9 +283,6 @@ const closeFontsModal = function () {
 const closeAssetsModal = function () {
     return closeModal(MODAL_ASSETS);
 };
-const closeAssetStoreModal = function () {
-    return closeModal(MODAL_ASSET_STORE);
-};
 const closeUnknownPlatformModal = function () {
     return closeModal(MODAL_UNKNOWN_PLATFORM);
 };
@@ -318,7 +318,7 @@ export {
     openRestorePointModal,
     openFontsModal,
     openAssetsModal,
-    openAssetStoreModal,
+    openAssetsStoreModal,
     openUnknownPlatformModal,
     openInvalidProjectModal,
     openExtensionManagerModal,
@@ -355,7 +355,6 @@ export {
     closeRestorePointModal,
     closeFontsModal,
     closeAssetsModal,
-    closeAssetStoreModal,
     closeUnknownPlatformModal,
     closeInvalidProjectModal,
     closeExtensionManagerModal,

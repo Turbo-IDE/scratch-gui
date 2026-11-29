@@ -18,7 +18,7 @@ import {projectFilename} from '../lib/utils/safe-filename.js';
 import {
     openCostumeLibrary,
     openBackdropLibrary,
-    openAssetStoreModal
+    openAssetsStoreModal
 } from '../reducers/modals';
 
 import {
@@ -38,6 +38,11 @@ import {Store} from 'lucide-react';
 
 import {getCostumeLibrary, getBackdropLibrary} from '../lib/libraries/tw-async-libraries';
 import CollaborationService from '../lib/collaboration/index.js';
+
+const AssetStoreIcon = props => (<Store
+    {...props}
+    color="#fff"
+/>);
 
 let messages = defineMessages({
     addLibraryBackdropMsg: {
@@ -368,7 +373,7 @@ class CostumeTab extends React.Component {
                     },
                     {
                         title: intl.formatMessage(messages.browseAssetStore),
-                        img: Store,
+                        img: AssetStoreIcon,
                         onClick: this.props.onOpenAssetStore
                     }
                 ]}
@@ -435,7 +440,7 @@ const mapStateToProps = state => ({
 
 const mapDispatchToProps = dispatch => ({
     onActivateSoundsTab: () => dispatch(activateTab(SOUNDS_TAB_INDEX)),
-    onOpenAssetStore: () => dispatch(openAssetStoreModal()),
+    onOpenAssetStore: () => dispatch(openAssetsStoreModal()),
     onNewLibraryBackdropClick: e => {
         e.preventDefault();
         dispatch(openBackdropLibrary());

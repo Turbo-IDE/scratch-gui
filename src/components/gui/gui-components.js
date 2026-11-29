@@ -31,7 +31,6 @@ const TWSettingsModal = retryableLazy(() => import('../../containers/tw-settings
 const TWCustomExtensionModal = retryableLazy(() => import('../../containers/tw-custom-extension-modal.jsx'));
 const TWFontsModal = retryableLazy(() => import('../../containers/tw-fonts-modal.jsx'));
 const MWAssetsModal = retryableLazy(() => import('../../containers/mw-assets-modal.jsx'));
-const MWAssetStoreModal = retryableLazy(() => import('../../containers/mw-asset-store-modal.jsx'));
 const MWProjectMetadataModal = retryableLazy(() => import('../../containers/mw-project-metadata-modal.jsx'));
 const TWUnknownPlatformModal = retryableLazy(() => import('../../containers/tw-unknown-platform-modal.jsx'));
 const TWGitModal = retryableLazy(() => import('../../containers/mw-git-modal.jsx'));
@@ -60,7 +59,6 @@ const components = {
     TWRestorePointManager,
     TWFontsModal,
     MWAssetsModal,
-    MWAssetStoreModal,
     MWProjectMetadataModal,
     TWDebugger,
     TWVariableManager,
@@ -81,7 +79,6 @@ const lazyComponents = [
     TWCustomExtensionModal,
     TWFontsModal,
     MWAssetsModal,
-    MWAssetStoreModal,
     MWProjectMetadataModal,
     TWUnknownPlatformModal,
     TWGitModal,

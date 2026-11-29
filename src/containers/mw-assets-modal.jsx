@@ -77,7 +77,7 @@ class MWAssetsModal extends React.Component {
             dialog: null,
             dialogError: '',
             importing: false,
-            storeOpen: false,
+            storeOpen: Boolean(this.props.assetsStoreMode),
             storeStatus: '',
             storeAssets: [],
             storeLoading: false,
@@ -96,6 +96,7 @@ class MWAssetsModal extends React.Component {
         this.mounted = true;
         this.assetManager.on('change', this.handleAssetsChanged);
         document.addEventListener('paste', this.handlePaste);
+        if (this.state.storeOpen) this.loadStoreAssets();
     }
 
     componentWillUnmount () {
@@ -476,6 +477,7 @@ class MWAssetsModal extends React.Component {
 }
 
 MWAssetsModal.propTypes = {
+    assetsStoreMode: PropTypes.bool,
     onClose: PropTypes.func.isRequired,
     onShowImportError: PropTypes.func.isRequired,
     vm: PropTypes.shape({
@@ -503,6 +505,7 @@ MWAssetsModal.propTypes = {
 };
 
 const mapStateToProps = state => ({
+    assetsStoreMode: state.scratchGui.modals.assetsStoreMode,
     vm: state.scratchGui.vm
 });
 
