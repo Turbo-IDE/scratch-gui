@@ -142,7 +142,7 @@ MwEditorNav.propTypes = {
 
 export default injectIntl(connect(
     state => ({
-        username: state.scratchGui.rotur.username,
+        username: state.scratchGui.rotur.usernameOverride || state.scratchGui.rotur.username || null,
         projectId: state.scratchGui.projectState.projectId
     }),
     dispatch => ({

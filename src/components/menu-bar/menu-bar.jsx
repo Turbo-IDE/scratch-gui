@@ -80,6 +80,7 @@ import {getShortcutKey} from '../../lib/shortcuts/registry.js';
 
 import TWDesktopSettings from './tw-desktop-settings.jsx';
 import MwEditorNav from './mw-editor-nav.jsx';
+import RoturAccount from './mw-rotur-account.jsx';
 import {hasRotur} from '../../lib/rotur/availability.js';
 import CollabPresence from './mw-collab-presence.jsx';
 
@@ -302,6 +303,11 @@ const twMessages = defineMessages({
         id: 'mw.editor.uploadForkedProject',
         defaultMessage: 'Upload to TurboShare',
         description: 'Button to upload a forked project to TurboShare'
+    },
+    uploadToTurboShare: {
+        id: 'mw.editor.uploadToTurboShare',
+        defaultMessage: 'Upload to TurboShare',
+        description: 'Button that uploads the current project to TurboShare'
     }
 });
 
@@ -2573,21 +2579,40 @@ class MenuBar extends React.Component {
                     ) : null)}
 
                     {this.state.forkedSource ? null : (
-                        <div
-                            data-mw-item="back-to-project-page"
-                            className={styles.menuBarItem}
-                        >
-                            <Button
-                                className={styles.menuBarButton}
-                                variant="secondary"
-                                iconElem={Globe}
-                                onClick={this.handleClickBackToProjectPage}
-                                title={this.props.intl.formatMessage(twMessages.backToProjectPage)}
-                                style={{color: '#fff'}}
+                        <React.Fragment>
+                            <div
+                                data-mw-item="back-to-project-page"
+                                className={styles.menuBarItem}
                             >
-                                {this.props.intl.formatMessage(twMessages.backToProjectPage)}
-                            </Button>
-                        </div>
+                                <Button
+                                    className={styles.menuBarButton}
+                                    variant="secondary"
+                                    iconElem={Globe}
+                                    onClick={this.handleClickBackToProjectPage}
+                                    title={this.props.intl.formatMessage(twMessages.backToProjectPage)}
+                                    style={{color: '#fff'}}
+                                >
+                                    {this.props.intl.formatMessage(twMessages.backToProjectPage)}
+                                </Button>
+                            </div>
+                            {this.canUploadTurboShareProject() && (
+                                <div
+                                    data-mw-item="upload-to-turboshare"
+                                    className={styles.menuBarItem}
+                                >
+                                    <Button
+                                        className={styles.menuBarButton}
+                                        variant="secondary"
+                                        iconElem={Globe}
+                                        onClick={this.handleClickUploadProject}
+                                        title={this.props.intl.formatMessage(twMessages.uploadToTurboShare)}
+                                        style={{color: '#fff'}}
+                                    >
+                                        {this.props.intl.formatMessage(twMessages.uploadToTurboShare)}
+                                    </Button>
+                                </div>
+                            )}
+                        </React.Fragment>
                     )}
 
                     {this.state.forkedSource ? (
@@ -2680,6 +2705,12 @@ class MenuBar extends React.Component {
                         className={styles.menuBarLayoutItem}
                     >
                         <CollabPresence />
+                    </div>
+                    <div
+                        data-mw-item="rotur-account"
+                        className={styles.roturAccountSlot}
+                    >
+                        <RoturAccount />
                     </div>
                     <div
                         data-mw-item="mw-editor-nav"

@@ -12,7 +12,7 @@ const labels = defineMessages({
     'about': {defaultMessage: 'About', id: 'mw.settings.menuBar.item.about'},
     'project-title': {defaultMessage: 'Project title', id: 'mw.settings.menuBar.item.projectTitle'},
     'community': {defaultMessage: 'Project page', id: 'mw.settings.menuBar.item.projectPage'},
-    'rotur-account': {defaultMessage: 'Rotur profile', id: 'mw.settings.menuBar.item.roturProfile'},
+    'rotur-account': {defaultMessage: 'Account', id: 'mw.settings.menuBar.item.roturProfile'},
     'help': {defaultMessage: 'Help', id: 'mw.settings.menuBar.item.help'},
     'collab-presence': {defaultMessage: 'Collaboration', id: 'mw.settings.menuBar.item.collaboration'}
 });
