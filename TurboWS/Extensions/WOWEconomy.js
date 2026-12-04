@@ -141,9 +141,9 @@
     Scratch.translate.setup({
       vi: {
         "danv.policy": "Chính sách về WOW",
-        "danv.homepage": "Trang chủ DANVworkshop",
-        "danv.checkLoggedIn": "đã kết nối tài khoản DANV?",
-        "danv.getUsername": "tên người chơi DANV",
+        "danv.homepage": "Trang chủ TurboShare",
+        "danv.checkLoggedIn": "đã kết nối tài khoản TurboShare?",
+        "danv.getUsername": "tên người chơi TurboShare",
         "danv.getBalance": "số dư WOW hiện tại",
         "danv.requestPayment": "yêu cầu thanh toán [AMOUNT] WOW lý do: [REASON] và chờ",
         "danv.defaultReason": "Mua vật phẩm",
@@ -184,19 +184,19 @@
           },
           {
             blockType: Scratch.BlockType.BUTTON,
-            text: msg("danv.homepage", "Trang chủ DANVworkshop", "DANVworkshop Homepage"),
+            text: msg("danv.homepage", "Trang chủ TurboShare", "TurboShare Homepage"),
             func: "openHomePage"
           },
           "---",
           {
             opcode: "checkLoggedIn",
             blockType: Scratch.BlockType.BOOLEAN,
-            text: msg("danv.checkLoggedIn", "đã kết nối tài khoản DANV?", "connected to DANV account?")
+            text: msg("danv.checkLoggedIn", "đã kết nối tài khoản TurboShare?", "connected to TurboShare account?")
           },
           {
             opcode: "getUsername",
             blockType: Scratch.BlockType.REPORTER,
-            text: msg("danv.getUsername", "tên người chơi DANV", "DANV player name")
+            text: msg("danv.getUsername", "tên người chơi TurboShare", "TurboShare player name")
           },
           {
             opcode: "getBalance",
