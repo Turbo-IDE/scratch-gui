@@ -22,6 +22,7 @@ import {openSettingsModal} from '../../reducers/modals.js';
 import communityEnabled from '../../lib/community/enabled.js';
 import {hasRotur} from '../../lib/rotur/availability.js';
 import {resolveAvatarUrl} from '../../lib/mw/turboshare-avatar.js';
+import {beginSignIn, getAccessToken} from '../../lib/mw/turboshare-sso.js';
 
 const ACCOUNTS_URL = 'https://accounts.turboshare.org.uk';
 
@@ -31,13 +32,6 @@ const redirectToAccounts = (target, params) => {
     const url = new URL(target);
     Object.keys(params).forEach(key => url.searchParams.set(key, params[key]));
     window.location.href = url.href;
-};
-
-const signInRedirect = () => {
-    redirectToAccounts(`${ACCOUNTS_URL}/`, {
-        tab: 'login',
-        redirect: window.location.href
-    });
 };
 
 const signOutRedirect = () => {
@@ -72,8 +66,10 @@ const RoturAccount = props => {
     const displayName = props.usernameOverride || props.username;
     // True when the shown identity comes from the main page (cosmetic), not Rotur.
     const cosmetic = Boolean(props.usernameOverride) && !props.username;
+    const hasStudioSession = cosmetic && Boolean(getAccessToken());
 
     const [avatarSrc, setAvatarSrc] = React.useState('');
+    const [signInError, setSignInError] = React.useState('');
     React.useEffect(() => {
         let cancelled = false;
         setAvatarSrc('');
@@ -101,6 +97,19 @@ const RoturAccount = props => {
         props.onOpenSettings();
     }, [props.onCloseMenu, props.onOpenSettings]);
 
+    const handleSignIn = React.useCallback(async () => {
+        setSignInError('');
+        try {
+            if (props.onOpenLogin) {
+                await props.onOpenLogin();
+            } else {
+                await beginSignIn();
+            }
+        } catch (error) {
+            setSignInError(error.message || 'TurboShare sign-in failed.');
+        }
+    }, [props.onOpenLogin]);
+
     const handleProfile = React.useCallback(() => {
         props.onCloseMenu();
         window.location.href = `https://turboshare.org.uk/users/${encodeURIComponent(displayName)}`;
@@ -111,21 +120,24 @@ const RoturAccount = props => {
 
     if (!displayName) {
         return (
-            <button
-                type="button"
-                className={classNames(
-                    menuBarStyles.menuBarItem,
-                    menuBarStyles.hoverable,
-                    accountNavStyles.loginButton
-                )}
-                onClick={props.onOpenLogin || signInRedirect}
-            >
-                <FormattedMessage
-                    defaultMessage="Sign in"
-                    description="Menu bar item to sign in with a TurboShare account"
-                    id="mw.rotur.menuBar.login"
-                />
-            </button>
+            <React.Fragment>
+                <button
+                    type="button"
+                    className={classNames(
+                        menuBarStyles.menuBarItem,
+                        menuBarStyles.hoverable,
+                        accountNavStyles.loginButton
+                    )}
+                    onClick={handleSignIn}
+                >
+                    <FormattedMessage
+                        defaultMessage="Sign in"
+                        description="Menu bar item to sign in with a TurboShare account"
+                        id="mw.rotur.menuBar.login"
+                    />
+                </button>
+                {signInError ? <span role="alert">{signInError}</span> : null}
+            </React.Fragment>
         );
     }
 
@@ -182,6 +194,17 @@ const RoturAccount = props => {
                                 />
                             </MenuItemContainer>
                         ) : null}
+                        {props.showEditorItems && !hasStudioSession ? (
+                            <MenuItemContainer onClick={handleSignIn}>
+                                <User />
+                                <FormattedMessage
+                                    defaultMessage="Sign in"
+                                    description="Menu item to sign in to a TurboShare account"
+                                    id="mw.rotur.menuBar.login"
+                                />
+                            </MenuItemContainer>
+                        ) : null}
+                        {signInError ? <span role="alert">{signInError}</span> : null}
                     </React.Fragment>
                 ) : (
                     <MenuItemContainer onClick={go(`/users/${encodeURIComponent(displayName)}`)}>

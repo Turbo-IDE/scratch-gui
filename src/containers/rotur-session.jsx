@@ -25,6 +25,10 @@ import {setMinorAccount} from '../lib/minor-account.js';
 import {setRoturSessionApi} from '../lib/rotur/session-api.js';
 import {initAccountIdentity} from '../lib/mw/account-identity.js';
 import {
+    readSession as readTurboShareSession,
+    restoreSession as restoreTurboShareSession
+} from '../lib/mw/turboshare-sso.js';
+import {
     setRoturStatus,
     setRoturUser,
     setRoturUsernameOverride,
@@ -72,9 +76,6 @@ class RoturSession extends React.Component {
 
     componentDidMount () {
         this.editingSince = Date.now();
-        // Cosmetic TurboShare identity from the main page (cookie/param only).
-        const accountUsername = initAccountIdentity();
-        if (accountUsername) this.props.onSetUsernameOverride(accountUsername);
         if (this.props.roturUsername) setAuthorName(this.props.roturUsername);
         this.syncProjectAuthor();
         setRoturSessionApi({
@@ -237,6 +238,18 @@ class RoturSession extends React.Component {
     }
 
     async restore () {
+        try {
+            await restoreTurboShareSession();
+        } catch (error) {
+            // TurboShare SSO is separate from the Rotur session; keep editor sign-in available.
+            // eslint-disable-next-line no-console
+            console.warn('[TurboShare SSO] Session restore failed', error);
+        }
+        // Keep the TurboShare identity distinct from the Rotur account.
+        const storedTurboShareSession = readTurboShareSession();
+        const accountUsername = initAccountIdentity() ||
+            (storedTurboShareSession && storedTurboShareSession.username);
+        this.props.onSetUsernameOverride(accountUsername);
         try {
             await identityRestore();
         } catch (error) {
