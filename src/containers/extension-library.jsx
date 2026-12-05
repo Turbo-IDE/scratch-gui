@@ -472,7 +472,7 @@ class ExtensionLibrary extends React.PureComponent {
                             <p className={libraryStyles.submissionDescription}>
                                 {'Submit a version for admin review. '}
                                 {'Only approved versions appear in the Extensions Store. '}
-                                {'No account token is sent; provide a public author name. '}
+                                {'No sign-in required; provide a public author name. '}
                                 {'To use an extension privately, choose Custom Extension instead.'}
                             </p>
                             <label className={libraryStyles.submissionField}>
@@ -481,7 +481,7 @@ class ExtensionLibrary extends React.PureComponent {
                                     name="id"
                                     required
                                     maxLength={64}
-                                    pattern="[A-Za-z0-9_-]+"
+                                    pattern="(?:[A-Za-z0-9_]|-)+"
                                     placeholder="my_extension"
                                 />
                             </label>
