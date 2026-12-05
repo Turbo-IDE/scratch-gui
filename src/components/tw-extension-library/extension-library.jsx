@@ -83,6 +83,31 @@ const labelOf = (tag, intl) => (
 // A real, loadable extension (not a divider or gallery-status card).
 const isExtension = item => item && typeof item === 'object' && (item.extensionId || item.href);
 
+const CREDIT_LINK_RE = /^\s*(.+?)\s*<([^>]+)>\s*$/;
+
+const renderCredit = credit => {
+    if (React.isValidElement(credit) || typeof credit !== 'string') return credit;
+    const match = CREDIT_LINK_RE.exec(credit);
+    if (!match) return credit;
+    const name = match[1];
+    const url = match[2];
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return credit;
+    } catch (e) {
+        return credit;
+    }
+    return (
+        <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+        >
+            {name}
+        </a>
+    );
+};
+
 const TagItem = ({tag, label, selected, onSelect}) => {
     const handleClick = React.useCallback(() => onSelect(tag), [onSelect, tag]);
     return (
@@ -178,7 +203,7 @@ const ExtensionCard = ({item, onSelect}) => {
                         {' '}
                         {item.credits.map((credit, index) => (
                             <React.Fragment key={index}>
-                                {credit}{index < item.credits.length - 1 ? ', ' : null}
+                                {renderCredit(credit)}{index < item.credits.length - 1 ? ', ' : null}
                             </React.Fragment>
                         ))}
                     </span>
