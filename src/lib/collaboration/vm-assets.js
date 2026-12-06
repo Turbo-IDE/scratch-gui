@@ -111,6 +111,10 @@ const createStorageAsset = (vm, md5ext) => {
     if (existing) return existing;
     const data = cacheFor(vm).get(md5ext);
     if (!data) return null;
+    // Only binary data can back a storage asset. A plain object here (e.g. a
+    // decode failure that stored a non-binary value) must not be wrapped into
+    // an asset, or saving the project later throws "unsupported asset data".
+    if (!(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data)) return null;
 
     const storage = vm.runtime.storage;
     if (!storage) return null;

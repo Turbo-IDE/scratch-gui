@@ -65,7 +65,11 @@ export const decodeCommand = (vm, command) => {
             const storage = vm.runtime.storage;
             const type = Object.values(storage.AssetType).find(item => item.name === value.assetType);
             if (!type) throw new Error('Unsupported asset type');
-            return storage.createAsset(type, value.dataFormat, decode(value.data), null, true);
+            const data = decode(value.data);
+            if (!(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data)) {
+                throw new Error(`Missing command asset ${value.assetType}`);
+            }
+            return storage.createAsset(type, value.dataFormat, data, null, true);
         }
         if (value.__editAudio) {
             const channels = value.channels.map(decode);

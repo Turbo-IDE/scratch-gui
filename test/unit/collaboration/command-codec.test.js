@@ -34,4 +34,18 @@ describe('collaboration command codec', () => {
         expect(encoded.command.args[0].costumes[0].asset.data).toHaveProperty('__editBinary');
         expect(Array.from(decoded.args[0].costumes[0].asset.data)).toEqual([3, 7, 11]);
     });
+
+    test('non-binary asset data is rejected instead of stored as an object', () => {
+        const storage = {
+            AssetType: {
+                ImageBitmap: {name: 'ImageBitmap'}
+            },
+            createAsset: (assetType, dataFormat, data) => ({assetType, dataFormat, data})
+        };
+        const vm = {runtime: {storage, targets: []}};
+        expect(() => decodeCommand(vm, {
+            method: 'addCostume',
+            args: [{asset: {__editAsset: true, assetType: 'ImageBitmap', dataFormat: 'png', data: {}}}]
+        })).toThrow(/Missing command asset/);
+    });
 });
