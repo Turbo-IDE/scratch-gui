@@ -1,4 +1,15 @@
-import {handleFileUpload, soundUpload} from '../../../src/lib/file-uploader.js';
+jest.mock('@turbowarp/scratch-svg-renderer', () => ({
+    BitmapAdapter: class {
+        setStageSize () {}
+        importBitmap () {
+            return Promise.resolve(new Uint8Array([1, 2, 3]));
+        }
+    },
+    sanitizeSvg: {sanitizeByteStream: data => data},
+    fixForVanilla: data => data
+}));
+
+import {handleFileUpload, soundUpload, spriteUpload} from '../../../src/lib/file-uploader.js';
 
 describe('file upload workflow', () => {
     let OriginalFileReader;
@@ -122,5 +133,32 @@ describe('file upload workflow', () => {
             dataFormat: 'ogg',
             md5: 'ogg-asset.ogg'
         }));
+    });
+
+    test('passes uploaded image sprites as structured data with their binary asset', async () => {
+        const asset = {
+            assetType: {name: 'ImageBitmap'},
+            dataFormat: 'png',
+            data: new Uint8Array([1, 2, 3]),
+            assetId: 'image-asset'
+        };
+        const storage = {
+            AssetType: {ImageBitmap: 'bitmap'},
+            DataFormat: {PNG: 'png'},
+            createAsset: jest.fn(() => asset)
+        };
+        const vm = {runtime: {storage, stageWidth: 480, stageHeight: 360}};
+        const handleSprite = jest.fn();
+        const handleError = jest.fn();
+
+        spriteUpload(new ArrayBuffer(1), 'image/png', 'image', vm, handleSprite, handleError);
+        await Promise.resolve();
+
+        expect(handleError).not.toHaveBeenCalled();
+        expect(handleSprite).toHaveBeenCalledWith(expect.objectContaining({
+            name: 'image',
+            costumes: [expect.objectContaining({asset})]
+        }));
+        expect(typeof handleSprite.mock.calls[0][0]).toBe('object');
     });
 });

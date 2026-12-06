@@ -186,8 +186,8 @@ class TargetPane extends React.Component {
     handleActivateBlocksTab () {
         this.props.onActivateTab(BLOCKS_TAB_INDEX);
     }
-    handleNewSprite (spriteJSONString) {
-        return this.props.vm.addSprite(spriteJSONString)
+    handleNewSprite (spriteData) {
+        return this.props.vm.addSprite(spriteData)
             .then(this.handleActivateBlocksTab)
             .catch(err => {
                 log.error(err);

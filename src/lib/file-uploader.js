@@ -326,8 +326,7 @@ const spriteUpload = function (fileData, fileType, spriteName, vm, handleSprite,
                 sounds: [] // TODO are all of these necessary?
             };
             randomizeSpritePosition(newSprite);
-            // TODO probably just want sprite upload to handle this object directly
-            handleSprite(JSON.stringify(newSprite));
+            handleSprite(newSprite);
         }, handleError);
         return;
     }
