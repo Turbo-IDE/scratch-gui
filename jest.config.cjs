@@ -32,6 +32,7 @@ module.exports = {
         '^!!base64-loader!.*$': '<rootDir>/test/__mocks__/fileMock.js',
         '^!raw-loader!.*$': '<rootDir>/test/__mocks__/fileMock.js',
         '^scratch-audio$': '<rootDir>/node_modules/scratch-audio/src/index.js',
+        '^scratch-blocks$': '<rootDir>/test/__mocks__/scratch-blocks.js',
         '^scratchblocks$': '<rootDir>/node_modules/scratchblocks/build/scratchblocks.min.es.js',
         '^fractch/browser$': '<rootDir>/node_modules/fractch/src/browser.js',
         '^@turbowarp/scratch-svg-renderer$': '<rootDir>/node_modules/@turbowarp/scratch-svg-renderer'

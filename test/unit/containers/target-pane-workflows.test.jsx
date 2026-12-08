@@ -1,8 +1,39 @@
 import {TargetPane} from '../../../src/containers/target-pane.jsx';
 import downloadBlob from '../../../src/lib/utils/download-blob';
 import DragConstants from '../../../src/lib/constants/drag-constants';
+import {handleFileUpload, spriteUpload, costumeUpload} from '../../../src/lib/file-uploader.js';
 
 jest.mock('../../../src/lib/utils/download-blob', () => jest.fn());
+jest.mock('../../../src/lib/file-uploader.js', () => ({
+    handleFileUpload: jest.fn((fileInput, onload) => {
+        const files = fileInput.files || [];
+        if (files.length === 0) return 0;
+        const file = files[0];
+        const fileType = file.type || 'text/plain';
+        const fileName = file.name.replace(/\.[^/.]+$/, '');
+        onload(new ArrayBuffer(8), fileType, fileName, 0, 1);
+        return 1;
+    }),
+    spriteUpload: jest.fn((buffer, fileType, fileName, vm, handleSprite, handleError) => {
+        const isZip = fileType === '' || /^application\//.test(fileType);
+        if (isZip) {
+            handleSprite(new Uint8Array([1, 2, 3]));
+        } else {
+            handleError(`unexpected type ${fileType}`);
+        }
+    }),
+    costumeUpload: jest.fn((buffer, fileType, vm, handleCostume) => {
+        handleCostume([{
+            md5: 'abc123.png',
+            name: 'costume1',
+            asset: {},
+            dataFormat: 'png',
+            bitmapResolution: 1,
+            rotationCenterX: 0,
+            rotationCenterY: 0
+        }]);
+    })
+}));
 
 const makeTargetPane = overrides => {
     const targetPane = Object.create(TargetPane.prototype);
@@ -15,6 +46,9 @@ const makeTargetPane = overrides => {
         onShowExportError: jest.fn(),
         onShowDeleteError: jest.fn(),
         onShowImportError: jest.fn(),
+        onShowImporting: jest.fn(),
+        onActivateTab: jest.fn(),
+        intl: {formatMessage: msg => msg.defaultMessage},
         vm: {
             exportSprite: jest.fn(() => Promise.resolve(new Blob())),
             runtime: {
@@ -211,6 +245,108 @@ describe('target pane sprite upload progress', () => {
 
         targetPane.handleSpriteUpload({target: {files: [], value: ''}});
 
+        expect(onCloseImporting).toHaveBeenCalledTimes(1);
+    });
+});
+
+const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0));
+
+describe('target pane sprite upload (image)', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    test('PNG image creates empty sprite then adds costume without dropping', async () => {
+        const onShowImportError = jest.fn();
+        const onCloseImporting = jest.fn();
+        const vm = {
+            addSprite: jest.fn(() => Promise.resolve()),
+            editingTarget: {id: 'new-sprite'},
+            addCostume: jest.fn(() => Promise.resolve()),
+            deleteCostume: jest.fn(),
+            postSpriteInfo: jest.fn()
+        };
+        const targetPane = makeTargetPane({
+            onShowImportError,
+            onCloseImporting,
+            onShowImporting: jest.fn(),
+            vm
+        });
+
+        const input = {files: [{name: 'my-image.png', type: 'image/png'}], value: ''};
+        targetPane.handleSpriteUpload({target: input});
+
+        expect(handleFileUpload).toHaveBeenCalledTimes(1);
+        expect(vm.addSprite).toHaveBeenCalledTimes(1);
+        const spriteData = JSON.parse(vm.addSprite.mock.calls[0][0]);
+        expect(spriteData.objName).toBe('my-image');
+        expect(spriteUpload).not.toHaveBeenCalled();
+
+        await flushPromises();
+
+        expect(costumeUpload).toHaveBeenCalledTimes(1);
+        expect(vm.addCostume).toHaveBeenCalledWith('abc123.png', expect.objectContaining({name: 'my-image'}), 'new-sprite');
+        expect(vm.deleteCostume).not.toHaveBeenCalled();
+        expect(vm.postSpriteInfo).toHaveBeenCalled();
+        expect(onCloseImporting).toHaveBeenCalledTimes(1);
+        expect(onShowImportError).not.toHaveBeenCalled();
+    });
+
+    test('multi-costume image drops the empty default costume', async () => {
+        const onCloseImporting = jest.fn();
+        const vm = {
+            addSprite: jest.fn(() => Promise.resolve()),
+            editingTarget: {id: 'new-sprite'},
+            addCostume: jest.fn(() => Promise.resolve()),
+            deleteCostume: jest.fn(),
+            postSpriteInfo: jest.fn()
+        };
+        const targetPane = makeTargetPane({
+            onCloseImporting,
+            onShowImporting: jest.fn(),
+            vm
+        });
+        costumeUpload.mockImplementation((buffer, fileType, vmArg, handleCostume) => {
+            handleCostume([
+                {md5: 'a.png', name: 'c1', asset: {}, dataFormat: 'png', bitmapResolution: 1, rotationCenterX: 0, rotationCenterY: 0},
+                {md5: 'b.png', name: 'c2', asset: {}, dataFormat: 'png', bitmapResolution: 1, rotationCenterX: 0, rotationCenterY: 0}
+            ]);
+        });
+
+        const input = {files: [{name: 'anim.gif', type: 'image/gif'}], value: ''};
+        targetPane.handleSpriteUpload({target: input});
+
+        await flushPromises();
+
+        expect(vm.addCostume).toHaveBeenCalledTimes(2);
+        expect(vm.deleteCostume).toHaveBeenCalledWith(0, 'new-sprite');
+        expect(onCloseImporting).toHaveBeenCalledTimes(1);
+    });
+
+    test('.sprite3 zip still uses spriteUpload addSprite bytes', async () => {
+        const onCloseImporting = jest.fn();
+        const vm = {
+            addSprite: jest.fn(() => Promise.resolve()),
+            editingTarget: {id: 'new-sprite'}
+        };
+        const targetPane = makeTargetPane({
+            onCloseImporting,
+            onShowImporting: jest.fn(),
+            vm
+        });
+
+        const input = {files: [{name: 'my-sprite.sprite3', type: 'application/zip'}], value: ''};
+        targetPane.handleSpriteUpload({target: input});
+
+        expect(spriteUpload).toHaveBeenCalledTimes(1);
+        expect(spriteUpload.mock.calls[0][1]).toBe('application/zip');
+        expect(spriteUpload.mock.calls[0][2]).toBe('my-sprite');
+        expect(spriteUpload.mock.calls[0][3]).toBe(vm);
+        expect(costumeUpload).not.toHaveBeenCalled();
+
+        await flushPromises();
+
+        expect(Array.from(vm.addSprite.mock.calls[0][0])).toEqual([1, 2, 3]);
         expect(onCloseImporting).toHaveBeenCalledTimes(1);
     });
 });

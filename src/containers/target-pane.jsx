@@ -16,7 +16,7 @@ import {setRestore} from '../reducers/restore-deletion';
 import DragConstants from '../lib/constants/drag-constants';
 import TargetPaneComponent from '../components/target-pane/target-pane.jsx';
 import {getSpriteLibrary} from '../lib/libraries/tw-async-libraries';
-import {handleFileUpload, spriteUpload} from '../lib/file-uploader.js';
+import {handleFileUpload, spriteUpload, costumeUpload} from '../lib/file-uploader.js';
 import sharedMessages from '../lib/constants/shared-messages';
 import {emptySprite} from '../lib/utils/empty-assets';
 import {highlightTarget} from '../reducers/targets';
@@ -27,6 +27,15 @@ import {projectFilename} from '../lib/utils/safe-filename.js';
 import log from '../lib/utils/log';
 import {placeInViewport} from '../lib/backpack/code-payload.js';
 import CollaborationService from '../lib/collaboration/index.js';
+
+const IMAGE_SPRITE_TYPES = new Set([
+    'image/svg+xml',
+    'image/png',
+    'image/bmp',
+    'image/jpeg',
+    'image/webp',
+    'image/gif'
+]);
 
 class TargetPane extends React.Component {
     constructor (props) {
@@ -202,28 +211,74 @@ class TargetPane extends React.Component {
     }
     handleSpriteUpload (e) {
         const vm = this.props.vm;
-        const completedFiles = new Set();
-        const finishFile = (fileIndex, fileCount) => {
-            completedFiles.add(fileIndex);
-            if (completedFiles.size === fileCount) {
+        const finishFile = (fileIndex, totalFiles) => {
+            if (fileIndex === totalFiles - 1) {
                 this.props.onCloseImporting();
+                this.handleActivateBlocksTab();
             }
         };
-        const failFile = (error, fileIndex, fileCount) => {
+        const failFile = (error, fileIndex, totalFiles) => {
             this.props.onShowImportError(error);
-            finishFile(fileIndex, fileCount);
+            finishFile(fileIndex, totalFiles);
         };
         this.props.onShowImporting();
         const fileCount = handleFileUpload(e.target, (buffer, fileType, fileName, fileIndex, totalFiles) => {
-            spriteUpload(buffer, fileType, fileName, vm, newSprite => {
-                this.handleNewSprite(newSprite)
+            if (IMAGE_SPRITE_TYPES.has(fileType)) {
+                this.addImageAsNewSprite(buffer, fileType, fileName)
                     .then(() => {
                         finishFile(fileIndex, totalFiles);
                     })
                     .catch(error => failFile(error, fileIndex, totalFiles));
-            }, error => failFile(error, fileIndex, totalFiles));
+            } else {
+                spriteUpload(buffer, fileType, fileName, vm, newSprite => {
+                    this.handleNewSprite(newSprite)
+                        .then(() => {
+                            finishFile(fileIndex, totalFiles);
+                        })
+                        .catch(error => failFile(error, fileIndex, totalFiles));
+                }, error => failFile(error, fileIndex, totalFiles));
+            }
         }, failFile);
         if (fileCount === 0) this.props.onCloseImporting();
+    }
+    addImageAsNewSprite (buffer, fileType, fileName) {
+        const vm = this.props.vm;
+        const formatMessage = this.props.intl.formatMessage;
+        const emptyItem = emptySprite(
+            fileName,
+            formatMessage(sharedMessages.pop),
+            formatMessage(sharedMessages.costume, {index: 1})
+        );
+        return vm.addSprite(JSON.stringify(emptyItem)).then(() => {
+            const targetId = vm.editingTarget.id;
+            return new Promise((resolve, reject) => {
+                costumeUpload(buffer, fileType, vm, vmCostumes => {
+                    const promises = vmCostumes.map((costume, i) => {
+                        costume.name = `${fileName}${i ? i + 1 : ''}`;
+                        return vm.addCostume(costume.md5, costume, targetId);
+                    });
+                    Promise.all(promises).then(() => {
+                        if (vmCostumes.length > 1) {
+                            vm.deleteCostume(0, targetId);
+                        }
+                        const pos = {};
+                        randomizeSpritePosition(pos);
+                        vm.postSpriteInfo({x: pos.x, y: pos.y});
+                        resolve();
+                    })
+                        .catch(error => {
+                            vm.deleteSprite(targetId);
+                            reject(error);
+                        });
+                }, error => {
+                    vm.deleteSprite(targetId);
+                    reject(error);
+                });
+            });
+        })
+            .catch(error => {
+                throw error;
+            });
     }
     setFileInput (input) {
         this.fileInput = input;
