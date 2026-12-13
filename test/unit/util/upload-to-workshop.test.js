@@ -11,8 +11,9 @@ describe('uploadProjectToWorkshop', () => {
         saveProjectSb3: jest.fn(() => Promise.resolve({
             arrayBuffer: () => Promise.resolve(new ArrayBuffer(16))
         })),
+        // The real VM returns project.json as a Uint8Array, not a string.
         saveProjectSb3DontZip: jest.fn(() => ({
-            'project.json': JSON.stringify({targets: [], version: '3.0.0'})
+            'project.json': new TextEncoder().encode(JSON.stringify({targets: [], version: '3.0.0'}))
         }))
     });
 
@@ -45,6 +46,8 @@ describe('uploadProjectToWorkshop', () => {
 
         expect(workshopTab.postMessage).toHaveBeenCalledTimes(1);
         const [payload, targetOrigin, transfer] = workshopTab.postMessage.mock.calls[0];
+        // The Uint8Array from the VM must be decoded to a JSON string.
+        expect(typeof payload.projectJson).toBe('string');
         expect(payload).toEqual({
             type: 'DANV_IMPORT_PROJECT',
             title: 'My Project',
@@ -72,6 +75,38 @@ describe('uploadProjectToWorkshop', () => {
             expect.stringContaining('Pop-up')
         );
         expect(vm.saveProjectSb3).not.toHaveBeenCalled();
+    });
+
+    test('keeps project.json unchanged when the VM already returns a string', async () => {
+        const vm = createVm();
+        vm.saveProjectSb3DontZip.mockReturnValue({
+            'project.json': JSON.stringify({targets: [], version: '3.0.0'})
+        });
+
+        const result = await uploadProjectToWorkshop({vm, projectTitle: 'String Project'});
+
+        expect(result).toBe(true);
+        window.dispatchEvent(new MessageEvent('message', {data: {type: 'DANV_WORKSHOP_READY'}}));
+
+        expect(workshopTab.postMessage).toHaveBeenCalledTimes(1);
+        const [payload] = workshopTab.postMessage.mock.calls[0];
+        expect(payload.projectJson).toBe(JSON.stringify({targets: [], version: '3.0.0'}));
+    });
+
+    test('decodes an ArrayBuffer project.json to a string', async () => {
+        const vm = createVm();
+        vm.saveProjectSb3DontZip.mockReturnValue({
+            'project.json': new TextEncoder().encode(JSON.stringify({targets: []})).buffer
+        });
+
+        const result = await uploadProjectToWorkshop({vm, projectTitle: 'Buffer Project'});
+
+        expect(result).toBe(true);
+        window.dispatchEvent(new MessageEvent('message', {data: {type: 'DANV_WORKSHOP_READY'}}));
+
+        expect(workshopTab.postMessage).toHaveBeenCalledTimes(1);
+        const [payload] = workshopTab.postMessage.mock.calls[0];
+        expect(payload.projectJson).toBe(JSON.stringify({targets: []}));
     });
 
     test('reports a failure when the project cannot be packaged', async () => {

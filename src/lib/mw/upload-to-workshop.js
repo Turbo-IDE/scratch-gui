@@ -76,12 +76,24 @@ const uploadProjectToWorkshop = async ({vm, projectTitle, onOpened}) => {
         const sb3Blob = await vm.saveProjectSb3();
         const sb3ArrayBuffer = await sb3Blob.arrayBuffer();
 
-        // 4b. Get project.json for TurboShare
+        // 4b. Get project.json for TurboShare. The VM returns it as a
+        // Uint8Array, but TurboShare expects a JSON string, so normalize
+        // every possible shape (string / Uint8Array / ArrayBuffer / Blob)
+        // to a string before sending.
         let projectJson = null;
         try {
             const sb3Files = vm.saveProjectSb3DontZip();
-            if (sb3Files && sb3Files['project.json']) {
-                projectJson = sb3Files['project.json'];
+            const rawProjectJson = sb3Files && sb3Files['project.json'];
+            if (typeof rawProjectJson === 'string') {
+                projectJson = rawProjectJson;
+            } else if (Object.prototype.toString.call(rawProjectJson) === '[object ArrayBuffer]') {
+                projectJson = new TextDecoder('utf-8').decode(new Uint8Array(rawProjectJson));
+            } else if (ArrayBuffer.isView(rawProjectJson)) {
+                projectJson = new TextDecoder('utf-8').decode(
+                    new Uint8Array(rawProjectJson.buffer, rawProjectJson.byteOffset, rawProjectJson.byteLength));
+            } else if (rawProjectJson && typeof rawProjectJson.text === 'function') {
+                // Blob (in case the VM ever changes its return type)
+                projectJson = await rawProjectJson.text();
             }
         } catch (e) {
             // eslint-disable-next-line no-console
