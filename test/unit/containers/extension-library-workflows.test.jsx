@@ -122,7 +122,9 @@ describe('extension gallery loading', () => {
         expect(sharkpool.map(item => item.extensionId)).toEqual(['Sharktilities', 'Tune-Shark-V3']);
         expect(sharkpool[0]).toMatchObject({
             name: 'Sharktilities',
+            nameTranslations: {},
             description: 'Various utility blocks',
+            descriptionTranslations: {},
             extensionURL: 'https://sharkpool-sp.github.io/SharkPools-Extensions/extension-code/Sharktilities.js',
             iconURL: 'https://sharkpool-sp.github.io/SharkPools-Extensions/extension-thumbs/Sharktilities.svg',
             credits: ['SharkPool']
@@ -244,5 +246,54 @@ describe('extension selection', () => {
         finishLoading();
         await expect(pending).resolves.toBe(true);
         expect(library.state.loadingExtensionId).toBeNull();
+    });
+});
+
+describe('extension library rendering', () => {
+    // Regression: gallery items without nameTranslations/descriptionTranslations
+    // crashed the whole panel with "Cannot read properties of undefined (reading 'en')"
+    // when the library opened with a loaded gallery containing SharkPool items.
+    test('renders gallery items that have no translation fields', () => {
+        const library = Object.create(ExtensionLibrary.prototype);
+        library.state = {
+            gallery: [{
+                extensionId: 'Sharktilities',
+                name: 'Sharktilities',
+                description: 'Various utility blocks',
+                extensionURL: 'https://sharkpool-sp.github.io/SharkPools-Extensions/extension-code/Sharktilities.js',
+                source: 'sharkpool',
+                tags: ['sharkpool']
+            }],
+            galleryError: null,
+            galleryTimedOut: false,
+            submitOpen: false,
+            loadingExtensionId: null
+        };
+        library.props = {
+            intl: {
+                locale: 'en',
+                formatMessage: message => message.defaultMessage
+            },
+            storeOnly: false,
+            visible: true,
+            vm: {extensionManager: {isExtensionLoaded: () => false}},
+            onRequestClose: jest.fn(),
+            onOpenCustomExtensionModal: jest.fn(),
+            onOpenExtensionStore: jest.fn(),
+            onShowExtensionError: jest.fn()
+        };
+
+        let data;
+        expect(() => {
+            const element = library.render();
+            data = element.props.children[0].props.data;
+        }).not.toThrow();
+
+        const sharkpool = data.find(item => item && item.extensionId === 'Sharktilities');
+        expect(sharkpool).toMatchObject({
+            name: 'Sharktilities',
+            description: 'Various utility blocks',
+            source: 'sharkpool'
+        });
     });
 });

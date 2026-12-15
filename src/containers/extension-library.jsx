@@ -42,8 +42,8 @@ const toLibraryItem = extension => {
 
 const translateGalleryItem = (extension, locale) => ({
     ...extension,
-    name: extension.nameTranslations[locale] || extension.name,
-    description: extension.descriptionTranslations[locale] || extension.description
+    name: (extension.nameTranslations || {})[locale] || extension.name,
+    description: (extension.descriptionTranslations || {})[locale] || extension.description
 });
 
 const readFileAsBase64 = file => new Promise((resolve, reject) => {
@@ -85,8 +85,10 @@ const fetchSharkPoolExtensions = async () => {
             !(Array.isArray(extension.tags) && extension.tags.includes('PenguinMod Only')))
         .map(([key, extension]) => ({
             name: key.replace(/[-_]+/g, ' '),
+            nameTranslations: {},
             extensionId: key,
             description: extension.desc || '',
+            descriptionTranslations: {},
             extensionURL: `${SHARKPOOL_BASE}extension-code/${encodeURIComponent(extension.url)}`,
             ...(extension.banner ? {
                 iconURL: `${SHARKPOOL_BASE}extension-thumbs/${encodeURIComponent(extension.banner)}`
