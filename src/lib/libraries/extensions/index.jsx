@@ -58,6 +58,13 @@ import turboshareWOWEconomyIcon from '../../../../TurboWS/Extensions/Banner/WOWE
 import turboshareEmbedWindowsIcon from '../../../../TurboWS/Extensions/Banner/EmbedWindows.png';
 import turboforgeBannerIcon from '../../../../TurboWS/Extensions/Banner/TurboForge.png';
 import beabeaBannerIcon from '../../../../TurboWS/Extensions/Banner/BeaBeaCodingAgent.png';
+import gandiPhysicsIconURL from './gandiPhysics/gandiPhysics.svg';
+import gandiPhysicsInsetIconURL from './gandiPhysics/gandiPhysics-small.svg';
+import gandiParticlesIconURL from './gandiParticles/gandiParticles.svg';
+import gandiParticlesInsetIconURL from './gandiParticles/gandiParticles-small.svg';
+import gandiLightingIconURL from './gandiLighting/gandiLighting.svg';
+import gandiLightingInsetIconURL from './gandiLighting/gandiLighting-small.svg';
+import gandiKameraIconURL from './gandiKamera/gandiKamera.svg';
 import {APP_NAME} from '../../constants/brand';
 
 export default [
@@ -523,6 +530,105 @@ export default [
         ),
         tags: ['turboshare'],
         featured: true
+    },
+    {
+        // Turbo-IDE G3 engine extensions (ported from Turbo-IDE G3 Advanced Studio).
+        // Extension IDs and opcodes are kept identical to the G3 originals so .sb3
+        // projects interchange between the two editors; see TurboWS/Extensions/gandi-*.js headers.
+        name: (
+            <FormattedMessage
+                defaultMessage="Turbo-IDE Physics"
+                description="Name of the Turbo-IDE Physics (G3 engine) extension"
+                id="mw.turboshare.gandiPhysics.name"
+            />
+        ),
+        extensionId: 'gandiPhysics',
+        extensionURL: `${process.env.ROOT || '/'}static/turboshare-extensions/gandi-physics.js`,
+        collaborator: '白猫, kukemc',
+        iconURL: gandiPhysicsIconURL,
+        insetIconURL: gandiPhysicsInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="Rigid bodies, joints, liquids, soft bodies and ropes. Blocks only in v1."
+                description="Description of the Turbo-IDE Physics (G3 engine) extension"
+                id="mw.turboshare.gandiPhysics.description"
+            />
+        ),
+        tags: ['turboshare'],
+        featured: true,
+        incompatibleWithScratch: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="Turbo-IDE Particles"
+                description="Name of the Turbo-IDE Particles (G3 engine) extension"
+                id="mw.turboshare.gandiParticles.name"
+            />
+        ),
+        extensionId: 'gandiParticles',
+        extensionURL: `${process.env.ROOT || '/'}static/turboshare-extensions/gandi-particles.js`,
+        collaborator: '白猫, kukemc',
+        iconURL: gandiParticlesIconURL,
+        insetIconURL: gandiParticlesInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="Fire, smoke, weather, explosions and bullets. Blocks only in v1."
+                description="Description of the Turbo-IDE Particles (G3 engine) extension"
+                id="mw.turboshare.gandiParticles.description"
+            />
+        ),
+        tags: ['turboshare'],
+        featured: true,
+        incompatibleWithScratch: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="Turbo-IDE Lighting"
+                description="Name of the Turbo-IDE Lighting (G3 engine) extension"
+                id="mw.turboshare.gandiLighting.name"
+            />
+        ),
+        extensionId: 'gandiLighting',
+        extensionURL: `${process.env.ROOT || '/'}static/turboshare-extensions/gandi-lighting.js`,
+        collaborator: '白猫, kukemc',
+        iconURL: gandiLightingIconURL,
+        insetIconURL: gandiLightingInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="Point, spot and sun lights with soft shadows. Blocks only in v1."
+                description="Description of the Turbo-IDE Lighting (G3 engine) extension"
+                id="mw.turboshare.gandiLighting.description"
+            />
+        ),
+        tags: ['turboshare'],
+        featured: true,
+        incompatibleWithScratch: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="Turbo-IDE Kamera v0.2"
+                description="Name of the Turbo-IDE Kamera (G3 engine) extension"
+                id="mw.turboshare.gandiKamera.name"
+            />
+        ),
+        extensionId: 'GandiKamera',
+        extensionURL: `${process.env.ROOT || '/'}static/turboshare-extensions/gandi-kamera.js`,
+        collaborator: 'Shawn, DT',
+        iconURL: gandiKameraIconURL,
+        insetIconURL: gandiKameraIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="Camera move, follow, zoom and bounds. Folder blocks will not match in Turbo-IDE."
+                description="Description of the Turbo-IDE Kamera (G3 engine) extension"
+                id="mw.turboshare.gandiKamera.description"
+            />
+        ),
+        tags: ['turboshare'],
+        featured: true,
+        incompatibleWithScratch: true
     }
 ];
 

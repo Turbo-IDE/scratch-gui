@@ -78,6 +78,10 @@ test('turboshare extensions are only trusted from the editor\'s own origin', () 
     const origin = window.location.origin;
     expect(isTrustedExtension(`${origin}/static/turboshare-extensions/CloudDB.js`)).toBe(true);
     expect(isTrustedExtension('/static/turboshare-extensions/CloudDB.js')).toBe(true);
+    for (const name of ['gandi-physics', 'gandi-particles', 'gandi-lighting', 'gandi-kamera']) {
+        expect(isTrustedExtension(`/static/turboshare-extensions/${name}.js`)).toBe(true);
+        expect(isTrustedExtension(`https://example.com/static/turboshare-extensions/${name}.js`)).toBe(false);
+    }
     expect(isTrustedExtension('https://editor.turboshare.org.uk/static/turboshare-extensions/CloudDB.js')).toBe(false);
     expect(isTrustedExtension('https://example.com/static/turboshare-extensions/CloudDB.js')).toBe(false);
     manuallyTrustExtension('https://editor.turboshare.org.uk/static/turboshare-extensions/CloudDB.js');
