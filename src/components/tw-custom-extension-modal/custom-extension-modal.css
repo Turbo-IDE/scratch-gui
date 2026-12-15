@@ -113,6 +113,59 @@
     margin-bottom: 4px;
 }
 
+.load-progress {
+    position: relative;
+    display: block;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: $ui-black-transparent;
+}
+
+.load-progress-sweep {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 20%;
+    border-radius: 1px;
+    background: $looks-secondary;
+    animation: load-progress-sweep 1.2s linear infinite;
+    will-change: transform;
+}
+
+[dir="rtl"] .load-progress-sweep {
+    animation-name: load-progress-sweep-rtl;
+}
+
+@keyframes load-progress-sweep {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(500%);
+    }
+}
+
+@keyframes load-progress-sweep-rtl {
+    from {
+        transform: translateX(500%);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .load-progress-sweep {
+        width: 100%;
+        opacity: 0.5;
+        animation: none;
+    }
+}
+
 .button-row {
     display: flex;
     justify-content: flex-end;

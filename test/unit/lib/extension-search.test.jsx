@@ -57,4 +57,53 @@ describe('extension library search', () => {
         const button = wrapper.find('CustomExtensionButton');
         expect(button.prop('item').extensionId).toBe('custom_extension');
     });
+
+    test('shows a progress bar on the card of the extension being loaded', () => {
+        const Library = ExtensionLibrary.WrappedComponent;
+        const wrapper = shallow(
+            <Library
+                data={[byId('pen')]}
+                intl={intl}
+                tags={extensionTags}
+                title="Choose an Extension"
+                onItemSelected={jest.fn()}
+                loadingExtensionId="pen"
+            />
+        );
+
+        const card = wrapper.find('ExtensionCard');
+        expect(card.prop('loading')).toBe(true);
+
+        const cardWrapper = card.dive();
+        const progress = cardWrapper.find('[role="progressbar"]');
+        expect(progress.exists()).toBe(true);
+        expect(progress.prop('aria-label')).toBe('Loading extension…');
+
+        const button = cardWrapper.find('button');
+        expect(button.prop('disabled')).toBe(true);
+        expect(button.prop('aria-busy')).toBe(true);
+    });
+
+    test('puts SharkPool extensions in their own sidebar filter and section', () => {
+        expect(extensionTags.map(tag => tag.tag)).toContain('sharkpool');
+        const Library = ExtensionLibrary.WrappedComponent;
+        const wrapper = shallow(
+            <Library
+                data={[byId('pen'), {
+                    ...byId('pen'),
+                    extensionId: 'Sharktilities',
+                    name: 'Sharktilities',
+                    source: 'sharkpool',
+                    tags: ['sharkpool']
+                }]}
+                intl={intl}
+                tags={extensionTags}
+                title="Choose an Extension"
+                onItemSelected={jest.fn()}
+            />
+        );
+
+        expect(wrapper.find('ExtensionSection').map(section => section.prop('title')))
+            .toContain('SharkPool');
+    });
 });

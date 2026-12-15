@@ -1,5 +1,44 @@
+import React from 'react';
+import {IntlProvider} from 'react-intl';
+import {shallow} from 'enzyme';
 import {CustomExtensionModal} from '../../../src/containers/tw-custom-extension-modal.jsx';
 import {isTrustedExtension} from '../../../src/containers/tw-security-manager.jsx';
+import CustomExtensionModalComponent from '../../../src/components/tw-custom-extension-modal/custom-extension-modal.jsx';
+
+const {intl} = new IntlProvider({locale: 'en', messages: {}}, {}).getChildContext();
+
+const renderModal = loading => {
+    const Component = CustomExtensionModalComponent.WrappedComponent;
+    return shallow(
+        <Component
+            intl={intl}
+            canLoadExtension
+            loading={loading}
+            type="url"
+            url="https://example.com/extension.js"
+            text=""
+            onChangeURL={jest.fn()}
+            onChangeFiles={jest.fn()}
+            onChangeText={jest.fn()}
+            onDragOver={jest.fn()}
+            onDragLeave={jest.fn()}
+            onDrop={jest.fn()}
+            onKeyDown={jest.fn()}
+            onSwitchToURL={jest.fn()}
+            onSwitchToFile={jest.fn()}
+            onSwitchToText={jest.fn()}
+            onLoadExtension={jest.fn()}
+            onClose={jest.fn()}
+        />
+    );
+};
+
+test('shows a progress bar while a custom extension loads', () => {
+    expect(renderModal(true).find('[role="progressbar"]')
+        .exists()).toBe(true);
+    expect(renderModal(false).find('[role="progressbar"]')
+        .exists()).toBe(false);
+});
 
 test.each(['file', 'text'])('%s extensions load unsandboxed', async type => {
     const url = `data:application/javascript,${type}`;

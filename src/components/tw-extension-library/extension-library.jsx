@@ -69,12 +69,17 @@ const messages = defineMessages({
         id: 'mw.extensionStore.visit',
         defaultMessage: 'Visit Extension Store',
         description: 'Button in the extension library sidebar that opens the Extensions Store'
+    },
+    loadingExtension: {
+        id: 'mw.extensionLibrary.loadingExtension',
+        defaultMessage: 'Loading extension…',
+        description: 'Label of the progress bar shown on an extension card while the extension loads'
     }
 });
 
 const ALL = 'all';
 const topExtensionIds = new Set(['tw', 'custom_extension', 'gallery']);
-const sources = ['turboshare', 'marketplace', 'scratch', 'tw', 'mistium'];
+const sources = ['turboshare', 'marketplace', 'scratch', 'tw', 'mistium', 'sharkpool'];
 
 const labelOf = (tag, intl) => (
     typeof tag.intlLabel === 'string' ? tag.intlLabel : intl.formatMessage(tag.intlLabel)
@@ -138,7 +143,7 @@ ExtensionSection.propTypes = {
     title: PropTypes.node.isRequired
 };
 
-const ExtensionCard = ({item, onSelect}) => {
+const ExtensionCard = ({item, onSelect, loading, loadingLabel}) => {
     const handleClick = React.useCallback(() => onSelect(item), [onSelect, item]);
     const icon = item.iconURL || item.rawURL;
     const content = (
@@ -233,6 +238,15 @@ const ExtensionCard = ({item, onSelect}) => {
         ) : null;
     return (
         <div className={classNames(styles.card, {[styles.cardDisabled]: item.disabled})}>
+            {loading ? (
+                <span
+                    className={styles.cardProgress}
+                    role="progressbar"
+                    aria-label={loadingLabel}
+                >
+                    <span className={styles.cardProgressSweep} />
+                </span>
+            ) : null}
             {item.href ? (
                 <a
                     className={styles.cardSelect}
@@ -246,7 +260,8 @@ const ExtensionCard = ({item, onSelect}) => {
                 <button
                     className={styles.cardSelect}
                     onClick={handleClick}
-                    disabled={item.disabled}
+                    disabled={item.disabled || loading}
+                    aria-busy={loading}
                     type="button"
                 >
                     {content}
@@ -260,6 +275,8 @@ const ExtensionCard = ({item, onSelect}) => {
 ExtensionCard.propTypes = {
     // eslint-disable-next-line react/forbid-prop-types
     item: PropTypes.object.isRequired,
+    loading: PropTypes.bool,
+    loadingLabel: PropTypes.string,
     onSelect: PropTypes.func.isRequired
 };
 
@@ -325,7 +342,8 @@ class TWExtensionLibrary extends React.Component {
             onOpenExtensionStore,
             storeError,
             storeLoading,
-            storeOnly
+            storeOnly,
+            loadingExtensionId
         } = this.props;
         const data = this.props.data || [];
         const divider = data.indexOf('---');
@@ -339,7 +357,10 @@ class TWExtensionLibrary extends React.Component {
             (item.tags.includes('marketplace') ? 'marketplace' :
                 item.tags.includes('turboshare') ? 'turboshare' :
                     item.tags.includes('mistium') ? 'mistium' :
-                        item.tags.includes('tw') ? 'tw' : 'scratch');
+                        item.tags.includes('sharkpool') ? 'sharkpool' :
+                            item.tags.includes('tw') ? 'tw' : 'scratch');
+        const loadingLabel = intl.formatMessage(messages.loadingExtension);
+        const isLoading = item => item.extensionId === loadingExtensionId;
         const sourceTitle = source => {
             const tag = tags.find(candidate => candidate.tag === source);
             return tag ? labelOf(tag, intl) : source;
@@ -476,6 +497,8 @@ class TWExtensionLibrary extends React.Component {
                                                 <ExtensionCard
                                                     key={`${item.extensionId || 'link'}-${index}`}
                                                     item={item}
+                                                    loading={isLoading(item)}
+                                                    loadingLabel={loadingLabel}
                                                     onSelect={onItemSelected}
                                                 />
                                             ))}
@@ -490,6 +513,8 @@ class TWExtensionLibrary extends React.Component {
                                                 <ExtensionCard
                                                     key={`${item.extensionId || 'link'}-${index}`}
                                                     item={item}
+                                                    loading={isLoading(item)}
+                                                    loadingLabel={loadingLabel}
                                                     onSelect={onItemSelected}
                                                 />
                                             ))}
@@ -502,6 +527,8 @@ class TWExtensionLibrary extends React.Component {
                                         <ExtensionCard
                                             key={`${item.extensionId || 'link'}-${index}`}
                                             item={item}
+                                            loading={isLoading(item)}
+                                            loadingLabel={loadingLabel}
                                             onSelect={onItemSelected}
                                         />
                                     ))}
@@ -527,6 +554,7 @@ TWExtensionLibrary.propTypes = {
     storeError: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     storeLoading: PropTypes.bool,
     storeOnly: PropTypes.bool,
+    loadingExtensionId: PropTypes.string,
     onRequestClose: PropTypes.func
 };
 

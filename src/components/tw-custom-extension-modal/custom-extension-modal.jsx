@@ -11,6 +11,11 @@ const messages = defineMessages({
         defaultMessage: 'Load Custom Extension',
         description: 'Title of custom extension menu',
         id: 'tw.customExtensionModal.title'
+    },
+    loading: {
+        defaultMessage: 'Loading…',
+        description: 'Button label while a custom extension is loading',
+        id: 'tw.customExtensionModal.loading'
     }
 });
 
@@ -147,6 +152,16 @@ const CustomExtensionModal = props => (
                 </p>
             )}
 
+            {props.loading && (
+                <span
+                    className={styles.loadProgress}
+                    role="progressbar"
+                    aria-label={props.intl.formatMessage(messages.loading)}
+                >
+                    <span className={styles.loadProgressSweep} />
+                </span>
+            )}
+
             <div className={styles.buttonRow}>
                 <button
                     type="button"
@@ -155,11 +170,7 @@ const CustomExtensionModal = props => (
                     disabled={!props.canLoadExtension || props.loading}
                 >
                     {props.loading ? (
-                        <FormattedMessage
-                            defaultMessage="Loading…"
-                            description="Button label while a custom extension is loading"
-                            id="tw.customExtensionModal.loading"
-                        />
+                        <FormattedMessage {...messages.loading} />
                     ) : (
                         <FormattedMessage
                             defaultMessage="Load"

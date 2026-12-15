@@ -66,6 +66,39 @@ const fetchCatalog = async (name, url) => {
     return data.extensions;
 };
 
+const SHARKPOOL_BASE = 'https://sharkpool-sp.github.io/SharkPools-Extensions/';
+
+// SharkPool's catalog is an object keyed by display name, not an array like
+// the TurboWarp/Mistium catalogs. Entries have no real extension id: the id
+// is only known from the extension file's getInfo() once it loads.
+const fetchSharkPoolExtensions = async () => {
+    const response = await fetch(`${SHARKPOOL_BASE}Gallery%20Files/Extension-Keys.json`);
+    if (!response.ok) throw new Error(`SharkPool extensions: HTTP status ${response.status}`);
+    const data = await response.json();
+    if (!data || typeof data !== 'object' || !data.extensions ||
+        Array.isArray(data.extensions) || typeof data.extensions !== 'object') {
+        throw new Error('SharkPool extensions: Invalid catalog response');
+    }
+    return Object.entries(data.extensions)
+        .filter(([key, extension]) => key !== 'Example' && extension &&
+            typeof extension === 'object' && extension.url && !extension.isDeprecated &&
+            !(Array.isArray(extension.tags) && extension.tags.includes('PenguinMod Only')))
+        .map(([key, extension]) => ({
+            name: key.replace(/[-_]+/g, ' '),
+            extensionId: key,
+            description: extension.desc || '',
+            extensionURL: `${SHARKPOOL_BASE}extension-code/${encodeURIComponent(extension.url)}`,
+            ...(extension.banner ? {
+                iconURL: `${SHARKPOOL_BASE}extension-thumbs/${encodeURIComponent(extension.banner)}`
+            } : {}),
+            source: 'sharkpool',
+            tags: ['sharkpool', ...(Array.isArray(extension.tags) ? extension.tags : [])],
+            credits: extension.creator ? [extension.creator] : [],
+            incompatibleWithScratch: true,
+            featured: true
+        }));
+};
+
 const mapMarketplaceExtensions = extensions => extensions.map(extension => ({
     name: extension.name,
     description: extension.description,
@@ -89,30 +122,35 @@ const fetchMarketplaceLibrary = async () => {
 };
 
 const fetchLibrary = async () => {
-    const [twResult, mistiumResult, marketplaceResult] = await Promise.allSettled([
+    const [twResult, mistiumResult, marketplaceResult, sharkpoolResult] = await Promise.allSettled([
         fetchCatalog('TurboWarp', 'https://extensions.turbowarp.org/generated-metadata/extensions-v0.json'),
         fetchCatalog('Mistium', 'https://extensions.mistium.com/generated-metadata/extensions-v0.json'),
-        marketplaceExtensions()
+        marketplaceExtensions(),
+        fetchSharkPoolExtensions()
     ]);
 
     if (
         twResult.status === 'rejected' &&
         mistiumResult.status === 'rejected' &&
-        marketplaceResult.status === 'rejected'
+        marketplaceResult.status === 'rejected' &&
+        sharkpoolResult.status === 'rejected'
     ) {
         throw new Error([
             twResult.reason.message,
             mistiumResult.reason.message,
-            marketplaceResult.reason.message
+            marketplaceResult.reason.message,
+            sharkpoolResult.reason.message
         ].join('; '));
     }
     if (twResult.status === 'rejected') log.error(twResult.reason);
     if (mistiumResult.status === 'rejected') log.error(mistiumResult.reason);
     if (marketplaceResult.status === 'rejected') log.error(marketplaceResult.reason);
+    if (sharkpoolResult.status === 'rejected') log.error(sharkpoolResult.reason);
     let marketplaceError = marketplaceResult.status === 'rejected' ? marketplaceResult.reason : null;
 
     const twData = twResult.status === 'fulfilled' ? twResult.value : [];
     const mistiumData = mistiumResult.status === 'fulfilled' ? mistiumResult.value : [];
+    const sharkpoolData = sharkpoolResult.status === 'fulfilled' ? sharkpoolResult.value : [];
     const marketplaceData = marketplaceResult.status === 'fulfilled' &&
         Array.isArray(marketplaceResult.value.extensions) ? marketplaceResult.value.extensions : [];
     if (marketplaceResult.status === 'fulfilled' && !Array.isArray(marketplaceResult.value.extensions)) {
@@ -200,8 +238,8 @@ const fetchLibrary = async () => {
 
     const marketplace = mapMarketplaceExtensions(marketplaceData);
     
-    // Combine both extension sets
-    const extensions = [...twExtensions, ...mistiumExtensions, ...marketplace];
+    // Combine all extension sets
+    const extensions = [...twExtensions, ...mistiumExtensions, ...sharkpoolData, ...marketplace];
     extensions.marketplaceError = marketplaceError;
     return extensions;
 };
@@ -232,7 +270,8 @@ class ExtensionLibrary extends React.PureComponent {
             submitOpen: false,
             submitBusy: false,
             submitError: '',
-            submitSuccess: ''
+            submitSuccess: '',
+            loadingExtensionId: null
         };
         this._isMounted = false;
         this.galleryTimeout = null;
@@ -278,6 +317,19 @@ class ExtensionLibrary extends React.PureComponent {
         clearTimeout(this.galleryTimeout);
         this.galleryTimeout = null;
     }
+    loadedExtensionIds () {
+        try {
+            const loaded = this.props.vm.extensionManager._loadedExtensions;
+            return loaded ? new Set(loaded.keys()) : new Set();
+        } catch (e) {
+            return new Set();
+        }
+    }
+    setLoadingExtension (extensionId) {
+        if (this._isMounted && typeof this.setState === 'function') {
+            this.setState({loadingExtensionId: extensionId});
+        }
+    }
     handleItemSelect (item) {
         if (item.href) {
             return;
@@ -322,12 +374,20 @@ class ExtensionLibrary extends React.PureComponent {
                     this.props.onCategorySelected(extensionId);
                 }
             } else {
-                if (this.loadingExtensions.has(extensionId)) return;
+                // Single flight: the loading bar tracks one extension at a
+                // time, which also keeps the loaded-id diff used below exact.
+                if (this.loadingExtensions.size > 0) return;
                 this.loadingExtensions.add(extensionId);
+                this.setLoadingExtension(extensionId);
+                const knownBefore = this.loadedExtensionIds();
                 return this.props.vm.extensionManager.loadExtensionURL(url)
                     .then(() => {
                         if (typeof this.props.onCategorySelected === 'function') {
-                            this.props.onCategorySelected(extensionId);
+                            // Some catalogs (SharkPool) only have a placeholder
+                            // id; select the id the VM actually registered.
+                            const added = [...this.loadedExtensionIds()]
+                                .filter(id => !knownBefore.has(id));
+                            this.props.onCategorySelected(added[added.length - 1] || extensionId);
                         }
                         return true;
                     })
@@ -338,6 +398,7 @@ class ExtensionLibrary extends React.PureComponent {
                     })
                     .finally(() => {
                         this.loadingExtensions.delete(extensionId);
+                        this.setLoadingExtension(null);
                     });
             }
         }
@@ -448,6 +509,7 @@ class ExtensionLibrary extends React.PureComponent {
                     storeError={this.state.gallery ?
                         this.state.gallery.marketplaceError :
                         this.state.galleryError}
+                    loadingExtensionId={this.state.loadingExtensionId}
                     onPublish={this.handleOpenSubmission}
                     onOpenExtensionStore={this.props.onOpenExtensionStore}
                     onItemSelected={this.handleItemSelect}
@@ -593,4 +655,4 @@ const mapDispatchToProps = dispatch => ({
 
 export default injectIntl(connect(null, mapDispatchToProps)(ExtensionLibrary));
 
-export {ExtensionLibrary, fetchLibrary, fetchMarketplaceLibrary};
+export {ExtensionLibrary, fetchLibrary, fetchMarketplaceLibrary, fetchSharkPoolExtensions};

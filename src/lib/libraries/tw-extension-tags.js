@@ -20,6 +20,11 @@ const messages = defineMessages({
         id: 'mw.extensionTags.mistium',
         defaultMessage: 'Mistium',
         description: 'Extension library filter and section for extensions made by Mistium'
+    },
+    sharkpool: {
+        id: 'mw.extensionTags.sharkpool',
+        defaultMessage: 'SharkPool',
+        description: 'Extension library filter and section for extensions from the SharkPool extension gallery'
     }
 });
 
@@ -27,5 +32,6 @@ export default [
     {tag: 'turboshare', intlLabel: messages.turboshare},
     {tag: 'scratch', intlLabel: messages.scratch},
     {tag: 'tw', intlLabel: messages.turbowarp},
-    {tag: 'mistium', intlLabel: messages.mistium}
+    {tag: 'mistium', intlLabel: messages.mistium},
+    {tag: 'sharkpool', intlLabel: messages.sharkpool}
 ];
