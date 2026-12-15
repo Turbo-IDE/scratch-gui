@@ -72,6 +72,26 @@ test('only approved TurboShare marketplace source URLs run unsandboxed', () => {
         .toBe(false);
     expect(isTrustedExtension('https://turboshare.org.uk/api/extensions/marketplace/source/not-a-hash'))
         .toBe(false);
+
+    const idURL = 'https://turboshare.org.uk/api/extensions/marketplace/source/id/advancedAudioWorklet';
+    expect(isTrustedExtension(idURL)).toBe(true);
+    expect(isTrustedExtension(`${idURL}?v=1`)).toBe(false);
+    expect(isTrustedExtension(`${idURL}#frag`)).toBe(false);
+    expect(isTrustedExtension('https://example.com/api/extensions/marketplace/source/id/advancedAudioWorklet'))
+        .toBe(false);
+    expect(isTrustedExtension('https://turboshare.org.uk/api/extensions/marketplace/source/id/')).toBe(false);
+    expect(isTrustedExtension('https://turboshare.org.uk/api/extensions/marketplace/source/id/a/b')).toBe(false);
+    expect(isTrustedExtension('https://turboshare.org.uk/api/extensions/marketplace/source/idx/advancedAudioWorklet'))
+        .toBe(false);
+
+    for (const origin of ['https://turboshare.org.uk', 'https://studio.turboshare.org.uk', 'https://editor.turboshare.org.uk']) {
+        expect(isTrustedExtension(`${origin}/api/extensions/marketplace/source/id/ExtraEffects`)).toBe(true);
+        expect(isTrustedExtension(`${origin}/api/extensions/marketplace/source/${'b'.repeat(64)}`)).toBe(true);
+    }
+    expect(isTrustedExtension('https://evil.turboshare.org.uk/api/extensions/marketplace/source/id/ExtraEffects'))
+        .toBe(false);
+    expect(isTrustedExtension('https://turboshare.org.uk.evil.com/api/extensions/marketplace/source/id/ExtraEffects'))
+        .toBe(false);
 });
 
 test('turboshare extensions are only trusted from the editor\'s own origin', () => {

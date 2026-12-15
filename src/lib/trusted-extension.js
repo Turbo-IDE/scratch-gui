@@ -3,11 +3,19 @@ const isGalleryExtensionUrl = url => (
     url.startsWith('https://extensions.mistium.com/')
 );
 
+const MARKETPLACE_ORIGINS = [
+    'https://turboshare.org.uk',
+    'https://studio.turboshare.org.uk',
+    'https://editor.turboshare.org.uk'
+];
+
+const MARKETPLACE_SOURCE_PATH = /^\/api\/extensions\/marketplace\/source\/(?:[a-f0-9]{64}|id\/[A-Za-z0-9_-]{1,64})$/;
+
 const isMarketplaceExtensionUrl = url => {
     try {
         const parsed = new URL(url);
-        return parsed.origin === 'https://turboshare.org.uk' &&
-            /^\/api\/extensions\/marketplace\/source\/[a-f0-9]{64}$/.test(parsed.pathname) &&
+        return MARKETPLACE_ORIGINS.includes(parsed.origin) &&
+            MARKETPLACE_SOURCE_PATH.test(parsed.pathname) &&
             !parsed.search &&
             !parsed.hash;
     } catch (e) {
