@@ -50,6 +50,7 @@ import gdxforConnectionIconURL from './gdxfor/gdxfor-illustration.svg';
 import gdxforConnectionSmallIconURL from './gdxfor/gdxfor-small.svg';
 
 import twIcon from './tw/tw.svg';
+import penguinmodIcon from './penguinmod/penguinmod.svg';
 import patchingIcon from './patching/patching.png';
 import customExtensionIcon from './custom/custom.svg';
 import galleryIcon from './gallery/gallery.svg';
@@ -629,6 +630,522 @@ export default [
         tags: ['turboshare'],
         featured: true,
         incompatibleWithScratch: true
+    },
+
+    // ── PenguinMod built-in extensions ────────────────────────────────────
+    // These are built into the VM and load instantly — no URL prompt needed.
+
+    // ── PM: Category Expansions ───────────────────────────────────────────
+    {
+        name: 'Motion Expansion',
+        extensionId: 'pmMotionExpansion',
+        iconURL: penguinmodIcon,
+        description: 'Extra motion blocks: momentum, rotation speed, nudge and more.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Operators Expansion',
+        extensionId: 'pmOperatorsExpansion',
+        iconURL: penguinmodIcon,
+        description: 'Extra operator blocks: advanced math, string utilities and comparisons.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Sensing Expansion',
+        extensionId: 'pmSensingExpansion',
+        iconURL: penguinmodIcon,
+        description: 'Extra sensing blocks: regex, text detection, mobile check and more.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Controls Expansion',
+        extensionId: 'pmControlsExpansion',
+        iconURL: penguinmodIcon,
+        description: 'Extra control blocks: async scripts, back-to-green-flag and more.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Events Expansion',
+        extensionId: 'pmEventsExpansion',
+        iconURL: penguinmodIcon,
+        description: 'Extra event hat blocks: always loop, when anything changes and more.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Inline Blocks',
+        extensionId: 'pmInlineBlocks',
+        iconURL: penguinmodIcon,
+        description: 'Define reusable inline function blocks inside your scripts.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: File & Storage ────────────────────────────────────────────────
+    {
+        name: 'Files',
+        extensionId: 'twFiles',
+        iconURL: penguinmodIcon,
+        description: 'Read and download files from the user\'s computer.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Files (legacy)',
+        extensionId: 'jgFiles',
+        iconURL: penguinmodIcon,
+        description: 'Legacy file reading blocks (use Files instead for new projects).',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Easy Save',
+        extensionId: 'jgEasySave',
+        iconURL: penguinmodIcon,
+        description: 'Save and load data to the user\'s browser storage with simple blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Storage',
+        extensionId: 'jgStorage',
+        iconURL: penguinmodIcon,
+        description: 'Store and retrieve persistent data across project runs.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: Networking & Web ──────────────────────────────────────────────
+    {
+        name: 'Website Requests',
+        extensionId: 'jgWebsiteRequests',
+        iconURL: penguinmodIcon,
+        description: 'Fetch data from websites and APIs with GET and POST requests.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'IFrame',
+        extensionId: 'jgIframe',
+        iconURL: penguinmodIcon,
+        description: 'Embed websites and HTML content inside your project.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: Data & Logic ──────────────────────────────────────────────────
+    {
+        name: 'JSON',
+        extensionId: 'jgJSON',
+        iconURL: penguinmodIcon,
+        description: 'Read, write and manipulate JSON objects.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Scripts',
+        extensionId: 'jgScripts',
+        iconURL: penguinmodIcon,
+        description: 'Run script strings as Scratch code at runtime.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'JavaScript Runner',
+        extensionId: 'jgJavascript',
+        iconURL: penguinmodIcon,
+        description: 'Execute JavaScript code from inside your Scratch project.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: Visuals & UI ──────────────────────────────────────────────────
+    {
+        name: 'Interfaces',
+        extensionId: 'jgInterfaces',
+        iconURL: penguinmodIcon,
+        description: 'Create buttons, text inputs, sliders and other UI elements.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Tweening',
+        extensionId: 'jgTween',
+        iconURL: penguinmodIcon,
+        description: 'Animate values smoothly between two targets using easing functions.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Animation',
+        extensionId: 'jgAnimation',
+        iconURL: penguinmodIcon,
+        description: 'Frame-based sprite animation helpers.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Canvas Effects',
+        extensionId: 'theshovelCanvasEffects',
+        iconURL: penguinmodIcon,
+        description: 'Apply pixel-level shader effects to the stage canvas.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Color Picker',
+        extensionId: 'theshovelColorPicker',
+        iconURL: penguinmodIcon,
+        description: 'Open a native color picker and read the chosen color.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Custom Styles',
+        extensionId: 'theshovelCustomStyles',
+        iconURL: penguinmodIcon,
+        description: 'Inject CSS to style the editor and player UI.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Clipping & Blending',
+        extensionId: 'xelttalivClippingBlending',
+        iconURL: penguinmodIcon,
+        description: 'Clip sprites to shapes and set blend modes on the renderer.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Canvas Drawing (GSA)',
+        extensionId: 'gsaCanvas',
+        iconURL: penguinmodIcon,
+        description: 'Draw directly onto a canvas overlay with shapes and paths.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: Runtime & System ─────────────────────────────────────────────
+    {
+        name: 'Runtime Controls',
+        extensionId: 'jgRuntime',
+        iconURL: penguinmodIcon,
+        description: 'Read and change framerate, volume, stage screenshots and more.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Prism',
+        extensionId: 'jgPrism',
+        iconURL: penguinmodIcon,
+        description: 'Convenience blocks for audio, screenshots, costume data URIs and more.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Permissions',
+        extensionId: 'JgPermissionBlocks',
+        iconURL: penguinmodIcon,
+        description: 'Request camera, microphone, clipboard and notification permissions.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Debugging',
+        extensionId: 'jgDebugging',
+        iconURL: penguinmodIcon,
+        description: 'Log values to console, create breakpoints and inspect the runtime.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Multiple Timers',
+        extensionId: 'jgTimers',
+        iconURL: penguinmodIcon,
+        description: 'Create and control multiple named timers independently.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Packager Applications',
+        extensionId: 'jgPackagerApplications',
+        iconURL: penguinmodIcon,
+        description: 'Open file dialogs, check packager environment and control app window.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Extended Audio',
+        extensionId: 'jgExtendedAudio',
+        iconURL: penguinmodIcon,
+        description: 'Play audio from URLs, control pitch, panning and multiple channels.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: Sprites & Physics ─────────────────────────────────────────────
+    {
+        name: 'Clone Communication',
+        extensionId: 'jgClones',
+        iconURL: penguinmodIcon,
+        description: 'Send messages between clones and manage clone IDs.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Tailgating',
+        extensionId: 'jgTailgating',
+        iconURL: penguinmodIcon,
+        description: 'Make sprites follow a path like an RPG-style character chain.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Pathfinding',
+        extensionId: 'jgPathfinding',
+        iconURL: penguinmodIcon,
+        description: 'A* pathfinding on a grid for navigating sprites around obstacles.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: '3D Rendering',
+        extensionId: 'jg3d',
+        iconURL: penguinmodIcon,
+        description: 'Render a 3D scene with meshes, lights and camera inside your project.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: JW Extensions ────────────────────────────────────────────────
+    {
+        name: 'Unite (Core Extras)',
+        extensionId: 'jwUnite',
+        iconURL: penguinmodIcon,
+        description: 'Extra blocks that should have been in Scratch: regex, lerp, advanced math and more.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'postLit',
+        extensionId: 'jwPostLit',
+        iconURL: penguinmodIcon,
+        description: 'Post-literal value blocks: placeholders, labels and inline definitions.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Vector Type',
+        extensionId: 'jwVector',
+        iconURL: penguinmodIcon,
+        description: 'A vector data type with math operations for 2D/3D coordinates.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Array Type',
+        extensionId: 'jwArray',
+        iconURL: penguinmodIcon,
+        description: 'A typed array system with map, filter, reduce and sorting.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Targets (Sprite References)',
+        extensionId: 'jwTargets',
+        iconURL: penguinmodIcon,
+        description: 'Store and pass sprite references between blocks and scripts.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Physics Engine',
+        extensionId: 'jwPsychic',
+        iconURL: penguinmodIcon,
+        description: 'Rigid-body 2D physics simulation using Matter.js.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Lambda Functions',
+        extensionId: 'jwLambda',
+        iconURL: penguinmodIcon,
+        description: 'First-class function blocks: define, pass and call lambdas.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Big Numbers',
+        extensionId: 'jwNum',
+        iconURL: penguinmodIcon,
+        description: 'Arbitrary-precision number arithmetic with omega-numeral support.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Color Utilities',
+        extensionId: 'jwColor',
+        iconURL: penguinmodIcon,
+        description: 'Convert, blend and manipulate colors in HSL, RGB and HEX.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Extra File Storage',
+        extensionId: 'jwStorage',
+        iconURL: penguinmodIcon,
+        description: 'Store large binary or text data attached to the project.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Date Type',
+        extensionId: 'jwDate',
+        iconURL: penguinmodIcon,
+        description: 'A date/time data type with arithmetic and formatting.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Scoped Variables',
+        extensionId: 'jwScope',
+        iconURL: penguinmodIcon,
+        description: 'Block-scoped local variables that do not persist between calls.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'XML Processing',
+        extensionId: 'jwXML',
+        iconURL: penguinmodIcon,
+        description: 'Parse, query and build XML documents.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Pointers',
+        extensionId: 'jwPointer',
+        iconURL: penguinmodIcon,
+        description: 'Reference-type pointer blocks for passing values by reference.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Integer Type',
+        extensionId: 'jwInt',
+        iconURL: penguinmodIcon,
+        description: 'A strict integer type with bitwise operations.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+
+    // ── PM: GSA / Community ───────────────────────────────────────────────
+    {
+        name: 'Color Utilities (GSA)',
+        extensionId: 'gsaColorUtils',
+        iconURL: penguinmodIcon,
+        description: 'Mix, convert and compare colors with utility blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Temporary Variables (GSA)',
+        extensionId: 'gsaTempVars',
+        iconURL: penguinmodIcon,
+        description: 'Create variables that exist only during the current script run.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'LZ Compress',
+        extensionId: 'theshovelLzString',
+        iconURL: penguinmodIcon,
+        description: 'Compress and decompress strings with LZ-based algorithms.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Gamepad',
+        extensionId: 'gamepadExtension',
+        iconURL: penguinmodIcon,
+        description: 'Read gamepad buttons and axes from connected controllers.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Animated Text',
+        extensionId: 'scratchLabAnimatedText',
+        iconURL: penguinmodIcon,
+        description: 'Display animated text on the stage from Scratch Lab.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Scratch Authentication',
+        extensionId: 'jgScratchAuthenticate',
+        iconURL: penguinmodIcon,
+        description: 'Log users in with their Scratch account via ScratchAuth.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: true
     }
 ];
 

@@ -2,10 +2,14 @@
 // extension-code path on GitHub Pages, never the whole github.io host.
 const SHARKPOOL_EXTENSION_BASE = 'https://sharkpool-sp.github.io/SharkPools-Extensions/extension-code/';
 
+// PenguinMod official extension gallery
+const PENGUINMOD_EXTENSION_BASE = 'https://extensions.penguinmod.com/';
+
 const isGalleryExtensionUrl = url => typeof url === 'string' && (
     url.startsWith('https://extensions.turbowarp.org/') ||
     url.startsWith('https://extensions.mistium.com/') ||
-    url.startsWith(SHARKPOOL_EXTENSION_BASE)
+    url.startsWith(SHARKPOOL_EXTENSION_BASE) ||
+    url.startsWith(PENGUINMOD_EXTENSION_BASE)
 );
 
 const MARKETPLACE_ORIGINS = [
