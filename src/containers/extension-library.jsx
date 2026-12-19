@@ -369,7 +369,9 @@ class ExtensionLibrary extends React.PureComponent {
             return;
         }
 
-        const url = item.extensionURL ? item.extensionURL : extensionId;
+        const isBuiltin = this.props.vm.extensionManager.isBuiltinExtension(extensionId);
+        // If this extension is built into the VM, load it by ID (bypasses marketplace URL)
+        const url = (item.extensionURL && !isBuiltin) ? item.extensionURL : extensionId;
         if (!item.disabled) {
             if (this.props.vm.extensionManager.isExtensionLoaded(extensionId)) {
                 if (typeof this.props.onCategorySelected === 'function') {
