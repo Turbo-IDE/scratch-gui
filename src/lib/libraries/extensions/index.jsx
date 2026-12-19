@@ -1167,6 +1167,206 @@ export default [
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
         featured: true
+    },
+    // ── Additional PM extensions (registered in VM, no dedicated icons) ─────────
+    {
+        name: 'Camera',
+        extensionId: 'pmCamera',
+        iconURL: penguinmodIcon,
+        description: 'Camera control blocks for motion detection and video effects.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Nine Slices',
+        extensionId: 'jgNineSlices',
+        iconURL: penguinmodIcon,
+        description: '9-slice scaling for UI panels and backgrounds.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Shaders',
+        extensionId: 'jgShaders',
+        iconURL: penguinmodIcon,
+        description: 'Custom shader effects for sprites and stage.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Proto',
+        extensionId: 'jwProto',
+        iconURL: penguinmodIcon,
+        description: 'Placeholder, label and definition blocks for prototyping.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Reflex',
+        extensionId: 'jwReflex',
+        iconURL: penguinmodIcon,
+        description: 'Vector positioning and transformation blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'XML',
+        extensionId: 'jwXml',
+        iconURL: penguinmodIcon,
+        description: 'Parse, query and build XML documents.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Kylo Mask',
+        extensionId: 'jwKylomask',
+        iconURL: penguinmodIcon,
+        description: 'Masking and clipping utilities.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Encrypt',
+        extensionId: 'jwEncrypt',
+        iconURL: penguinmodIcon,
+        description: 'Encryption and decryption blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Structs',
+        extensionId: 'jwStructs',
+        iconURL: penguinmodIcon,
+        description: 'Structured data types for object-oriented programming.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Object Variables (GSA)',
+        extensionId: 'gsaObjectVars',
+        iconURL: penguinmodIcon,
+        description: 'Object-oriented variable system with inheritance.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Profanity Filter',
+        extensionId: 'theshovelProfanity',
+        iconURL: penguinmodIcon,
+        description: 'Detect and filter profanity in text.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'SharkPool Printing',
+        extensionId: 'sharkpoolPrinting',
+        iconURL: penguinmodIcon,
+        description: 'Print and logging utilities from SharkPool.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'SP JavaScript V2',
+        extensionId: 'spJavascriptV2',
+        iconURL: penguinmodIcon,
+        description: 'Enhanced JavaScript execution blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Odd Messages',
+        extensionId: 'silvxrcatOddMessages',
+        iconURL: penguinmodIcon,
+        description: 'Unusual message and broadcast blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Game Utils',
+        extensionId: 'gameUtils',
+        iconURL: penguinmodIcon,
+        description: 'General game development utility blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Perlin Noise',
+        extensionId: 'iygPerlinNoise',
+        iconURL: penguinmodIcon,
+        description: 'Perlin noise generation for terrain and effects.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Temp Vars 2 (Lily)',
+        extensionId: 'lilyTempVars2',
+        iconURL: penguinmodIcon,
+        description: 'Alternative temporary variable implementation.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'LMS Utils Blocks',
+        extensionId: 'lmsUtilsBlocks',
+        iconURL: penguinmodIcon,
+        description: 'Utility blocks from LMS.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Blockly 2 Math',
+        extensionId: 'blockly2math',
+        iconURL: penguinmodIcon,
+        description: 'Blockly-style math blocks.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    // ── Remaining registered PM extensions ──────────────────────────────────
+    {
+        name: '3D VR',
+        extensionId: 'jg3dVr',
+        iconURL: penguinmodIcon,
+        description: 'Virtual reality support for 3D rendering.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'VR',
+        extensionId: 'jgVr',
+        iconURL: penguinmodIcon,
+        description: 'VR headset integration and controls.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
+    },
+    {
+        name: 'Pointers',
+        extensionId: 'jwPointer',
+        iconURL: penguinmodIcon,
+        description: 'Reference-type pointer blocks for passing values by reference.',
+        incompatibleWithScratch: true,
+        tags: ['penguinmod'],
+        featured: false
     }
 ];
 
