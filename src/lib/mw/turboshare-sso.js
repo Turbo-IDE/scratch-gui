@@ -1,6 +1,8 @@
-const ACCOUNT_API = 'https://accounts.turboshare.org.uk/api/sso';
+// TurboShare SSO configuration - these URLs should be updated if you have a working SSO server
+// Currently disabled as turboshare.org.uk is no longer available
+const ACCOUNT_API = process.env.MW_SSO_API || '';
 const CLIENT_ID = 'studio';
-const REDIRECT_URI = 'https://studio.turboshare.org.uk/';
+const REDIRECT_URI = process.env.MW_SSO_REDIRECT || '';
 const SESSION_KEY = 'mw:turboshare-studio-sso';
 const PENDING_KEY = 'mw:turboshare-studio-sso-pending';
 

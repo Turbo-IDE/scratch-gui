@@ -51,6 +51,27 @@ import gdxforConnectionSmallIconURL from './gdxfor/gdxfor-small.svg';
 
 import twIcon from './tw/tw.svg';
 import penguinmodIcon from './penguinmod/penguinmod.svg';
+import pmMotionExpansionIcon from './penguinmod/extensions/motion_expanded.png';
+import pmOperatorsExpansionIcon from './penguinmod/extensions/operators_expanded.png';
+import pmSensingExpansionIcon from './penguinmod/extensions/sensing_expanded.png';
+import pmControlsExpansionIcon from './penguinmod/extensions/controls_expanded.png';
+import pmEventsExpansionIcon from './penguinmod/extensions/events_expanded.png';
+import twFilesIcon from './penguinmod/extensions/files.svg';
+import jgFilesIcon from './penguinmod/extensions/files_old.png';
+import jgIframeIcon from './penguinmod/extensions/iframe.png';
+import jgJSONIcon from './penguinmod/extensions/json.png';
+import jgAnimationIcon from './penguinmod/extensions/animation.png';
+import theshovelCanvasEffectsIcon from './penguinmod/extensions/canvas_effects.svg';
+import xelttalivClippingBlendingIcon from './penguinmod/extensions/clippingblending.svg';
+import jgPrismIcon from './penguinmod/extensions/prism.png';
+import jgDebuggingIcon from './penguinmod/extensions/debugging.svg';
+import jgExtendedAudioIcon from './penguinmod/extensions/extendedaudio.png';
+import jgClonesIcon from './penguinmod/extensions/clonemanager.png';
+import jg3dIcon from './penguinmod/extensions/3d.png';
+import jwUniteIcon from './penguinmod/extensions/Unite.png';
+import jwColorIcon from './penguinmod/extensions/colorutil.svg';
+import gamepadExtensionIcon from './penguinmod/extensions/gamepad.svg';
+import scratchLabAnimatedTextIcon from './penguinmod/extensions/advancedtext.png';
 import patchingIcon from './patching/patching.png';
 import customExtensionIcon from './custom/custom.svg';
 import galleryIcon from './gallery/gallery.svg';
@@ -639,7 +660,7 @@ export default [
     {
         name: 'Motion Expansion',
         extensionId: 'pmMotionExpansion',
-        iconURL: penguinmodIcon,
+        iconURL: pmMotionExpansionIcon,
         description: 'Extra motion blocks: momentum, rotation speed, nudge and more.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -648,7 +669,7 @@ export default [
     {
         name: 'Operators Expansion',
         extensionId: 'pmOperatorsExpansion',
-        iconURL: penguinmodIcon,
+        iconURL: pmOperatorsExpansionIcon,
         description: 'Extra operator blocks: advanced math, string utilities and comparisons.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -657,7 +678,7 @@ export default [
     {
         name: 'Sensing Expansion',
         extensionId: 'pmSensingExpansion',
-        iconURL: penguinmodIcon,
+        iconURL: pmSensingExpansionIcon,
         description: 'Extra sensing blocks: regex, text detection, mobile check and more.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -666,7 +687,7 @@ export default [
     {
         name: 'Controls Expansion',
         extensionId: 'pmControlsExpansion',
-        iconURL: penguinmodIcon,
+        iconURL: pmControlsExpansionIcon,
         description: 'Extra control blocks: async scripts, back-to-green-flag and more.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -675,7 +696,7 @@ export default [
     {
         name: 'Events Expansion',
         extensionId: 'pmEventsExpansion',
-        iconURL: penguinmodIcon,
+        iconURL: pmEventsExpansionIcon,
         description: 'Extra event hat blocks: always loop, when anything changes and more.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -695,7 +716,7 @@ export default [
     {
         name: 'Files',
         extensionId: 'twFiles',
-        iconURL: penguinmodIcon,
+        iconURL: twFilesIcon,
         description: 'Read and download files from the user\'s computer.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -704,7 +725,7 @@ export default [
     {
         name: 'Files (legacy)',
         extensionId: 'jgFiles',
-        iconURL: penguinmodIcon,
+        iconURL: jgFilesIcon,
         description: 'Legacy file reading blocks (use Files instead for new projects).',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -742,7 +763,7 @@ export default [
     {
         name: 'IFrame',
         extensionId: 'jgIframe',
-        iconURL: penguinmodIcon,
+        iconURL: jgIframeIcon,
         description: 'Embed websites and HTML content inside your project.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -753,7 +774,7 @@ export default [
     {
         name: 'JSON',
         extensionId: 'jgJSON',
-        iconURL: penguinmodIcon,
+        iconURL: jgJSONIcon,
         description: 'Read, write and manipulate JSON objects.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -800,7 +821,7 @@ export default [
     {
         name: 'Animation',
         extensionId: 'jgAnimation',
-        iconURL: penguinmodIcon,
+        iconURL: jgAnimationIcon,
         description: 'Frame-based sprite animation helpers.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -809,7 +830,7 @@ export default [
     {
         name: 'Canvas Effects',
         extensionId: 'theshovelCanvasEffects',
-        iconURL: penguinmodIcon,
+        iconURL: theshovelCanvasEffectsIcon,
         description: 'Apply pixel-level shader effects to the stage canvas.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -836,7 +857,7 @@ export default [
     {
         name: 'Clipping & Blending',
         extensionId: 'xelttalivClippingBlending',
-        iconURL: penguinmodIcon,
+        iconURL: xelttalivClippingBlendingIcon,
         description: 'Clip sprites to shapes and set blend modes on the renderer.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -865,7 +886,7 @@ export default [
     {
         name: 'Prism',
         extensionId: 'jgPrism',
-        iconURL: penguinmodIcon,
+        iconURL: jgPrismIcon,
         description: 'Convenience blocks for audio, screenshots, costume data URIs and more.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -883,7 +904,7 @@ export default [
     {
         name: 'Debugging',
         extensionId: 'jgDebugging',
-        iconURL: penguinmodIcon,
+        iconURL: jgDebuggingIcon,
         description: 'Log values to console, create breakpoints and inspect the runtime.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -910,7 +931,7 @@ export default [
     {
         name: 'Extended Audio',
         extensionId: 'jgExtendedAudio',
-        iconURL: penguinmodIcon,
+        iconURL: jgExtendedAudioIcon,
         description: 'Play audio from URLs, control pitch, panning and multiple channels.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -921,7 +942,7 @@ export default [
     {
         name: 'Clone Communication',
         extensionId: 'jgClones',
-        iconURL: penguinmodIcon,
+        iconURL: jgClonesIcon,
         description: 'Send messages between clones and manage clone IDs.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -948,7 +969,7 @@ export default [
     {
         name: '3D Rendering',
         extensionId: 'jg3d',
-        iconURL: penguinmodIcon,
+        iconURL: jg3dIcon,
         description: 'Render a 3D scene with meshes, lights and camera inside your project.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -959,7 +980,7 @@ export default [
     {
         name: 'Unite (Core Extras)',
         extensionId: 'jwUnite',
-        iconURL: penguinmodIcon,
+        iconURL: jwUniteIcon,
         description: 'Extra blocks that should have been in Scratch: regex, lerp, advanced math and more.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1031,7 +1052,7 @@ export default [
     {
         name: 'Color Utilities',
         extensionId: 'jwColor',
-        iconURL: penguinmodIcon,
+        iconURL: jwColorIcon,
         description: 'Convert, blend and manipulate colors in HSL, RGB and HEX.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1096,7 +1117,7 @@ export default [
     {
         name: 'Color Utilities (GSA)',
         extensionId: 'gsaColorUtils',
-        iconURL: penguinmodIcon,
+        iconURL: jwColorIcon,
         description: 'Mix, convert and compare colors with utility blocks.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1123,7 +1144,7 @@ export default [
     {
         name: 'Gamepad',
         extensionId: 'gamepadExtension',
-        iconURL: penguinmodIcon,
+        iconURL: gamepadExtensionIcon,
         description: 'Read gamepad buttons and axes from connected controllers.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1132,7 +1153,7 @@ export default [
     {
         name: 'Animated Text',
         extensionId: 'scratchLabAnimatedText',
-        iconURL: penguinmodIcon,
+        iconURL: scratchLabAnimatedTextIcon,
         description: 'Display animated text on the stage from Scratch Lab.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],

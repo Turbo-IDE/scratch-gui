@@ -79,7 +79,7 @@ const messages = defineMessages({
 
 const ALL = 'all';
 const topExtensionIds = new Set(['tw', 'custom_extension', 'gallery']);
-const sources = ['turboshare', 'marketplace', 'scratch', 'tw', 'mistium', 'sharkpool'];
+const sources = ['turboshare', 'marketplace', 'scratch', 'tw', 'mistium', 'sharkpool', 'penguinmod'];
 
 const labelOf = (tag, intl) => (
     typeof tag.intlLabel === 'string' ? tag.intlLabel : intl.formatMessage(tag.intlLabel)
@@ -358,7 +358,8 @@ class TWExtensionLibrary extends React.Component {
                 item.tags.includes('turboshare') ? 'turboshare' :
                     item.tags.includes('mistium') ? 'mistium' :
                         item.tags.includes('sharkpool') ? 'sharkpool' :
-                            item.tags.includes('tw') ? 'tw' : 'scratch');
+                            item.tags.includes('penguinmod') ? 'penguinmod' :
+                                item.tags.includes('tw') ? 'tw' : 'scratch');
         const loadingLabel = intl.formatMessage(messages.loadingExtension);
         const isLoading = item => item.extensionId === loadingExtensionId;
         const sourceTitle = source => {
