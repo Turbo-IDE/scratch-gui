@@ -124,35 +124,40 @@ const fetchMarketplaceLibrary = async () => {
 };
 
 const fetchLibrary = async () => {
-    const [twResult, mistiumResult, marketplaceResult, sharkpoolResult] = await Promise.allSettled([
+    const [twResult, mistiumResult, marketplaceResult, sharkpoolResult, penguinmodResult] = await Promise.allSettled([
         fetchCatalog('TurboWarp', 'https://extensions.turbowarp.org/generated-metadata/extensions-v0.json'),
         fetchCatalog('Mistium', 'https://extensions.mistium.com/generated-metadata/extensions-v0.json'),
         marketplaceExtensions(),
-        fetchSharkPoolExtensions()
+        fetchSharkPoolExtensions(),
+        fetchCatalog('PenguinMod', 'https://extensions.penguinmod.com/extensions.json')
     ]);
 
     if (
         twResult.status === 'rejected' &&
         mistiumResult.status === 'rejected' &&
         marketplaceResult.status === 'rejected' &&
-        sharkpoolResult.status === 'rejected'
+        sharkpoolResult.status === 'rejected' &&
+        penguinmodResult.status === 'rejected'
     ) {
         throw new Error([
             twResult.reason.message,
             mistiumResult.reason.message,
             marketplaceResult.reason.message,
-            sharkpoolResult.reason.message
+            sharkpoolResult.reason.message,
+            penguinmodResult.reason.message
         ].join('; '));
     }
     if (twResult.status === 'rejected') log.error(twResult.reason);
     if (mistiumResult.status === 'rejected') log.error(mistiumResult.reason);
     if (marketplaceResult.status === 'rejected') log.error(marketplaceResult.reason);
     if (sharkpoolResult.status === 'rejected') log.error(sharkpoolResult.reason);
+    if (penguinmodResult.status === 'rejected') log.error(penguinmodResult.reason);
     let marketplaceError = marketplaceResult.status === 'rejected' ? marketplaceResult.reason : null;
 
     const twData = twResult.status === 'fulfilled' ? twResult.value : [];
     const mistiumData = mistiumResult.status === 'fulfilled' ? mistiumResult.value : [];
     const sharkpoolData = sharkpoolResult.status === 'fulfilled' ? sharkpoolResult.value : [];
+    const penguinmodData = penguinmodResult.status === 'fulfilled' ? penguinmodResult.value : [];
     const marketplaceData = marketplaceResult.status === 'fulfilled' &&
         Array.isArray(marketplaceResult.value.extensions) ? marketplaceResult.value.extensions : [];
     if (marketplaceResult.status === 'fulfilled' && !Array.isArray(marketplaceResult.value.extensions)) {
@@ -238,10 +243,34 @@ const fetchLibrary = async () => {
             featured: true
         }));
 
+    const penguinmodExtensions = (Array.isArray(penguinmodData) ? penguinmodData : []).map(extension => ({
+        name: extension.name,
+        description: extension.description,
+        extensionId: `pmGallery_${extension.code.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+        extensionURL: `https://extensions.penguinmod.com/extensions/${extension.code}`,
+        iconURL: extension.banner ?
+            `https://extensions.penguinmod.com/images/${extension.banner}` :
+            'https://extensions.penguinmod.com/images/unknown.svg',
+        source: 'penguinmod',
+        tags: ['penguinmod'],
+        credits: extension.creator ? [extension.creatorAlias || extension.creator] : [],
+        docsURI: extension.documentation ?
+            `https://studio.penguinmod.com/docs/${extension.documentation}` :
+            null,
+        incompatibleWithScratch: true,
+        featured: true
+    }));
+
     const marketplace = mapMarketplaceExtensions(marketplaceData);
     
     // Combine all extension sets
-    const extensions = [...twExtensions, ...mistiumExtensions, ...sharkpoolData, ...marketplace];
+    const extensions = [
+        ...twExtensions,
+        ...mistiumExtensions,
+        ...sharkpoolData,
+        ...penguinmodExtensions,
+        ...marketplace
+    ];
     extensions.marketplaceError = marketplaceError;
     return extensions;
 };
