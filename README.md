@@ -78,11 +78,11 @@ Also run these when they apply:
 
 ## Work on the engine packages
 
-The editor depends on MistWarp forks of `scratch-vm`, `scratch-blocks`, `scratch-render`, `scratch-paint`, and `scratch-audio`, pinned to commits in `package.json`. To change one, clone it next to `scratch-gui` and link it:
+The editor depends on engine forks pinned to commits in `package.json`: `scratch-vm`, `scratch-blocks`, and `scratch-render` from Turbo-IDE, and `scratch-paint` and `scratch-audio` from MistWarp. To change one, clone it next to `scratch-gui` and link it:
 
 ```sh
 cd ..
-git clone https://github.com/MistWarp/scratch-vm.git
+git clone https://github.com/Turbo-IDE/scratch-vm.git
 cd scratch-gui
 pnpm run link
 ```

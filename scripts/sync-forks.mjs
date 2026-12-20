@@ -1,17 +1,17 @@
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 
-// The engine packages live in their own MistWarp repositories. Cloudflare Pages and
+// The engine packages live in their own upstream repositories. Cloudflare Pages and
 // the Actions runners build scratch-gui on its own, so they cannot use the sibling
 // checkouts that `pnpm run link` wires up locally: package.json has to pin every fork
 // to an immutable codeload tarball instead. Those pins only stay correct if something
 // moves them, which is what this script does.
 const forks = {
     'scratch-audio': ['MistWarp/scratch-audio', 'develop'],
-    'scratch-blocks': ['MistWarp/scratch-blocks', 'develop'],
+    'scratch-blocks': ['Turbo-IDE/scratch-blocks', 'develop'],
     'scratch-paint': ['MistWarp/scratch-paint', 'develop'],
-    'scratch-render': ['MistWarp/scratch-render', 'develop'],
-    'scratch-vm': ['MistWarp/scratch-vm', 'develop']
+    'scratch-render': ['Turbo-IDE/scratch-render', 'main'],
+    'scratch-vm': ['Turbo-IDE/scratch-vm', 'develop']
 };
 
 const check = process.argv.includes('--check');
