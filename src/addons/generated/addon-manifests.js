@@ -61,6 +61,7 @@ import _tw_straighten_comments from "../addons/tw-straighten-comments/_manifest_
 import _no_category_text from "../addons/no-category-text/_manifest_entry.js";
 import _green_flag_order from "../addons/green-flag-order/_manifest_entry.js";
 import _merge_operators from "../addons/merge-operators/_manifest_entry.js";
+import _legacy_pm_blocks from "../addons/legacy-pm-blocks/_manifest_entry.js";
 export default {
   "editor-devtools": _editor_devtools,
   "jump-to-def": _jump_to_def,
@@ -123,5 +124,6 @@ export default {
   "no-category-text": _no_category_text,
   "green-flag-order": _green_flag_order,
   "merge-operators": _merge_operators,
+  "legacy-pm-blocks": _legacy_pm_blocks,
   "lazy-workspace-loading": _lazy_workspace_loading
 };
