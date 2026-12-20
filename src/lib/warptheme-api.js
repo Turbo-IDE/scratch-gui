@@ -6,6 +6,7 @@ import {responseMessage} from '../community/api-errors.js';
 const WARPTHEME_API_BASE = process.env.MW_WARPTHEME_API || 'https://warptheme.mistium.com/api';
 const WARPTHEME_SESSION_KEY = 'mw:warptheme-session';
 const likedThemes = new Set();
+let exchangeInFlight = null;
 
 const clearSession = () => {
     likedThemes.clear();
@@ -69,18 +70,26 @@ const responseData = async response => {
     return data;
 };
 
-const exchangeSession = async () => {
-    await ensureScopes(['validators:generate']);
-    const roturToken = await getAccessToken();
-    if (!roturToken) throw new Error('Sign in with Rotur to use this WarpTheme action.');
-    const validator = await requestValidator(roturToken, 'warptheme');
-    const authResponse = await fetch(
-        `${WARPTHEME_API_BASE}/auth?v=${encodeURIComponent(validator)}`,
-        {method: 'POST'}
-    );
-    const authData = await responseData(authResponse);
-    storeSession(authData.token || authData.sessionId);
-    return authData.token || authData.sessionId;
+const exchangeSession = () => {
+    if (!exchangeInFlight) {
+        exchangeInFlight = (async () => {
+            await ensureScopes(['validators:generate']);
+            const roturToken = await getAccessToken();
+            if (!roturToken) throw new Error('Sign in with Rotur to use this WarpTheme action.');
+            const validator = await requestValidator(roturToken, 'warptheme');
+            const authResponse = await fetch(
+                `${WARPTHEME_API_BASE}/auth?v=${encodeURIComponent(validator)}`,
+                {method: 'POST'}
+            );
+            const authData = await responseData(authResponse);
+            const token = authData.token || authData.sessionId;
+            storeSession(token);
+            return token;
+        })().finally(() => {
+            exchangeInFlight = null;
+        });
+    }
+    return exchangeInFlight;
 };
 
 const request = async (
@@ -226,5 +235,5 @@ const warpthemeApi = {
     downloadTheme
 };
 
-export {WARPTHEME_API_BASE, normalizeTheme, request};
+export {WARPTHEME_API_BASE, clearSession, normalizeTheme, request};
 export default warpthemeApi;

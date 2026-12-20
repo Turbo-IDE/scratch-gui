@@ -75,7 +75,7 @@ class CustomExtensionModal extends React.Component {
     hasValidInput () {
         if (this.state.type === 'url') {
             try {
-                const parsed = new URL(this.state.url);
+                const parsed = new URL(this.state.url.trim());
                 return (
                     parsed.protocol === 'https:' ||
                     parsed.protocol === 'http:' ||
@@ -131,10 +131,8 @@ class CustomExtensionModal extends React.Component {
             try {
                 const urls = await this.getExtensionURLs();
 
-                if (this.state.type !== 'url') {
-                    for (const url of urls) {
-                        manuallyTrustExtension(url);
-                    }
+                for (const url of urls) {
+                    manuallyTrustExtension(url);
                 }
 
                 for (const url of urls) {

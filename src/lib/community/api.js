@@ -201,10 +201,19 @@ const requestValidator = async (roturToken, key) => {
 // sign-in token, and Rotur then refuses anyone the app has banned. A server
 // that only knows the old key refuses them, so that key is tried next.
 const VALIDATOR_KEYS = ['app_1938b6a87799f862', 'mistwarp'];
+const preferredValidatorKey = new Map();
+
+const orderedValidatorKeys = roturToken => {
+    const cacheKey = `${API_BASE}|${roturToken}`;
+    const preferred = preferredValidatorKey.get(cacheKey);
+    if (!preferred || !VALIDATOR_KEYS.includes(preferred)) return VALIDATOR_KEYS;
+    return [preferred, ...VALIDATOR_KEYS.filter(key => key !== preferred)];
+};
 
 const exchangeValidator = async roturToken => {
     let authResponse;
-    for (const key of VALIDATOR_KEYS) {
+    const keys = orderedValidatorKeys(roturToken);
+    for (const key of keys) {
         let validator;
         try {
             validator = await requestValidator(roturToken, key);
@@ -214,7 +223,7 @@ const exchangeValidator = async roturToken => {
             // the desktop app's and older tokens get 403 and use the old key.
             // That needs validators:generate; without it, keep an earlier 401.
             if (authResponse) break;
-            if (key === VALIDATOR_KEYS[VALIDATOR_KEYS.length - 1]) throw error;
+            if (key === keys[keys.length - 1]) throw error;
             continue;
         }
         authResponse = await fetch(`${API_BASE}/auth?v=${encodeURIComponent(validator)}`, {method: 'POST'});
@@ -223,7 +232,13 @@ const exchangeValidator = async roturToken => {
         const refused = authResponse.status === 401 || (authResponse.status === 403 &&
             (await authResponse.clone().json()
                 .catch(() => ({}))).code === 'invalid_validator');
-        if (!refused) break;
+        if (!refused) {
+            if (authResponse.ok) {
+                if (preferredValidatorKey.size > 20) preferredValidatorKey.clear();
+                preferredValidatorKey.set(`${API_BASE}|${roturToken}`, key);
+            }
+            break;
+        }
     }
     const authData = await parseResponse(authResponse);
     storeSession(authData.token);

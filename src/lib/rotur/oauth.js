@@ -15,6 +15,7 @@ const config = {
     clientId: 'app_1938b6a87799f862',
     api: 'https://api.rotur.dev',
     site: 'https://rotur.dev',
+    beforeRedirect: null,
     navigate: url => location.assign(url),
     replace: url => location.replace(url)
 };
@@ -219,6 +220,13 @@ const signIn = async (scopes, {redirectFallback = true} = {}) => {
         sessionStorage.setItem(PENDING_KEY, JSON.stringify({
             state, verifier, returnTo: `${location.pathname}${location.search}${location.hash}`
         }));
+        if (typeof config.beforeRedirect === 'function') {
+            try {
+                await config.beforeRedirect();
+            } catch (e) {
+                // Best-effort draft save must not block sign-in redirect.
+            }
+        }
         config.navigate(authorizeUrl({scopes, state, challenge, redirectUri: redirectUriFor(false), popup: false}));
         return new Promise(() => {});
     }

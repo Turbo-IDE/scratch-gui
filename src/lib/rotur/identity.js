@@ -10,6 +10,7 @@ import {
 } from './client.js';
 import {onRoturLogout} from './cloud-sync.js';
 import {clearGitAuth} from './git-api.js';
+import {clearSession as clearWarpThemeSession} from '../warptheme-api.js';
 import {
     runExchange,
     onAuthInvalid,
@@ -73,6 +74,11 @@ const signedOutElsewhere = () => {
     setState({status: 'idle', user: null, reconnect: false});
     roturLogout();
     storeSession(null);
+    try {
+        clearWarpThemeSession();
+    } catch (_) {
+        // ignore
+    }
     setMinorAccount(false);
 };
 
@@ -90,7 +96,14 @@ const wireSession = () => {
         if (session && (!state.user || isSomeoneElse(session))) {
             // Signed in, or switched account, in another tab. The MistWarp
             // session belongs to whoever was here before.
-            if (state.user) storeSession(null);
+            if (state.user) {
+                storeSession(null);
+                try {
+                    clearWarpThemeSession();
+                } catch (_) {
+                    // ignore
+                }
+            }
             // eslint-disable-next-line no-use-before-define
             restore();
         } else if (!session && state.user && !needsReconnect()) {
@@ -187,6 +200,11 @@ const logout = () => {
     } catch (_) {
         // ignore
     }
+    try {
+        clearWarpThemeSession();
+    } catch (_) {
+        // ignore
+    }
     roturLogout();
     storeSession(null);
     setMinorAccount(false);
@@ -216,6 +234,11 @@ onBanned((message, redirectUrl) => {
     setMinorAccount(false);
     try {
         clearGitAuth();
+    } catch (_) {
+        // ignore
+    }
+    try {
+        clearWarpThemeSession();
     } catch (_) {
         // ignore
     }
