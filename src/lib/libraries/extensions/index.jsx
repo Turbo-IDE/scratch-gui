@@ -51,6 +51,45 @@ import gdxforConnectionSmallIconURL from './gdxfor/gdxfor-small.svg';
 
 import twIcon from './tw/tw.svg';
 import penguinmodIcon from './penguinmod/penguinmod.svg';
+import pmInlineBlocksIcon from './penguinmod/extensions/inlineblocks.png';
+import jgEasySaveIcon from './penguinmod/extensions/placeholder.png';
+import jgStorageIcon from './penguinmod/extensions/storage.png';
+import jgWebsiteRequestsIcon from './penguinmod/extensions/websiteRequests.png';
+import jgScriptsIcon from './penguinmod/extensions/scripts.svg';
+import jgJavascriptIcon from './penguinmod/extensions/javascript.png';
+import jgInterfacesIcon from './penguinmod/extensions/interfaces2.png';
+import theshovelColorPickerIcon from './penguinmod/orgtw/ColorPicker.svg';
+import theshovelCustomStylesIcon from './penguinmod/orgtw/CustomStyles.svg';
+import gsaCanvasIcon from './penguinmod/extensions/CanvasExtensionMenu.png';
+import jgRuntimeIcon from './penguinmod/extensions/runtime.svg';
+import JgPermissionBlocksIcon from './penguinmod/extensions/permissions.png';
+import jgTimersIcon from './penguinmod/extensions/multipletimers.png';
+import jgPackagerApplicationsIcon from './penguinmod/extensions/packagedApplications.png';
+import jgTailgatingIcon from './penguinmod/extensions/tailgating.png';
+import jgPathfindingIcon from './penguinmod/extensions/pathfinding.png';
+import jwVectorIcon from './penguinmod/extensions/jwVector.svg';
+import jwArrayIcon from './penguinmod/extensions/jwArray.svg';
+import jwTargetsIcon from './penguinmod/extensions/jwTargets.svg';
+import jwLambdaIcon from './penguinmod/extensions/jwLambda.svg';
+import jwNumIcon from './penguinmod/extensions/jwNum.svg';
+import jwScopeIcon from './penguinmod/extensions/jwScope.svg';
+import jwXMLIcon from './penguinmod/extensions/jwXML.svg';
+import jwPointerIcon from './penguinmod/extensions/jwPointer.svg';
+import jwIntIcon from './penguinmod/extensions/jwInt.svg';
+import gsaTempVarsIcon from './penguinmod/extensions/tempvariables.svg';
+import theshovelLzStringIcon from './penguinmod/orgtw/lz-compress2.svg';
+import jgScratchAuthenticateIcon from './penguinmod/extensions/scratchauth2.svg';
+import pmCameraIcon from './penguinmod/extensions/pmcamera_thumbnail.png';
+import jwProtoIcon from './penguinmod/extensions/proto.svg';
+import jwXmlIcon from './penguinmod/extensions/xml.png';
+import jwKylomaskIcon from './penguinmod/extensions/jwKylomask.svg';
+import jwStructsIcon from './penguinmod/extensions/ooplogo.png';
+import sharkpoolPrintingIcon from './penguinmod/extensions/printing.svg';
+import silvxrcatOddMessagesIcon from './penguinmod/extensions/oddmessages.svg';
+import iygPerlinNoiseIcon from './penguinmod/extensions/perlinnoisebanner.png';
+import lilyTempVars2Icon from './penguinmod/orgtw/TempVariables2.svg';
+import jg3dVrIcon from './penguinmod/extensions/3dVr.png';
+import jgVrIcon from './penguinmod/extensions/vr_extension.png';
 import pmMotionExpansionIcon from './penguinmod/extensions/motion_expanded.png';
 import pmOperatorsExpansionIcon from './penguinmod/extensions/operators_expanded.png';
 import pmSensingExpansionIcon from './penguinmod/extensions/sensing_expanded.png';
@@ -705,7 +744,7 @@ export default [
     {
         name: 'Inline Blocks',
         extensionId: 'pmInlineBlocks',
-        iconURL: penguinmodIcon,
+        iconURL: pmInlineBlocksIcon,
         description: 'Define reusable inline function blocks inside your scripts.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -734,7 +773,7 @@ export default [
     {
         name: 'Easy Save',
         extensionId: 'jgEasySave',
-        iconURL: penguinmodIcon,
+        iconURL: jgEasySaveIcon,
         description: 'Save and load data to the user\'s browser storage with simple blocks.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -743,7 +782,7 @@ export default [
     {
         name: 'Storage',
         extensionId: 'jgStorage',
-        iconURL: penguinmodIcon,
+        iconURL: jgStorageIcon,
         description: 'Store and retrieve persistent data across project runs.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -754,7 +793,7 @@ export default [
     {
         name: 'Website Requests',
         extensionId: 'jgWebsiteRequests',
-        iconURL: penguinmodIcon,
+        iconURL: jgWebsiteRequestsIcon,
         description: 'Fetch data from websites and APIs with GET and POST requests.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -783,7 +822,7 @@ export default [
     {
         name: 'Scripts',
         extensionId: 'jgScripts',
-        iconURL: penguinmodIcon,
+        iconURL: jgScriptsIcon,
         description: 'Run script strings as Scratch code at runtime.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -792,7 +831,7 @@ export default [
     {
         name: 'JavaScript Runner',
         extensionId: 'jgJavascript',
-        iconURL: penguinmodIcon,
+        iconURL: jgJavascriptIcon,
         description: 'Execute JavaScript code from inside your Scratch project.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -803,7 +842,7 @@ export default [
     {
         name: 'Interfaces',
         extensionId: 'jgInterfaces',
-        iconURL: penguinmodIcon,
+        iconURL: jgInterfacesIcon,
         description: 'Create buttons, text inputs, sliders and other UI elements.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -812,7 +851,7 @@ export default [
     {
         name: 'Tweening',
         extensionId: 'jgTween',
-        iconURL: penguinmodIcon,
+        iconURL: 'https://extensions.turbowarp.org/images/JeremyGamer13/tween.svg',
         description: 'Animate values smoothly between two targets using easing functions.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -839,7 +878,7 @@ export default [
     {
         name: 'Color Picker',
         extensionId: 'theshovelColorPicker',
-        iconURL: penguinmodIcon,
+        iconURL: theshovelColorPickerIcon,
         description: 'Open a native color picker and read the chosen color.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -848,7 +887,7 @@ export default [
     {
         name: 'Custom Styles',
         extensionId: 'theshovelCustomStyles',
-        iconURL: penguinmodIcon,
+        iconURL: theshovelCustomStylesIcon,
         description: 'Inject CSS to style the editor and player UI.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -866,7 +905,7 @@ export default [
     {
         name: 'Canvas Drawing (GSA)',
         extensionId: 'gsaCanvas',
-        iconURL: penguinmodIcon,
+        iconURL: gsaCanvasIcon,
         description: 'Draw directly onto a canvas overlay with shapes and paths.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -877,7 +916,7 @@ export default [
     {
         name: 'Runtime Controls',
         extensionId: 'jgRuntime',
-        iconURL: penguinmodIcon,
+        iconURL: jgRuntimeIcon,
         description: 'Read and change framerate, volume, stage screenshots and more.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -895,7 +934,7 @@ export default [
     {
         name: 'Permissions',
         extensionId: 'JgPermissionBlocks',
-        iconURL: penguinmodIcon,
+        iconURL: JgPermissionBlocksIcon,
         description: 'Request camera, microphone, clipboard and notification permissions.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -913,7 +952,7 @@ export default [
     {
         name: 'Multiple Timers',
         extensionId: 'jgTimers',
-        iconURL: penguinmodIcon,
+        iconURL: jgTimersIcon,
         description: 'Create and control multiple named timers independently.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -922,7 +961,7 @@ export default [
     {
         name: 'Packager Applications',
         extensionId: 'jgPackagerApplications',
-        iconURL: penguinmodIcon,
+        iconURL: jgPackagerApplicationsIcon,
         description: 'Open file dialogs, check packager environment and control app window.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -951,7 +990,7 @@ export default [
     {
         name: 'Tailgating',
         extensionId: 'jgTailgating',
-        iconURL: penguinmodIcon,
+        iconURL: jgTailgatingIcon,
         description: 'Make sprites follow a path like an RPG-style character chain.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -960,7 +999,7 @@ export default [
     {
         name: 'Pathfinding',
         extensionId: 'jgPathfinding',
-        iconURL: penguinmodIcon,
+        iconURL: jgPathfindingIcon,
         description: 'A* pathfinding on a grid for navigating sprites around obstacles.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -998,7 +1037,7 @@ export default [
     {
         name: 'Vector Type',
         extensionId: 'jwVector',
-        iconURL: penguinmodIcon,
+        iconURL: jwVectorIcon,
         description: 'A vector data type with math operations for 2D/3D coordinates.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1007,7 +1046,7 @@ export default [
     {
         name: 'Array Type',
         extensionId: 'jwArray',
-        iconURL: penguinmodIcon,
+        iconURL: jwArrayIcon,
         description: 'A typed array system with map, filter, reduce and sorting.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1016,7 +1055,7 @@ export default [
     {
         name: 'Targets (Sprite References)',
         extensionId: 'jwTargets',
-        iconURL: penguinmodIcon,
+        iconURL: jwTargetsIcon,
         description: 'Store and pass sprite references between blocks and scripts.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1034,7 +1073,7 @@ export default [
     {
         name: 'Lambda Functions',
         extensionId: 'jwLambda',
-        iconURL: penguinmodIcon,
+        iconURL: jwLambdaIcon,
         description: 'First-class function blocks: define, pass and call lambdas.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1043,7 +1082,7 @@ export default [
     {
         name: 'Big Numbers',
         extensionId: 'jwNum',
-        iconURL: penguinmodIcon,
+        iconURL: jwNumIcon,
         description: 'Arbitrary-precision number arithmetic with omega-numeral support.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1079,7 +1118,7 @@ export default [
     {
         name: 'Scoped Variables',
         extensionId: 'jwScope',
-        iconURL: penguinmodIcon,
+        iconURL: jwScopeIcon,
         description: 'Block-scoped local variables that do not persist between calls.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1088,7 +1127,7 @@ export default [
     {
         name: 'XML Processing',
         extensionId: 'jwXML',
-        iconURL: penguinmodIcon,
+        iconURL: jwXMLIcon,
         description: 'Parse, query and build XML documents.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1097,7 +1136,7 @@ export default [
     {
         name: 'Pointers',
         extensionId: 'jwPointer',
-        iconURL: penguinmodIcon,
+        iconURL: jwPointerIcon,
         description: 'Reference-type pointer blocks for passing values by reference.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1106,7 +1145,7 @@ export default [
     {
         name: 'Integer Type',
         extensionId: 'jwInt',
-        iconURL: penguinmodIcon,
+        iconURL: jwIntIcon,
         description: 'A strict integer type with bitwise operations.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1126,7 +1165,7 @@ export default [
     {
         name: 'Temporary Variables (GSA)',
         extensionId: 'gsaTempVars',
-        iconURL: penguinmodIcon,
+        iconURL: gsaTempVarsIcon,
         description: 'Create variables that exist only during the current script run.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1135,7 +1174,7 @@ export default [
     {
         name: 'LZ Compress',
         extensionId: 'theshovelLzString',
-        iconURL: penguinmodIcon,
+        iconURL: theshovelLzStringIcon,
         description: 'Compress and decompress strings with LZ-based algorithms.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1162,7 +1201,7 @@ export default [
     {
         name: 'Scratch Authentication',
         extensionId: 'jgScratchAuthenticate',
-        iconURL: penguinmodIcon,
+        iconURL: jgScratchAuthenticateIcon,
         description: 'Log users in with their Scratch account via ScratchAuth.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1172,7 +1211,7 @@ export default [
     {
         name: 'Camera',
         extensionId: 'pmCamera',
-        iconURL: penguinmodIcon,
+        iconURL: pmCameraIcon,
         description: 'Camera control blocks for motion detection and video effects.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1199,7 +1238,7 @@ export default [
     {
         name: 'Proto',
         extensionId: 'jwProto',
-        iconURL: penguinmodIcon,
+        iconURL: jwProtoIcon,
         description: 'Placeholder, label and definition blocks for prototyping.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1217,7 +1256,7 @@ export default [
     {
         name: 'XML',
         extensionId: 'jwXml',
-        iconURL: penguinmodIcon,
+        iconURL: jwXmlIcon,
         description: 'Parse, query and build XML documents.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1226,7 +1265,7 @@ export default [
     {
         name: 'Kylo Mask',
         extensionId: 'jwKylomask',
-        iconURL: penguinmodIcon,
+        iconURL: jwKylomaskIcon,
         description: 'Masking and clipping utilities.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1244,7 +1283,7 @@ export default [
     {
         name: 'Structs',
         extensionId: 'jwStructs',
-        iconURL: penguinmodIcon,
+        iconURL: jwStructsIcon,
         description: 'Structured data types for object-oriented programming.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1253,7 +1292,7 @@ export default [
     {
         name: 'Object Variables (GSA)',
         extensionId: 'gsaObjectVars',
-        iconURL: penguinmodIcon,
+        iconURL: gsaCanvasIcon,
         description: 'Object-oriented variable system with inheritance.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1271,7 +1310,7 @@ export default [
     {
         name: 'SharkPool Printing',
         extensionId: 'sharkpoolPrinting',
-        iconURL: penguinmodIcon,
+        iconURL: sharkpoolPrintingIcon,
         description: 'Print and logging utilities from SharkPool.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1280,7 +1319,7 @@ export default [
     {
         name: 'SP JavaScript V2',
         extensionId: 'spJavascriptV2',
-        iconURL: penguinmodIcon,
+        iconURL: jgJavascriptIcon,
         description: 'Enhanced JavaScript execution blocks.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1289,7 +1328,7 @@ export default [
     {
         name: 'Odd Messages',
         extensionId: 'silvxrcatOddMessages',
-        iconURL: penguinmodIcon,
+        iconURL: silvxrcatOddMessagesIcon,
         description: 'Unusual message and broadcast blocks.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1307,7 +1346,7 @@ export default [
     {
         name: 'Perlin Noise',
         extensionId: 'iygPerlinNoise',
-        iconURL: penguinmodIcon,
+        iconURL: iygPerlinNoiseIcon,
         description: 'Perlin noise generation for terrain and effects.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1316,7 +1355,7 @@ export default [
     {
         name: 'Temp Vars 2 (Lily)',
         extensionId: 'lilyTempVars2',
-        iconURL: penguinmodIcon,
+        iconURL: lilyTempVars2Icon,
         description: 'Alternative temporary variable implementation.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1344,7 +1383,7 @@ export default [
     {
         name: '3D VR',
         extensionId: 'jg3dVr',
-        iconURL: penguinmodIcon,
+        iconURL: jg3dVrIcon,
         description: 'Virtual reality support for 3D rendering.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1353,7 +1392,7 @@ export default [
     {
         name: 'VR',
         extensionId: 'jgVr',
-        iconURL: penguinmodIcon,
+        iconURL: jgVrIcon,
         description: 'VR headset integration and controls.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
@@ -1362,7 +1401,7 @@ export default [
     {
         name: 'Pointers',
         extensionId: 'jwPointer',
-        iconURL: penguinmodIcon,
+        iconURL: jwPointerIcon,
         description: 'Reference-type pointer blocks for passing values by reference.',
         incompatibleWithScratch: true,
         tags: ['penguinmod'],
