@@ -184,7 +184,7 @@ import {
     Download, AppWindow, Computer, Shield, Code, Code2,
     Blocks as BlocksIcon, Menu as MenuIcon, Globe, Video,
     ShoppingBag, Backpack, Check, Zap,
-    Bookmark, BookmarkPlus, Trash2, FolderOpen, GitFork
+    Bookmark, BookmarkPlus, Trash2, FolderOpen, GitFork, LoaderCircle
 } from 'lucide-react';
 
 import sharedMessages from '../../lib/constants/shared-messages';
@@ -301,12 +301,12 @@ const twMessages = defineMessages({
     },
     uploadForkedProject: {
         id: 'mw.editor.uploadForkedProject',
-        defaultMessage: 'Upload to TurboShare',
+        defaultMessage: 'Share',
         description: 'Button to upload a forked project to TurboShare'
     },
     uploadToTurboShare: {
         id: 'mw.editor.uploadToTurboShare',
-        defaultMessage: 'Upload to TurboShare',
+        defaultMessage: 'Share',
         description: 'Button that uploads the current project to TurboShare'
     }
 });
@@ -478,7 +478,8 @@ class MenuBar extends React.Component {
             mistwarpProject: getRememberedPlatformProjectState(),
             forkedSource: Boolean(props.vm && props.vm._mwForkedSource),
             hasTurboShareSource: Boolean(getRememberedForkSource()),
-            turboShareSourceOwner: isForkSourceOwner(props.vm)
+            turboShareSourceOwner: isForkSourceOwner(props.vm),
+            uploadingToTurboShare: false
         };
         this.menuBarRef = React.createRef();
         this.mainMenuRef = React.createRef();
@@ -1697,11 +1698,17 @@ class MenuBar extends React.Component {
             );
             return;
         }
-        await uploadProjectToWorkshop({
-            vm: this.props.vm,
-            projectTitle: this.props.projectTitle,
-            onOpened: this.props.onRequestCloseFile
-        });
+        if (this.state.uploadingToTurboShare) return;
+        this.setState({uploadingToTurboShare: true});
+        try {
+            await uploadProjectToWorkshop({
+                vm: this.props.vm,
+                projectTitle: this.props.projectTitle,
+                onOpened: this.props.onRequestCloseFile
+            });
+        } finally {
+            if (!this.unmounted) this.setState({uploadingToTurboShare: false});
+        }
     }
     handleReturnHomePage () {
         const Return = 'https://turboshare.org.uk/';
@@ -2567,41 +2574,44 @@ class MenuBar extends React.Component {
                     ) : null)}
 
                     {showBackToProjectPage ? (
-                        <React.Fragment>
-                            <div
-                                data-mw-item="back-to-project-page"
-                                className={styles.menuBarItem}
+                        <div
+                            data-mw-item="back-to-project-page"
+                            className={styles.menuBarItem}
+                        >
+                            <Button
+                                className={styles.menuBarButton}
+                                variant="secondary"
+                                iconElem={Globe}
+                                onClick={this.handleClickBackToProjectPage}
+                                title={this.props.intl.formatMessage(twMessages.backToProjectPage)}
+                                style={{color: '#fff'}}
                             >
-                                <Button
-                                    className={styles.menuBarButton}
-                                    variant="secondary"
-                                    iconElem={Globe}
-                                    onClick={this.handleClickBackToProjectPage}
-                                    title={this.props.intl.formatMessage(twMessages.backToProjectPage)}
-                                    style={{color: '#fff'}}
-                                >
-                                    {this.props.intl.formatMessage(twMessages.backToProjectPage)}
-                                </Button>
-                            </div>
-                            {this.canUploadTurboShareProject() && (
-                                <div
-                                    data-mw-item="upload-to-turboshare"
-                                    className={styles.menuBarItem}
-                                >
-                                    <Button
-                                        className={styles.menuBarButton}
-                                        variant="secondary"
-                                        iconElem={Globe}
-                                        onClick={this.handleClickUploadProject}
-                                        title={this.props.intl.formatMessage(twMessages.uploadToTurboShare)}
-                                        style={{color: '#fff'}}
-                                    >
-                                        {this.props.intl.formatMessage(twMessages.uploadToTurboShare)}
-                                    </Button>
-                                </div>
-                            )}
-                        </React.Fragment>
+                                {this.props.intl.formatMessage(twMessages.backToProjectPage)}
+                            </Button>
+                        </div>
                     ) : null}
+                    {!this.state.forkedSource && this.canUploadTurboShareProject() && (
+                        <div
+                            data-mw-item="upload-to-turboshare"
+                            className={styles.menuBarItem}
+                        >
+                            <Button
+                                aria-busy={this.state.uploadingToTurboShare}
+                                className={classNames(
+                                    styles.menuBarButton,
+                                    styles.shareButton,
+                                    {[styles.shareButtonLoading]: this.state.uploadingToTurboShare}
+                                )}
+                                disabled={this.state.uploadingToTurboShare}
+                                variant="secondary"
+                                iconElem={this.state.uploadingToTurboShare ? LoaderCircle : Globe}
+                                onClick={this.handleClickUploadProject}
+                                title={this.props.intl.formatMessage(twMessages.uploadToTurboShare)}
+                            >
+                                {this.props.intl.formatMessage(twMessages.uploadToTurboShare)}
+                            </Button>
+                        </div>
+                    )}
 
                     {this.state.forkedSource ? (
                         <div
@@ -2609,12 +2619,17 @@ class MenuBar extends React.Component {
                             className={styles.menuBarItem}
                         >
                             <Button
-                                className={styles.menuBarButton}
+                                aria-busy={this.state.uploadingToTurboShare}
+                                className={classNames(
+                                    styles.menuBarButton,
+                                    styles.shareButton,
+                                    {[styles.shareButtonLoading]: this.state.uploadingToTurboShare}
+                                )}
+                                disabled={this.state.uploadingToTurboShare}
                                 variant="secondary"
-                                iconElem={Globe}
+                                iconElem={this.state.uploadingToTurboShare ? LoaderCircle : Globe}
                                 onClick={this.handleClickUploadProject}
-                                title="Upload fork to TurboShare"
-                                style={{color: '#fff'}}
+                                title={this.props.intl.formatMessage(twMessages.uploadForkedProject)}
                             >
                                 <FormattedMessage {...twMessages.uploadForkedProject} />
                             </Button>

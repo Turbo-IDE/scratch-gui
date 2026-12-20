@@ -988,7 +988,7 @@
   "mw.editor.forkConfirm": "Create copy \"{title}\" linked to the original project?",
   "mw.editor.forkMarked": "Fork marked. Save or export the .sb3 and upload it to TurboShare to publish the project.",
   "mw.editor.forkRequired": "Fork the project before editing or uploading to TurboShare.",
-  "mw.editor.uploadForkedProject": "Upload to TurboShare",
+  "mw.editor.uploadForkedProject": "Share",
   "gui.authorInfo.byUser": "Developer {username}",
   "mw.settingsModal.rawCoordinates": "Show raw x/y coordinates (no rounding)",
   "mw.settingsModal.rawCoordinatesHelp": "Displays the sprite's exact floating-point x/y on stage monitors instead of rounding to integers or 6 decimals.",

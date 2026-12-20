@@ -241,6 +241,27 @@
     height: $menu-bar-button-size;
 }
 
+.menu-bar-button.share-button {
+    border-color: #edbf91;
+    background: #ffe3c2;
+    color: #593a1e;
+}
+
+.menu-bar-button.share-button:hover:not(:disabled):not([aria-disabled="true"]) {
+    border-color: #e8ad72;
+    background: #ffd8ae;
+}
+
+.share-button-loading svg {
+    animation: share-button-spin .9s linear infinite;
+}
+
+@keyframes share-button-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* Always flex so right-align does not stack Login under the bar */
 .account-info-group {
     display: flex;
