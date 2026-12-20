@@ -521,7 +521,7 @@ const control = function (isInitialSetup, isStage, targetId, colors, vanilla) {
     `;
 };
 
-const sensing = function (isInitialSetup, isStage, targetId, colors, vanilla) {
+const sensing = function (isInitialSetup, isStage, targetId, colors, vanilla, advanced) {
     const name = translate('SENSING_ASK_TEXT', 'What\'s your name?');
     // Note: the category's secondaryColour matches up with the blocks' tertiary color, both used for border color.
     return `
@@ -595,6 +595,21 @@ const sensing = function (isInitialSetup, isStage, targetId, colors, vanilla) {
                 <shadow id="sensing_of_object_menu" type="sensing_of_object_menu"/>
             </value>
         </block>
+        ${(advanced && !vanilla) ? `
+        <block type="sensing_keyhit">
+            <value name="KEY_OPTION">
+                <shadow type="sensing_keyoptions"/>
+            </value>
+        </block>
+        <block type="sensing_set_of">
+            <value name="OBJECT">
+                <shadow type="sensing_of_object_menu"/>
+            </value>
+            <value name="VALUE">
+                <shadow type="math_number"><field name="NUM">0</field></shadow>
+            </value>
+        </block>
+        ` : ''}
         ${blockSeparator}
         <block id="current" type="sensing_current"/>
         <block type="sensing_dayssince2000"/>
@@ -738,6 +753,12 @@ const operators = function (isInitialSetup, isStage, targetId, colors, vanilla, 
                 </shadow>
             </value>
         </block>
+        ${(advanced && !vanilla) ? `
+        <block type="operator_notequal">
+            <value name="OPERAND1"><shadow type="text"><field name="TEXT"/></shadow></value>
+            <value name="OPERAND2"><shadow type="text"><field name="TEXT">50</field></shadow></value>
+        </block>
+        ` : ''}
         ${blockSeparator}
         <block type="operator_and"/>
         <block type="operator_or"/>
@@ -770,6 +791,19 @@ const operators = function (isInitialSetup, isStage, targetId, colors, vanilla, 
                 </shadow>
             </value>
         </block>
+        ${(advanced && !vanilla) ? `
+        ${blockSeparator}
+        <block type="operator_lerpFunc">
+            <value name="ONE"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="TWO"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+            <value name="AMOUNT"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value>
+        </block>
+        <block type="operator_constrainnumber">
+            <value name="inp"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
+            <value name="min"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="max"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+        </block>
+        ` : ''}
         ${categorySeparator}
         ${(advanced && !vanilla) ? '<block type="operator_pi"/>' : ''}
         ${(!advanced && !isInitialSetup) ? `
@@ -1011,7 +1045,8 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
     const assetsXML = moveCategory('assets') || assets(isInitialSetup, isStage, targetId, assetName, colors.assets);
     const eventsXML = moveCategory('event') || events(isInitialSetup, isStage, targetId, colors.event);
     const controlXML = moveCategory('control') || control(isInitialSetup, isStage, targetId, colors.control, vanilla);
-    const sensingXML = moveCategory('sensing') || sensing(isInitialSetup, isStage, targetId, colors.sensing, vanilla);
+    const sensingXML = moveCategory('sensing') ||
+        sensing(isInitialSetup, isStage, targetId, colors.sensing, vanilla, advanced);
     const operatorsXML = moveCategory('operators') ||
         operators(isInitialSetup, isStage, targetId, colors.operators, vanilla, advanced);
     const stringsXML = strings(isInitialSetup, isStage, targetId, colors.strings, vanilla, advanced);

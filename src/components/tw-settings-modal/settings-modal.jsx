@@ -349,10 +349,9 @@ const settingDefinitions = {
             id: 'mw.settingsModal.advancedBlocks'
         },
         help: {
-            defaultMessage: 'Shows advanced blocks in the palette: the min, max, clamp and pi ' +
-                'operators, the Strings category with extra text blocks, and the extendable ' +
-                'operator arrows. When off, the palette matches vanilla Scratch and blocks ' +
-                'already in the workspace keep working.',
+            defaultMessage: 'Shows advanced blocks in the palette, including PenguinMod blocks, ' +
+                'the min, max, clamp and pi operators, extra text blocks, and extendable operator ' +
+                'arrows. When off, advanced blocks already in the workspace keep working.',
             id: 'mw.settingsModal.advancedBlocksHelp'
         }
     },
