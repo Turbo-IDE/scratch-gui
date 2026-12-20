@@ -30,7 +30,11 @@ import {
     setAccentMenuBar,
     getMenuBarText,
     setMenuBarText,
-    MENU_BAR_TEXT_OPTIONS
+    MENU_BAR_TEXT_OPTIONS,
+    getMenuBarBackground,
+    setMenuBarBackground,
+    getCustomMenuBarText,
+    setCustomMenuBarText
 } from '../../lib/themes/menu-bar-accent.js';
 import {getRoturSettings, subscribeRoturSettings, updateRoturSettings} from '../../lib/rotur/settings.js';
 import {readActivityGrants, writeActivityGrants} from '../../lib/rotur/extension-bridge.js';
@@ -165,6 +169,8 @@ const Settings = () => {
     const [username, setUsername] = useState(getUsernameOverride() || '');
     const [accentMenuBar, setAccentMenuBarState] = useState(getAccentMenuBar());
     const [menuBarText, setMenuBarTextState] = useState(getMenuBarText());
+    const [menuBarBackground, setMenuBarBackgroundState] = useState(getMenuBarBackground());
+    const [customMenuBarText, setCustomMenuBarTextState] = useState(getCustomMenuBarText());
     const [presence, setPresence] = useState(getRoturSettings());
     const [activityGrantCount, setActivityGrantCount] = useState(
         () => Object.keys(readActivityGrants()).length
@@ -391,6 +397,16 @@ const Settings = () => {
         setMenuBarTextState(value);
         applyTheme(detectTheme());
     };
+    const changeMenuBarBackground = value => {
+        setMenuBarBackground(value);
+        setMenuBarBackgroundState(value);
+        applyTheme(detectTheme());
+    };
+    const changeCustomMenuBarText = value => {
+        setCustomMenuBarText(value);
+        setCustomMenuBarTextState(value);
+        applyTheme(detectTheme());
+    };
     const changePresence = (key, enabled) => {
         updateRoturSettings({[key]: enabled});
         setPresence(current => ({...current, [key]: enabled}));
@@ -571,11 +587,40 @@ const Settings = () => {
                                             onChange={changeAccentMenuBar}
                                         />
                                         <label className={styles.settingRow}>
+                                            <span>{communityText('Navigation bar background')}</span>
+                                            <input
+                                                type="color"
+                                                className={styles.colorInput}
+                                                value={menuBarBackground || '#4d97ff'}
+                                                onChange={event => changeMenuBarBackground(event.target.value)}
+                                            />
+                                            {menuBarBackground && (
+                                                <button
+                                                    type="button"
+                                                    className={styles.resetButton}
+                                                    onClick={() => changeMenuBarBackground('')}
+                                                >
+                                                    {communityText('Reset')}
+                                                </button>
+                                            )}
+                                        </label>
+                                        <label className={styles.settingRow}>
                                             <span>{communityText('Menu bar text')}</span>
                                             <select className={styles.select} value={menuBarText} onChange={event => changeMenuBarText(event.target.value)}>
                                                 {MENU_BAR_TEXT_OPTIONS.map(option => <option key={option} value={option}>{option[0].toUpperCase() + option.slice(1)}</option>)}
                                             </select>
                                         </label>
+                                        {menuBarText === 'custom' && (
+                                            <label className={styles.settingRow}>
+                                                <span>{communityText('Custom navigation bar text color')}</span>
+                                                <input
+                                                    type="color"
+                                                    className={styles.colorInput}
+                                                    value={customMenuBarText}
+                                                    onChange={event => changeCustomMenuBarText(event.target.value)}
+                                                />
+                                            </label>
+                                        )}
                                     </div>
                                 </div>
                             </div> : null}

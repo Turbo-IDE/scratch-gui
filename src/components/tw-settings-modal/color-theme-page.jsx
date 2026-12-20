@@ -13,7 +13,11 @@ import {
     setAccentMenuBar,
     getMenuBarText,
     setMenuBarText,
-    MENU_BAR_TEXT_OPTIONS
+    MENU_BAR_TEXT_OPTIONS,
+    getMenuBarBackground,
+    setMenuBarBackground,
+    getCustomMenuBarText,
+    setCustomMenuBarText
 } from '../../lib/themes/menu-bar-accent.js';
 import {applyTheme} from '../../lib/themes/themePersistance.js';
 
@@ -22,7 +26,8 @@ import styles from './settings-modal.css';
 const MENU_BAR_TEXT_MESSAGES = defineMessages({
     auto: {defaultMessage: 'Automatic', id: 'mw.settingsModal.menuBarTextAuto'},
     light: {defaultMessage: 'Light', id: 'mw.settingsModal.menuBarTextLight'},
-    dark: {defaultMessage: 'Dark', id: 'mw.settingsModal.menuBarTextDark'}
+    dark: {defaultMessage: 'Dark', id: 'mw.settingsModal.menuBarTextDark'},
+    custom: {defaultMessage: 'Custom', id: 'mw.settingsModal.menuBarTextCustom'}
 });
 
 class UnconnectedColorThemePage extends React.Component {
@@ -30,10 +35,15 @@ class UnconnectedColorThemePage extends React.Component {
         super(props);
         this.state = {
             accentMenuBar: getAccentMenuBar(),
-            menuBarText: getMenuBarText()
+            menuBarText: getMenuBarText(),
+            menuBarBackground: getMenuBarBackground(),
+            customMenuBarText: getCustomMenuBarText()
         };
         this.handleAccentMenuBarChange = this.handleAccentMenuBarChange.bind(this);
         this.handleMenuBarTextChange = this.handleMenuBarTextChange.bind(this);
+        this.handleMenuBarBackgroundChange = this.handleMenuBarBackgroundChange.bind(this);
+        this.handleCustomMenuBarTextChange = this.handleCustomMenuBarTextChange.bind(this);
+        this.handleResetMenuBarBackground = this.handleResetMenuBarBackground.bind(this);
     }
 
     handleAccentMenuBarChange (event) {
@@ -45,6 +55,24 @@ class UnconnectedColorThemePage extends React.Component {
     handleMenuBarTextChange (event) {
         setMenuBarText(event.target.value);
         this.setState({menuBarText: event.target.value});
+        applyTheme(this.props.theme);
+    }
+
+    handleMenuBarBackgroundChange (event) {
+        setMenuBarBackground(event.target.value);
+        this.setState({menuBarBackground: event.target.value});
+        applyTheme(this.props.theme);
+    }
+
+    handleCustomMenuBarTextChange (event) {
+        setCustomMenuBarText(event.target.value);
+        this.setState({customMenuBarText: event.target.value});
+        applyTheme(this.props.theme);
+    }
+
+    handleResetMenuBarBackground () {
+        setMenuBarBackground('');
+        this.setState({menuBarBackground: ''});
         applyTheme(this.props.theme);
     }
 
@@ -85,6 +113,33 @@ class UnconnectedColorThemePage extends React.Component {
                 <label className={styles.menuBarSettingRow}>
                     <span>
                         <FormattedMessage
+                            defaultMessage="Navigation bar background"
+                            id="mw.settingsModal.menuBarBackground"
+                        />
+                    </span>
+                    <input
+                        type="color"
+                        className={styles.colorInput}
+                        value={this.state.menuBarBackground || '#4d97ff'}
+                        onChange={this.handleMenuBarBackgroundChange}
+                        aria-label="Navigation bar background"
+                    />
+                    {this.state.menuBarBackground && (
+                        <button
+                            type="button"
+                            className={styles.menuBarResetButton}
+                            onClick={this.handleResetMenuBarBackground}
+                        >
+                            <FormattedMessage
+                                defaultMessage="Reset"
+                                id="mw.settingsModal.reset"
+                            />
+                        </button>
+                    )}
+                </label>
+                <label className={styles.menuBarSettingRow}>
+                    <span>
+                        <FormattedMessage
                             defaultMessage="Menu bar text"
                             description="Label for the menu bar text color setting"
                             id="tw.menuBar.textColor"
@@ -105,6 +160,22 @@ class UnconnectedColorThemePage extends React.Component {
                         ))}
                     </select>
                 </label>
+                {this.state.menuBarText === 'custom' && (
+                    <label className={styles.menuBarSettingRow}>
+                        <span>
+                            <FormattedMessage
+                                defaultMessage="Custom navigation bar text color"
+                                id="mw.settingsModal.menuBarCustomText"
+                            />
+                        </span>
+                        <input
+                            type="color"
+                            className={styles.colorInput}
+                            value={this.state.customMenuBarText}
+                            onChange={this.handleCustomMenuBarTextChange}
+                        />
+                    </label>
+                )}
             </Box>
         );
     }

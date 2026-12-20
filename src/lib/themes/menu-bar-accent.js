@@ -1,8 +1,10 @@
 const ACCENT_MENU_BAR_KEY = 'mw:accent-menu-bar';
 const COMPACT_SAVE_KEY = 'mw:compact-save';
 const MENU_BAR_TEXT_KEY = 'mw:menu-bar-text';
+const MENU_BAR_BACKGROUND_KEY = 'mw:menu-bar-background';
+const MENU_BAR_TEXT_CUSTOM_KEY = 'mw:menu-bar-text-custom';
 
-const MENU_BAR_TEXT_OPTIONS = ['auto', 'light', 'dark'];
+const MENU_BAR_TEXT_OPTIONS = ['auto', 'light', 'dark', 'custom'];
 const MENU_BAR_TEXT_DEFAULT = 'auto';
 
 const MENU_BAR_TEXT_LIGHT = '#ffffff';
@@ -52,6 +54,46 @@ const setMenuBarText = value => {
     notifyCloudSync();
 };
 
+const getMenuBarBackground = () => {
+    try {
+        return localStorage.getItem(MENU_BAR_BACKGROUND_KEY) || '';
+    } catch (_) {
+        return '';
+    }
+};
+
+const setMenuBarBackground = value => {
+    try {
+        if (/^#[0-9a-f]{6}$/i.test(value || '')) {
+            localStorage.setItem(MENU_BAR_BACKGROUND_KEY, value);
+        } else {
+            localStorage.removeItem(MENU_BAR_BACKGROUND_KEY);
+        }
+    } catch (_) {
+        // ignore
+    }
+    notifyCloudSync();
+};
+
+const getCustomMenuBarText = () => {
+    try {
+        return localStorage.getItem(MENU_BAR_TEXT_CUSTOM_KEY) || '#ffffff';
+    } catch (_) {
+        return '#ffffff';
+    }
+};
+
+const setCustomMenuBarText = value => {
+    try {
+        if (/^#[0-9a-f]{6}$/i.test(value || '')) {
+            localStorage.setItem(MENU_BAR_TEXT_CUSTOM_KEY, value);
+        }
+    } catch (_) {
+        // ignore
+    }
+    notifyCloudSync();
+};
+
 const getCompactSave = () => {
     try {
         return localStorage.getItem(COMPACT_SAVE_KEY) === 'true';
@@ -88,8 +130,14 @@ export {
     MENU_BAR_TEXT_DEFAULT,
     MENU_BAR_TEXT_LIGHT,
     MENU_BAR_TEXT_DARK,
+    MENU_BAR_BACKGROUND_KEY,
+    MENU_BAR_TEXT_CUSTOM_KEY,
     getAccentMenuBar,
     setAccentMenuBar,
     getMenuBarText,
-    setMenuBarText
+    setMenuBarText,
+    getMenuBarBackground,
+    setMenuBarBackground,
+    getCustomMenuBarText,
+    setCustomMenuBarText
 };

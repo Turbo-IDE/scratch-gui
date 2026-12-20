@@ -174,7 +174,7 @@ import styles from './menu-bar.css';
 
 import ChevronDown from './ChevronDown.jsx';
 
-import turboIdeLogo from '../../../TurboWS/Turbo-IDE.png';
+import turboIdeLogo from '../../../TurboWS/Turbo-IDE.svg';
 
 import {
     FilePen, PencilRuler, TriangleAlert, Info,
@@ -390,7 +390,7 @@ const menuLabelMessages = defineMessages({
     },
     home: {
         id: 'mw.menuBar.home',
-        defaultMessage: 'Turbo-IDE home',
+        defaultMessage: 'TurboShare',
         description: 'Tooltip for the Turbo-IDE logo link in the menu bar'
     },
     tools: {
@@ -1928,6 +1928,8 @@ class MenuBar extends React.Component {
     render () {
         const platformProject = getRememberedPlatformProjectState();
         const forkSource = getRememberedForkSource();
+        const showBackToProjectPage = !this.state.forkedSource &&
+            (Boolean(getRememberedEditorReferrer()) || Boolean(this.state.mistwarpProject));
         const newProjectMessage = (
             <FormattedMessage
                 defaultMessage="New"
@@ -2564,7 +2566,7 @@ class MenuBar extends React.Component {
                         />
                     ) : null)}
 
-                    {this.state.forkedSource ? null : (
+                    {showBackToProjectPage ? (
                         <React.Fragment>
                             <div
                                 data-mw-item="back-to-project-page"
@@ -2599,7 +2601,7 @@ class MenuBar extends React.Component {
                                 </div>
                             )}
                         </React.Fragment>
-                    )}
+                    ) : null}
 
                     {this.state.forkedSource ? (
                         <div

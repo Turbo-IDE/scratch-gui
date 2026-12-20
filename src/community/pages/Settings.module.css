@@ -197,6 +197,26 @@
     border-top: 0;
 }
 
+.colorInput {
+    width: 3.25rem;
+    height: 2rem;
+    padding: 0.15rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--panel);
+    cursor: pointer;
+}
+
+.resetButton {
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+}
+
 @media (max-width: 720px) {
     .page {
         padding: 24px 16px 64px;

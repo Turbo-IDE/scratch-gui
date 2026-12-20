@@ -5333,7 +5333,7 @@
   "That page does not exist.": [
     "src/community/pages/NotFound.jsx:17"
   ],
-  "Return to the Turbo-IDE home page": [
+  "Return to the TurboShare page": [
     "src/community/pages/NotFound.jsx:21"
   ],
   "{message} in #{channel}": [

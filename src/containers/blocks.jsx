@@ -55,6 +55,8 @@ import {updateToolbox} from '../reducers/toolbox';
 import {activateColorPicker} from '../reducers/color-picker';
 import {
     closeExtensionLibrary,
+    openExtensionLibrary,
+    openExtensionManagerModal,
     openSoundRecorder,
     openConnectionModal,
     openCustomExtensionModal,
@@ -114,6 +116,16 @@ const messages = defineMessages({
         defaultMessage: 'Reset category order',
         description: 'Context menu item on the block category list that restores the default category order.',
         id: 'mw.blocks.resetCategoryOrder'
+    },
+    manageExtensions: {
+        defaultMessage: 'Manage Extensions',
+        description: 'Context menu item on the block category list that opens the extension manager.',
+        id: 'mw.blocks.manageExtensions'
+    },
+    addExtensions: {
+        defaultMessage: 'Add Extensions',
+        description: 'Context menu item on the block category list that opens the extension library.',
+        id: 'mw.blocks.addExtensions'
     }
 });
 
@@ -259,7 +271,11 @@ class Blocks extends React.Component {
             vm: this.props.vm,
             useProjectOrder: () => this.hasCurrentProject(),
             ScratchBlocks: this.ScratchBlocks,
-            getResetLabel: () => this.props.intl.formatMessage(messages.resetCategoryOrder)
+            getResetLabel: () => this.props.intl.formatMessage(messages.resetCategoryOrder),
+            getManageExtensionsLabel: () => this.props.intl.formatMessage(messages.manageExtensions),
+            getAddExtensionsLabel: () => this.props.intl.formatMessage(messages.addExtensions),
+            onManageExtensions: this.props.onOpenExtensionManagerModal,
+            onAddExtensions: this.props.onOpenExtensionLibrary
         });
         installWorkspacePaneGuards(this.workspace, this.blocks.ownerDocument);
         this.blocks.addEventListener('dragover', this.handleScriptDragOver);
@@ -1598,6 +1614,8 @@ Blocks.propTypes = {
     onActivateCustomProcedures: PropTypes.func,
     onActivateBlocksTab: PropTypes.func,
     onOpenAssetsModal: PropTypes.func,
+    onOpenExtensionLibrary: PropTypes.func,
+    onOpenExtensionManagerModal: PropTypes.func,
     onOpenConnectionModal: PropTypes.func,
     onOpenSoundRecorder: PropTypes.func,
     onOpenCustomExtensionModal: PropTypes.func,
@@ -1674,6 +1692,8 @@ const mapStateToProps = state => ({
 const mapDispatchToProps = dispatch => ({
     onActivateColorPicker: callback => dispatch(activateColorPicker(callback)),
     onActivateCustomProcedures: (data, callback) => dispatch(activateCustomProcedures(data, callback)),
+    onOpenExtensionLibrary: () => dispatch(openExtensionLibrary()),
+    onOpenExtensionManagerModal: () => dispatch(openExtensionManagerModal()),
     onOpenConnectionModal: id => {
         dispatch(setConnectionModalExtensionId(id));
         dispatch(openConnectionModal());

@@ -7,7 +7,6 @@ import {captureStoredAppearance, mergeStoredAppearance, applyAppearance} from '.
 
 const matchMedia = query => (window.matchMedia ? window.matchMedia(query) : null);
 const PREFERS_HIGH_CONTRAST_QUERY = matchMedia('(prefers-contrast: more)');
-const PREFERS_DARK_QUERY = matchMedia('(prefers-color-scheme: dark)');
 
 const STORAGE_KEY = 'tw:theme';
 const THEME_CHANGE_EVENT = 'mw:theme-change';
@@ -23,22 +22,14 @@ const systemPreferencesTheme = () => {
     const defaultsAvailable = Theme && Theme.defaults && Theme.defaults.light;
     if (defaultsAvailable) {
         if (PREFERS_HIGH_CONTRAST_QUERY && PREFERS_HIGH_CONTRAST_QUERY.matches) {
-            const base = PREFERS_DARK_QUERY && PREFERS_DARK_QUERY.matches ? Theme.defaults.dark : Theme.defaults.light;
-            return base.set('blocks', BLOCKS_HIGH_CONTRAST);
-        }
-        if (PREFERS_DARK_QUERY && PREFERS_DARK_QUERY.matches) {
-            return Theme.defaults.dark;
+            return Theme.defaults.light.set('blocks', BLOCKS_HIGH_CONTRAST);
         }
         return Theme.defaults.light;
     }
 
     // Fallback: construct a minimal Theme if Theme.defaults isn't initialized yet
     if (PREFERS_HIGH_CONTRAST_QUERY && PREFERS_HIGH_CONTRAST_QUERY.matches) {
-        const gui = PREFERS_DARK_QUERY && PREFERS_DARK_QUERY.matches ? 'dark' : GUI_DEFAULT;
-        return new Theme(ACCENT_DEFAULT, gui, BLOCKS_HIGH_CONTRAST, MENUBAR_ALIGN_DEFAULT);
-    }
-    if (PREFERS_DARK_QUERY && PREFERS_DARK_QUERY.matches) {
-        return new Theme(ACCENT_DEFAULT, 'dark', BLOCKS_THREE, MENUBAR_ALIGN_DEFAULT);
+        return new Theme(ACCENT_DEFAULT, GUI_DEFAULT, BLOCKS_HIGH_CONTRAST, MENUBAR_ALIGN_DEFAULT);
     }
     return new Theme(ACCENT_DEFAULT, GUI_DEFAULT, BLOCKS_THREE, MENUBAR_ALIGN_DEFAULT);
 };
@@ -47,25 +38,7 @@ const systemPreferencesTheme = () => {
  * @param {function} onChange callback; no guarantees about arguments
  * @returns {function} call to remove event listeners to prevent memory leak
  */
-const onSystemPreferenceChange = onChange => {
-    if (
-        !PREFERS_HIGH_CONTRAST_QUERY ||
-        !PREFERS_DARK_QUERY ||
-        // Some old browsers don't support addEventListener on media queries
-        !PREFERS_HIGH_CONTRAST_QUERY.addEventListener ||
-        !PREFERS_DARK_QUERY.addEventListener
-    ) {
-        return () => {};
-    }
-
-    PREFERS_HIGH_CONTRAST_QUERY.addEventListener('change', onChange);
-    PREFERS_DARK_QUERY.addEventListener('change', onChange);
-
-    return () => {
-        PREFERS_HIGH_CONTRAST_QUERY.removeEventListener('change', onChange);
-        PREFERS_DARK_QUERY.removeEventListener('change', onChange);
-    };
-};
+const onSystemPreferenceChange = () => () => {};
 
 /**
  * @returns {Theme} the theme

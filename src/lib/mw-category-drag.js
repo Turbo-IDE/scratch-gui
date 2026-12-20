@@ -369,8 +369,22 @@ const installCategoryDrag = (workspace, options = {}) => {
             return;
         }
         if (!event.target.closest(MENU_SELECTOR) || !canDrag()) return;
-        const {getResetLabel, ScratchBlocks} = options;
-        if (!getResetLabel || !ScratchBlocks || !ScratchBlocks.ContextMenu || !ScratchBlocks.WidgetDiv) return;
+        const {
+            getResetLabel,
+            getManageExtensionsLabel,
+            getAddExtensionsLabel,
+            onManageExtensions,
+            onAddExtensions,
+            ScratchBlocks
+        } = options;
+        if (
+            !getResetLabel ||
+            !getManageExtensionsLabel ||
+            !getAddExtensionsLabel ||
+            !ScratchBlocks ||
+            !ScratchBlocks.ContextMenu ||
+            !ScratchBlocks.WidgetDiv
+        ) return;
         event.preventDefault();
         event.stopPropagation();
         showContextMenu(ScratchBlocks, event, [{
@@ -378,6 +392,14 @@ const installCategoryDrag = (workspace, options = {}) => {
             icon: 'reset',
             enabled: hasCustomCategoryOrder(options.vm),
             callback: () => resetCategoryOrder(options.vm)
+        }, {
+            text: getManageExtensionsLabel(),
+            enabled: typeof onManageExtensions === 'function',
+            callback: () => onManageExtensions && onManageExtensions()
+        }, {
+            text: getAddExtensionsLabel(),
+            enabled: typeof onAddExtensions === 'function',
+            callback: () => onAddExtensions && onAddExtensions()
         }], workspace.RTL);
     };
 

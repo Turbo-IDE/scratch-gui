@@ -259,7 +259,7 @@
   "gui.menuBar.file": "File",
   "mw.menuBar.more": "More menus",
   "mw.menuBar.moreTitle": "More",
-  "mw.menuBar.home": "Turbo-IDE home",
+  "mw.menuBar.home": "TurboShare",
   "gui.menuBar.tools": "Project",
   "mw.menuBar.gitPull.confirmReplace": "Pulling replaces your project with the pushed version. A device backup is saved first. Continue?",
   "mw.menuBar.gitCommit.prompt": "Commit message",

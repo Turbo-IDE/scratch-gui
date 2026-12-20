@@ -9,10 +9,14 @@ import {
 import {
     getAccentMenuBar,
     getMenuBarText,
+    getMenuBarBackground,
+    getCustomMenuBarText,
     getCompactSave,
     setCompactSave,
     ACCENT_MENU_BAR_KEY,
     MENU_BAR_TEXT_KEY,
+    MENU_BAR_BACKGROUND_KEY,
+    MENU_BAR_TEXT_CUSTOM_KEY,
     MENU_BAR_TEXT_OPTIONS
 } from '../themes/menu-bar-accent.js';
 import {
@@ -94,6 +98,8 @@ const collectLocalSnapshot = () => {
                     hidden: readLocalJson(MENU_BAR_HIDDEN_KEY, []),
                     accent: getAccentMenuBar(),
                     text: getMenuBarText(),
+                    background: getMenuBarBackground(),
+                    customText: getCustomMenuBarText(),
                     compactSave: getCompactSave(),
                     features: getMenuBarSettings()
                 },
@@ -157,6 +163,26 @@ const applySnapshotLocally = snapshot => {
                 if (MENU_BAR_TEXT_OPTIONS.includes(snapshot.settings.menuBar.text)) {
                     try {
                         localStorage.setItem(MENU_BAR_TEXT_KEY, snapshot.settings.menuBar.text);
+                    } catch (_) {
+                        // ignore
+                    }
+                }
+                if (/^#[0-9a-f]{6}$/i.test(snapshot.settings.menuBar.background || '')) {
+                    try {
+                        localStorage.setItem(MENU_BAR_BACKGROUND_KEY, snapshot.settings.menuBar.background);
+                    } catch (_) {
+                        // ignore
+                    }
+                } else if (snapshot.settings.menuBar.background === '') {
+                    try {
+                        localStorage.removeItem(MENU_BAR_BACKGROUND_KEY);
+                    } catch (_) {
+                        // ignore
+                    }
+                }
+                if (/^#[0-9a-f]{6}$/i.test(snapshot.settings.menuBar.customText || '')) {
+                    try {
+                        localStorage.setItem(MENU_BAR_TEXT_CUSTOM_KEY, snapshot.settings.menuBar.customText);
                     } catch (_) {
                         // ignore
                     }

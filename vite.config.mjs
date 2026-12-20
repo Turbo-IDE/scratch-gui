@@ -359,6 +359,8 @@ export default defineConfig(async ({mode, command}) => {
         MW_STATUS_URL: env.MW_STATUS_URL || 'https://status.warp.mistium.com',
         MW_API_BASE: apiBase,
         MW_API_WS: env.MW_API_WS || `${apiBase.replace(/^http/, 'ws')}/ws`,
+        MW_SSO_API: env.MW_SSO_API || 'https://accounts.turboshare.org.uk/api/sso',
+        MW_SSO_REDIRECT: env.MW_SSO_REDIRECT || 'https://studio.turboshare.org.uk/',
         MW_WARPTHEME_API: env.MW_WARPTHEME_API || 'https://warptheme.mistium.com/api',
         GOOGLE_FONTS_API_KEY: env.GOOGLE_FONTS_API_KEY || 'demo'
     };

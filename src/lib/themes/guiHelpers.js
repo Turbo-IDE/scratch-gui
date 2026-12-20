@@ -2,6 +2,8 @@ import {Theme, GUI_MAP, ACCENT_MAP, ACCENT_DEFAULT} from './index.js';
 import {
     getAccentMenuBar,
     getMenuBarText,
+    getMenuBarBackground,
+    getCustomMenuBarText,
     MENU_BAR_TEXT_LIGHT,
     MENU_BAR_TEXT_DARK
 } from './menu-bar-accent.js';
@@ -376,8 +378,12 @@ const applyGuiColors = theme => {
     }
 
     const accentMenuBar = getAccentMenuBar();
+    const customMenuBarBackground = getMenuBarBackground();
     let menuBarBackground;
-    if (accentMenuBar) {
+    if (customMenuBarBackground) {
+        menuBarBackground = customMenuBarBackground;
+        doc.style.setProperty('--menu-bar-background-image', 'none');
+    } else if (accentMenuBar) {
         menuBarBackground = guiColors['looks-secondary'] || guiColors['menu-bar-background'];
     } else {
         const baseColors = (GUI_MAP[theme.gui] && GUI_MAP[theme.gui].guiColors) || {};
@@ -397,6 +403,8 @@ const applyGuiColors = theme => {
         menuBarForeground = MENU_BAR_TEXT_LIGHT;
     } else if (menuBarTextPreference === 'dark') {
         menuBarForeground = MENU_BAR_TEXT_DARK;
+    } else if (menuBarTextPreference === 'custom') {
+        menuBarForeground = getCustomMenuBarText();
     } else if (themeMenuBarText) {
         menuBarForeground = themeMenuBarText;
     } else {

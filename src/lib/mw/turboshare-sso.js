@@ -1,10 +1,18 @@
-// TurboShare SSO configuration - these URLs should be updated if you have a working SSO server
-// Currently disabled as turboshare.org.uk is no longer available
-const ACCOUNT_API = process.env.MW_SSO_API || '';
+const ACCOUNT_API = process.env.MW_SSO_API || 'https://accounts.turboshare.org.uk/api/sso';
 const CLIENT_ID = 'studio';
-const REDIRECT_URI = process.env.MW_SSO_REDIRECT || '';
+const REDIRECT_URI = process.env.MW_SSO_REDIRECT || 'https://studio.turboshare.org.uk/';
 const SESSION_KEY = 'mw:turboshare-studio-sso';
 const PENDING_KEY = 'mw:turboshare-studio-sso-pending';
+
+const requireAbsoluteUrl = (value, name) => {
+    try {
+        const url = new URL(value);
+        if (!/^https?:$/.test(url.protocol)) throw new Error();
+        return url.href.replace(/\/$/, '');
+    } catch (_) {
+        throw new Error(`${name} is not configured correctly.`);
+    }
+};
 
 const config = {
     navigate: url => window.location.assign(url),
@@ -56,14 +64,16 @@ const responseData = async (response, action) => {
 };
 
 const beginSignIn = async () => {
+    const accountApi = requireAbsoluteUrl(ACCOUNT_API, 'TurboShare sign-in API');
+    const redirectUri = requireAbsoluteUrl(REDIRECT_URI, 'TurboShare sign-in redirect');
     const {verifier, challenge} = await createPkce();
     const state = randomString();
     const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     sessionStorage.setItem(PENDING_KEY, JSON.stringify({state, verifier, returnTo}));
 
-    const authorize = new URL(`${ACCOUNT_API}/authorize`);
+    const authorize = new URL(`${accountApi}/authorize`);
     authorize.searchParams.set('client_id', CLIENT_ID);
-    authorize.searchParams.set('redirect_uri', REDIRECT_URI);
+    authorize.searchParams.set('redirect_uri', `${redirectUri}/`);
     authorize.searchParams.set('state', state);
     authorize.searchParams.set('code_challenge', challenge);
     config.navigate(authorize.href);
