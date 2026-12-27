@@ -16,26 +16,29 @@
   var BEABEA_AVATAR = 'https://raw.githubusercontent.com/danvPR/workshop/refs/heads/main/Assets/BeaBea.jpg';
   var EXT_ICON_URL = 'https://files.catbox.moe/diofi9.png';
 
-var ICONS = {
-    close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></svg>',
+  var ICONS = {
+    close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+    minimize: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    restore: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>',
     send: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>',
     download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
     copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
     plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
-    sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line></svg>',
+    sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>',
     moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
     scan: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line><line x1="12" y1="7" x2="12" y2="17"></line></svg>',
-    magic: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15 5L10 10L15 15L12 18L9 15L4 10L9 5L12 2Z"></path><path d="M19 12L22 15L17 20L22 25L19 28L14 23L19 18L14 13L19 12Z"></path></svg>',
+    magic: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2"></path><path d="M15 16v-2"></path><path d="M8 9h2"></path><path d="M20 9h2"></path><path d="M17.8 11.8L19 13"></path><path d="M15 9h0"></path><path d="M17.8 6.2L19 5"></path><path d="M3 21l9-9"></path><path d="M12.2 6.2L11 5"></path></svg>',
     settings: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
     sprite: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
-    chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+    brush: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"></path><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"></path></svg>',
+    log: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>',
+    eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
     turboforge: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h2z"></path><path d="M2 12a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2z"></path><path d="M22 12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h2z"></path><path d="M12 22a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2z"></path></svg>',
     trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
     code: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>',
     ask: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>',
-    debug: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.32 5H6.68a4 4 0 0 0-3.97 4.35L2.5 14.65A4 4 0 0 0 6.68 19H17.32a4 4 0 0 0 3.97-4.35L21.5 9.35a4 4 0 0 0-3.97-4.35Z"></path><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="M4.93 4.93l2.83 2.83"></path><path d="M16.24 16.24l2.83 2.83"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><path d="M4.93 19.07l2.83-2.83"></path><path d="M16.24 7.76l2.83-2.83"></path></svg>',
+    debug: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.32 5H6.68a4 4 0 0 0-3.97 4.35L2.5 14.65A4 4 0 0 0 6.68 19H17.32a4 4 0 0 0 3.97-4.35L21.5 9.35a4 4 0 0 0-3.97-4.35Z"></path><path d="M12 2v4"></path><path d="M12 18v4"></path></svg>',
     plan: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="15" x2="15" y2="15"></line><line x1="9" y1="12" x2="15" y2="12"></line></svg>',
-    sparkle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path></svg>',
     brain: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-3 3c0 1.5 1.5 2 3 2s3-.5 3-2a3 3 0 1 0-3-3z"></path><path d="M12 19a3 3 0 1 0 3-3c0 1.5-1.5 2-3 2s-3-.5-3-2a3 3 0 1 0 3 3z"></path><path d="M5 12a7 7 0 1 1 14 0"></path></svg>',
     check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
     play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>',
@@ -53,141 +56,169 @@ var ICONS = {
       title: 'BeaBea Coding Agent',
       openStudio: 'Mở BeaBea Coding Agent',
       tabChat: 'Agent',
-      tabSprites: 'Context',
+      tabSprites: 'Sprite & Context',
+      tabLogs: 'Nhật ký (Logs)',
       tabSettings: 'Cài đặt',
-      tabHistory: 'Lịch sử & Xuất',
-      aiProvider: 'Dịch vụ AI',
+      aiProvider: 'Dịch vụ AI (Provider)',
       aiModel: 'Model',
+      customModelPlaceholder: 'Nhập tên model tùy chỉnh (tùy chọn)',
+      apiKey: 'API Key ($1)',
+      apiKeyOptional: 'API Key (tùy chọn cho provider này)',
+      apiKeyMissing: 'Provider "$1" yêu cầu API Key. Vui lòng nhập API Key trong tab Cài đặt.',
+      customEndpoint: 'Endpoint URL ($1)',
+      customProviderName: 'Tên Custom Provider',
+      testConnection: 'Kiểm tra kết nối',
+      testSuccess: 'Kết nối thành công!',
+      testFailed: 'Kết nối thất bại: $1',
+      onDeviceStatusLabel: 'Trạng thái On-Device AI (Chrome/Edge)',
+      onDeviceChecking: 'Đang kiểm tra khả năng chạy On-Device AI...',
+      onDeviceReady: 'Sẵn sàng (Gemini Nano chạy trực tiếp trong trình duyệt)',
+      onDeviceDownloadable: 'Khả dụng — cần tải model về trình duyệt',
+      onDeviceDownloading: 'Đang tải model On-Device AI...',
+      onDeviceUnavailable: 'Không khả dụng trên trình duyệt/thiết bị này',
+      onDeviceCheckBtn: 'Kiểm tra / Tải model',
       aiThinking: 'BeaBea đang suy nghĩ',
       deepThinking: 'Đang suy nghĩ sâu...',
       retryAttempt: 'Thử lại lần $1/$2',
       maxRetriesReached: 'Đã thử $1 lần, không thể kết nối. Vui lòng thử lại sau.',
-      promptPlaceholder: 'Hỏi BeaBea về code, sprite, hoặc yêu cầu sửa dự án... (@sprite_name để tham chiếu)',
-      welcomeMsg: 'Hế lô bạn nha! ✨ Mình là **BeaBea** 🐾, AI Agent của bạn trong Turbo-IDE. Mình có thể đọc/viết biến, list, chạy script, giúp debug, refactor... Cứ nhờ mình nhé! 🌸',
-      scanProjectBtn: ICONS.scan + ' Quét toàn bộ dự án',
+      promptPlaceholder: 'Yêu cầu BeaBea viết code, vẽ costume, sửa lỗi... (gõ @tên_sprite để chọn)',
+      welcomeMsg: 'Hế lô bạn nha! ✨ Mình là **BeaBea** 🐾, AI Coding Agent trong Turbo-IDE.\n\nMình có thể:\n- 🧩 **Viết & chỉnh sửa khối lệnh** trực tiếp trên từng Sprite (`@Sprite1`)\n- 🎨 **Vẽ costume SVG / Pixel** cho bất kỳ Sprite nào\n- 🔧 **Đọc/ghi biến, list, thuộc tính** và chạy thử dự án\n- 👀 **Thu nhỏ cửa sổ** để bạn xem mình thao tác trực tiếp với hiệu ứng nổi bật!\n\nHãy chọn chế độ và nhắn yêu cầu cho mình nhé! 🌸',
+      scanProjectBtn: 'Quét toàn bộ dự án',
       scanComplete: 'Đã quét xong $1 sprite(s)',
-      spriteSelected: 'Đã chọn sprite: $1',
+      spriteSelected: 'Đang chọn: $1',
       noSpritesFound: 'Không tìm thấy sprite nào',
-      theme: 'Chủ đề',
+      theme: 'Giao diện',
       darkTheme: 'Tối',
       lightTheme: 'Sáng',
-      exportChat: ICONS.download + ' Xuất hội thoại',
-      exportContext: ICONS.copy + ' Sao chép ngữ cảnh',
-      clearHistory: ICONS.trash + ' Xóa lịch sử',
-      openInTurboForge: ICONS.turboforge + ' Mở trong TurboForge',
+      exportChat: 'Xuất chat',
+      exportLogs: 'Xuất Log (.json)',
+      exportLogsTxt: 'Xuất Log (.txt)',
+      exportContext: 'Sao chép Context',
+      clearHistory: 'Xóa lịch sử chat',
+      clearLogs: 'Xóa Log',
+      openInTurboForge: 'Mở TurboForge',
       settingsSaved: 'Đã lưu cài đặt',
-      modelOpenAI: 'OpenAI (GPT)',
       modelDeepSeek: 'DeepSeek',
       modelGroq: 'Groq (Llama)',
+      modelOpenAI: 'OpenAI',
       modelPollinations: 'Pollinations (Miễn phí)',
-      actionExecuted: '✅ Đã thực hiện: $1',
-      actionFailed: '❌ Thất bại: $1',
+      actionExecuted: 'Đã thực hiện: $1',
+      actionFailed: 'Thất bại: $1',
       confirmAction: 'Bạn có chắc chắn muốn $1?',
-      reasoningTitle: ICONS.brain + ' Suy nghĩ của BeaBea',
-      copiedContext: '📋 Đã sao chép ngữ cảnh sprite!',
+      copiedContext: 'Đã sao chép ngữ cảnh sprite!',
       noReduxStore: 'Không truy cập được Redux store. Dùng menu Tiện ích mở rộng trên toolbar.',
       errorPrefix: 'Lỗi: ',
       actionAccept: 'Chấp nhận',
       actionRevise: 'Sửa lại',
-      // Autonomous mode translations
+      minimizeWatch: 'Thu nhỏ xem Agent',
+      restoreWindow: 'Mở rộng',
+      autoMinimizeLabel: 'Tự thu nhỏ khi Agent thao tác',
+      highlightEffectsLabel: 'Hiệu ứng nổi bật khi Agent thao tác',
       autoMode: 'Tự động',
-      autoModeOn: ICONS.auto + ' Tự động: BẬT',
-      autoModeOff: ICONS.auto + ' Tự động: TẮT',
-      planOnly: ICONS.plan + ' Lập kế hoạch',
-      stepOnce: ICONS.forward + ' Bước tiếp theo',
-      stopAuto: ICONS.stop + ' Dừng tự động',
+      autoModeOn: 'Tự động: BẬT',
+      autoModeOff: 'Tự động: TẮT',
+      stepOnce: 'Bước tiếp',
+      stopAuto: 'Dừng',
       taskGoal: 'Mục tiêu tác vụ',
-      taskPlan: 'Kế hoạch',
       taskProgress: 'Tiến độ',
-      stepStatus: 'Trạng thái',
+      stepStatus: 'bước',
       stepCompleted: 'Hoàn thành',
       stepExecuting: 'Đang thực hiện',
       stepPending: 'Chờ thực hiện',
       stepFailed: 'Thất bại',
-      maxStepsReached: 'Đã đạt giới hạn bước tự động',
-      taskCompleted: 'Tác vụ hoàn thành',
-      taskFailed: 'Tác vụ thất bại',
-      taskStopped: 'Tác vụ đã dừng',
-      noActiveTask: 'Không có tác vụ nào đang chạy',
-      confirmAutoMode: 'Bật chế độ tự động? BeaBea sẽ thực hiện các bước mà không cần xác nhận.',
-      autoConfirmActions: 'Tự động xác nhận hành động',
+      confirmAutoMode: 'Bật chế độ tự động? BeaBea sẽ tự lập kế hoạch và thực hiện các bước liên tiếp.',
+      autoConfirmActions: 'Tự động thực thi hành động (không cần hỏi lại)',
       autoConfirmOn: 'Bật',
       autoConfirmOff: 'Tắt',
-      // Mode selector
-      modeCode: 'Viết Code',
+      modeCode: 'Viết Code & Vẽ',
       modeAsk: 'Hỏi đáp',
       modeDebug: 'Gỡ lỗi',
-      modePlan: 'Lập kế hoạch'
+      modePlan: 'Lập kế hoạch',
+      stoppedByUser: '⏹ Đã dừng theo yêu cầu của bạn.'
     },
-en: {
+    en: {
       title: 'BeaBea Coding Agent',
       openStudio: 'Open BeaBea Coding Agent',
       tabChat: 'Agent',
-      tabSprites: 'Context',
+      tabSprites: 'Sprites & Context',
+      tabLogs: 'Logs',
       tabSettings: 'Settings',
-      tabHistory: 'History & Export',
       aiProvider: 'AI Provider',
       aiModel: 'Model',
+      customModelPlaceholder: 'Custom model ID (optional)',
+      apiKey: 'API Key ($1)',
+      apiKeyOptional: 'API Key (optional for this provider)',
+      apiKeyMissing: 'Provider "$1" requires an API Key. Please set it in Settings.',
+      customEndpoint: 'Endpoint URL ($1)',
+      customProviderName: 'Custom Provider Name',
+      testConnection: 'Test Connection',
+      testSuccess: 'Connection successful!',
+      testFailed: 'Connection failed: $1',
+      onDeviceStatusLabel: 'On-Device AI Status (Chrome/Edge)',
+      onDeviceChecking: 'Checking On-Device AI availability...',
+      onDeviceReady: 'Ready (runs locally in browser)',
+      onDeviceDownloadable: 'Available — model download required',
+      onDeviceDownloading: 'Downloading On-Device AI model...',
+      onDeviceUnavailable: 'Unavailable on this browser/device',
+      onDeviceCheckBtn: 'Check / Download Model',
       aiThinking: 'BeaBea is thinking',
       deepThinking: 'Thinking deeply...',
       retryAttempt: 'Retry attempt $1/$2',
       maxRetriesReached: 'Failed after $1 retries. Please try again later.',
-      promptPlaceholder: 'Ask BeaBea about code, sprites, or request project changes... (@sprite_name to reference)',
-      welcomeMsg: 'Hi there! I am **BeaBea**, your AI Agent in Turbo-IDE. I can read/write variables, lists, run scripts, help debug, refactor... Just ask!',
-      scanProjectBtn: ICONS.scan + ' Scan Entire Project',
+      promptPlaceholder: 'Ask BeaBea to write blocks, draw costumes, debug... (@sprite_name to target)',
+      welcomeMsg: 'Hi there! ✨ I am **BeaBea** 🐾, your AI Coding Agent in Turbo-IDE.\n\nI can:\n- 🧩 **Write & edit Scratch blocks** on any Sprite (`@Sprite1`)\n- 🎨 **Draw SVG / Canvas costumes** for any Sprite\n- 🔧 **Read/write variables, lists, properties** & run the project\n- 👀 **Minimize to a floating HUD** so you can watch live highlights!\n\nPick a mode and tell me what to build! 🌸',
+      scanProjectBtn: 'Scan Entire Project',
       scanComplete: 'Scanned $1 sprite(s)',
-      spriteSelected: 'Selected sprite: $1',
+      spriteSelected: 'Selected: $1',
       noSpritesFound: 'No sprites found',
       theme: 'Theme',
       darkTheme: 'Dark',
       lightTheme: 'Light',
-      exportChat: ICONS.download + ' Export Chat',
-      exportContext: ICONS.copy + ' Copy Context',
-      clearHistory: ICONS.trash + ' Clear History',
-      openInTurboForge: ICONS.turboforge + ' Open in TurboForge',
+      exportChat: 'Export Chat',
+      exportLogs: 'Export Logs (.json)',
+      exportLogsTxt: 'Export Logs (.txt)',
+      exportContext: 'Copy Context',
+      clearHistory: 'Clear Chat',
+      clearLogs: 'Clear Logs',
+      openInTurboForge: 'Open TurboForge',
       settingsSaved: 'Settings saved',
-      modelOpenAI: 'OpenAI (GPT)',
       modelDeepSeek: 'DeepSeek',
       modelGroq: 'Groq (Llama)',
+      modelOpenAI: 'OpenAI',
       modelPollinations: 'Pollinations (Free)',
-      actionExecuted: '✅ Executed: $1',
-      actionFailed: '❌ Failed: $1',
+      actionExecuted: 'Executed: $1',
+      actionFailed: 'Failed: $1',
       confirmAction: 'Are you sure you want to $1?',
-      reasoningTitle: ICONS.brain + ' BeaBea\'s Reasoning',
-      copiedContext: '📋 Context copied!',
+      copiedContext: 'Context copied!',
       noReduxStore: 'Cannot access Redux store. Use Extensions menu on toolbar.',
       errorPrefix: 'Error: ',
       actionAccept: 'Accept',
       actionRevise: 'Revise',
-      // Autonomous mode translations
+      minimizeWatch: 'Minimize to Watch',
+      restoreWindow: 'Restore',
+      autoMinimizeLabel: 'Auto-minimize when Agent acts',
+      highlightEffectsLabel: 'Highlight effects on Agent edits',
       autoMode: 'Auto',
-      autoModeOn: ICONS.auto + ' Auto: ON',
-      autoModeOff: ICONS.auto + ' Auto: OFF',
-      planOnly: ICONS.plan + ' Plan',
-      stepOnce: ICONS.forward + ' Step',
-      stopAuto: ICONS.stop + ' Stop Auto',
+      autoModeOn: 'Auto: ON',
+      autoModeOff: 'Auto: OFF',
+      stepOnce: 'Step',
+      stopAuto: 'Stop',
       taskGoal: 'Task Goal',
-      taskPlan: 'Plan',
       taskProgress: 'Progress',
-      stepStatus: 'Status',
+      stepStatus: 'steps',
       stepCompleted: 'Completed',
       stepExecuting: 'Executing',
       stepPending: 'Pending',
       stepFailed: 'Failed',
-      maxStepsReached: 'Max auto steps reached',
-      taskCompleted: 'Task Completed',
-      taskFailed: 'Task Failed',
-      taskStopped: 'Task Stopped',
-      noActiveTask: 'No active task',
-      confirmAutoMode: 'Enable auto mode? BeaBea will execute steps without confirmation.',
-      autoConfirmActions: 'Auto-confirm actions',
+      confirmAutoMode: 'Enable auto mode? BeaBea will plan and execute steps automatically.',
+      autoConfirmActions: 'Auto-execute actions without asking',
       autoConfirmOn: 'On',
       autoConfirmOff: 'Off',
-      // Mode selector
-      modeCode: 'Write Code',
+      modeCode: 'Code & Draw',
       modeAsk: 'Ask',
       modeDebug: 'Debug',
-      modePlan: 'Plan'
+      modePlan: 'Plan',
+      stoppedByUser: '⏹ Stopped by user.'
     }
   };
 
@@ -213,29 +244,291 @@ en: {
   }
 
   // ==========================================
-  // 3. STATE
+  // 3. STATE & PERSISTENT LOGS
   // ==========================================
   var chatHistory = [];
+  var actionHistory = [];
+  var agentLogs = [];
+  var taskQueue = [];
+
+  try {
+    var savedChat = localStorage.getItem('beabea_chat_history');
+    if (savedChat) {
+      var parsedChat = JSON.parse(savedChat);
+      if (Array.isArray(parsedChat)) chatHistory = parsedChat.filter(function (m) { return m && !m.isThinking; }).slice(-80);
+    }
+  } catch (e) {}
+
+  try {
+    var savedActions = localStorage.getItem('beabea_action_history');
+    if (savedActions) {
+      var parsedActions = JSON.parse(savedActions);
+      if (Array.isArray(parsedActions)) actionHistory = parsedActions.slice(-150);
+    }
+  } catch (e) {}
+
+  try {
+    var savedLogs = localStorage.getItem('beabea_agent_logs');
+    if (savedLogs) {
+      var parsedLogs = JSON.parse(savedLogs);
+      if (Array.isArray(parsedLogs)) agentLogs = parsedLogs.slice(-300);
+    }
+  } catch (e) {}
+
+  try {
+    var savedTasks = localStorage.getItem('beabea_task_queue');
+    var parsedTasks = savedTasks ? JSON.parse(savedTasks) : [];
+    if (Array.isArray(parsedTasks)) taskQueue = parsedTasks.slice(-50);
+  } catch (e) {}
+
+  function persistChatHistory() {
+    try {
+      var clean = chatHistory.filter(function (m) { return m && !m.isThinking && !m.streaming; }).slice(-80);
+      localStorage.setItem('beabea_chat_history', JSON.stringify(clean));
+    } catch (e) {}
+  }
+
+  function persistActionHistory() {
+    try {
+      localStorage.setItem('beabea_action_history', JSON.stringify(actionHistory.slice(-150)));
+    } catch (e) {}
+  }
+
+  function addAgentLog(level, actionType, targetSprite, summary, details) {
+    var entry = {
+      id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      time: new Date().toISOString(),
+      level: level || 'info', // 'info' | 'success' | 'error' | 'warn'
+      action: actionType || 'system',
+      sprite: targetSprite || '-',
+      summary: String(summary || ''),
+      details: details !== undefined ? String(details).slice(0, 800) : ''
+    };
+    agentLogs.push(entry);
+    if (agentLogs.length > 300) agentLogs = agentLogs.slice(-300);
+    try {
+      localStorage.setItem('beabea_agent_logs', JSON.stringify(agentLogs));
+    } catch (e) {}
+    if (beabeaWindow && activeTab === 'logs') {
+      var tabEl = beabeaWindow.getContentElement() && beabeaWindow.getContentElement().querySelector('#tabContent');
+      if (tabEl) renderLogsTab(tabEl);
+    }
+    return entry;
+  }
+
   var isProcessing = false;
+  var abortController = null;
+  var streamingTimers = [];
   var currentTheme = safeGet('beabea_theme', 'dark');
   var activeTab = 'chat';
+  var logFilter = 'all';
   var retryCount = 0;
   var maxRetries = 3;
   var beabeaWindow = null;
+  var isMinimizedHUD = false;
+  var miniHudEl = null;
   var cssInjected = false;
   var selectedSpriteName = null;
+  var selectedSpriteNames = [];
+  var PROVIDERS = {
+    pollinations: {
+      id: 'pollinations',
+      name: 'Pollinations (Miễn phí / Default)',
+      format: 'openai',
+      requiresKey: false,
+      endpoint: 'https://text.pollinations.ai/openai',
+      models: ['openai', 'qwen-coder', 'mistral', 'deepseek', 'llama']
+    },
+    ondevice: {
+      id: 'ondevice',
+      name: 'On-Device AI (Chrome / Edge)',
+      format: 'ondevice',
+      requiresKey: false,
+      endpoint: 'browser://on-device',
+      models: ['gemini-nano']
+    },
+    openai: {
+      id: 'openai',
+      name: 'OpenAI (GPT)',
+      format: 'openai',
+      requiresKey: true,
+      endpoint: 'https://api.openai.com/v1/chat/completions',
+      models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1', 'o3-mini']
+    },
+    anthropic: {
+      id: 'anthropic',
+      name: 'Anthropic (Claude)',
+      format: 'anthropic',
+      requiresKey: true,
+      endpoint: 'https://api.anthropic.com/v1/messages',
+      models: ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest']
+    },
+    gemini: {
+      id: 'gemini',
+      name: 'Google Gemini',
+      format: 'openai',
+      requiresKey: true,
+      endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']
+    },
+    deepseek: {
+      id: 'deepseek',
+      name: 'DeepSeek',
+      format: 'openai',
+      requiresKey: true,
+      endpoint: 'https://api.deepseek.com/v1/chat/completions',
+      models: ['deepseek-chat', 'deepseek-reasoner']
+    },
+    groq: {
+      id: 'groq',
+      name: 'Groq',
+      format: 'openai',
+      requiresKey: true,
+      endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+      models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768']
+    },
+    openrouter: {
+      id: 'openrouter',
+      name: 'OpenRouter',
+      format: 'openai',
+      requiresKey: true,
+      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+      models: ['anthropic/claude-3.5-sonnet', 'openai/gpt-4o-mini', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat']
+    },
+    xai: {
+      id: 'xai',
+      name: 'xAI (Grok)',
+      format: 'openai',
+      requiresKey: true,
+      endpoint: 'https://api.x.ai/v1/chat/completions',
+      models: ['grok-3-mini', 'grok-3', 'grok-2-latest']
+    },
+    mistral: {
+      id: 'mistral',
+      name: 'Mistral AI',
+      format: 'openai',
+      requiresKey: true,
+      endpoint: 'https://api.mistral.ai/v1/chat/completions',
+      models: ['mistral-small-latest', 'codestral-latest', 'mistral-large-latest']
+    },
+    ollama: {
+      id: 'ollama',
+      name: 'Ollama (Local)',
+      format: 'openai',
+      requiresKey: false,
+      endpoint: 'http://localhost:11434/v1/chat/completions',
+      models: ['qwen2.5-coder:7b', 'llama3.2', 'deepseek-r1:8b']
+    },
+    custom: {
+      id: 'custom',
+      name: 'Custom Provider (OpenAI-Compatible)',
+      format: 'openai',
+      requiresKey: false,
+      endpoint: '',
+      models: []
+    }
+  };
+
   var currentProvider = safeGet('beabea_provider', 'pollinations');
+  if (!PROVIDERS[currentProvider]) currentProvider = 'pollinations';
   var currentModel = safeGet('beabea_model', 'openai');
   if (currentModel === 'openai-reasoning') currentModel = 'openai';
-  var autoConfirmActions = safeGet('beabea_auto_confirm', 'false') === 'true';
-  var savedMaxAutoSteps = parseInt(safeGet('beabea_max_auto_steps', '10'), 10);
-  var maxAutoSteps = isNaN(savedMaxAutoSteps) || savedMaxAutoSteps < 1 || savedMaxAutoSteps > 50
-    ? 10
-    : savedMaxAutoSteps;
 
-  // Mode state
-  var currentMode = 'plan'; // 'code' | 'ask' | 'debug' | 'plan'
-  var selectedSpriteNames = []; // For multi-sprite selection
+  var providerApiKeys = {};
+  var providerEndpoints = {};
+  var providerCustomModels = {};
+  try { providerApiKeys = JSON.parse(safeGet('beabea_api_keys', '{}')) || {}; } catch (e) { providerApiKeys = {}; }
+  try { providerEndpoints = JSON.parse(safeGet('beabea_endpoints', '{}')) || {}; } catch (e) { providerEndpoints = {}; }
+  try { providerCustomModels = JSON.parse(safeGet('beabea_custom_models', '{}')) || {}; } catch (e) { providerCustomModels = {}; }
+
+  // Migrate legacy single key/endpoint if present
+  var legacyKey = safeGet('beabea_api_key', '');
+  if (legacyKey && currentProvider !== 'pollinations' && !providerApiKeys[currentProvider]) {
+    providerApiKeys[currentProvider] = legacyKey;
+  }
+  var customProviderName = safeGet('beabea_custom_provider_name', 'My Custom AI');
+
+  function getProviderKey(pid) { return String(providerApiKeys[pid] || '').trim(); }
+  function setProviderKey(pid, val) {
+    providerApiKeys[pid] = String(val || '').trim();
+    safeSet('beabea_api_keys', JSON.stringify(providerApiKeys));
+  }
+  function getProviderEndpoint(pid) {
+    var custom = String(providerEndpoints[pid] || '').trim();
+    return custom || (PROVIDERS[pid] && PROVIDERS[pid].endpoint) || '';
+  }
+  function setProviderEndpoint(pid, val) {
+    providerEndpoints[pid] = String(val || '').trim();
+    safeSet('beabea_endpoints', JSON.stringify(providerEndpoints));
+  }
+  function getActiveModel(pid) {
+    var customM = String(providerCustomModels[pid] || '').trim();
+    if (customM) return customM;
+    return currentModel || (PROVIDERS[pid] && PROVIDERS[pid].models[0]) || 'openai';
+  }
+
+  // ==========================================
+  // 3b. ON-DEVICE AI (CHROME / EDGE PROMPT API)
+  // ==========================================
+  var onDeviceStatus = { supported: false, apiType: null, availability: 'unknown', detail: '' };
+
+  function detectOnDeviceAPI() {
+    if (typeof window.LanguageModel !== 'undefined' && typeof window.LanguageModel.create === 'function') {
+      return { api: window.LanguageModel, apiType: 'LanguageModel' };
+    }
+    if (window.ai && window.ai.languageModel && typeof window.ai.languageModel.create === 'function') {
+      return { api: window.ai.languageModel, apiType: 'window.ai' };
+    }
+    return null;
+  }
+
+  function refreshOnDeviceStatus() {
+    var detected = detectOnDeviceAPI();
+    if (!detected) {
+      onDeviceStatus = {
+        supported: false,
+        apiType: null,
+        availability: 'unavailable',
+        detail: 'Trình duyệt không hỗ trợ LanguageModel / window.ai.languageModel (cần Chrome/Edge bản mới & bật Prompt API).'
+      };
+      return Promise.resolve(onDeviceStatus);
+    }
+    var checkPromise;
+    if (detected.apiType === 'LanguageModel' && typeof detected.api.availability === 'function') {
+      checkPromise = detected.api.availability();
+    } else if (typeof detected.api.capabilities === 'function') {
+      checkPromise = detected.api.capabilities().then(function (cap) { return cap && cap.available; });
+    } else {
+      checkPromise = Promise.resolve('available');
+    }
+    return Promise.resolve(checkPromise).then(function (avail) {
+      var norm = String(avail || 'unavailable').toLowerCase();
+      if (norm === 'readily') norm = 'available';
+      else if (norm === 'after-download') norm = 'downloadable';
+      else if (norm === 'no') norm = 'unavailable';
+      onDeviceStatus = {
+        supported: norm !== 'unavailable',
+        apiType: detected.apiType,
+        availability: norm,
+        detail: norm === 'available' ? t('onDeviceReady') : (norm === 'downloadable' ? t('onDeviceDownloadable') : (norm === 'downloading' ? t('onDeviceDownloading') : t('onDeviceUnavailable')))
+      };
+      return onDeviceStatus;
+    }).catch(function (err) {
+      onDeviceStatus = { supported: false, apiType: detected.apiType, availability: 'unavailable', detail: err && err.message ? err.message : t('onDeviceUnavailable') };
+      return onDeviceStatus;
+    });
+  }
+
+  // Initial background check
+  refreshOnDeviceStatus();
+  var autoConfirmActions = safeGet('beabea_auto_confirm', 'true') === 'true';
+  var autoMinimizeOnRun = safeGet('beabea_auto_minimize', 'false') === 'true';
+  var enableHighlightEffects = safeGet('beabea_effects', 'true') === 'true';
+  var savedMaxAutoSteps = parseInt(safeGet('beabea_max_auto_steps', '10'), 10);
+  var maxAutoSteps = isNaN(savedMaxAutoSteps) || savedMaxAutoSteps < 1 || savedMaxAutoSteps > 50 ? 10 : savedMaxAutoSteps;
+
+  var currentMode = safeGet('beabea_mode', 'code'); // 'code' | 'ask' | 'debug' | 'plan'
+  var currentStatusText = '';
 
   // Autocomplete state
   var mentionDropdown = null;
@@ -244,34 +537,24 @@ en: {
   var mentionIndex = -1;
   var mentionSprites = [];
 
-  // Agent state
-  var actionHistory = [];
-
-  // Task/Autonomous state
+  // Autonomous state
   var currentTask = null;
-  var taskQueue = [];
   var isAutonomousMode = false;
-  try {
-    var savedTasks = localStorage.getItem('beabea_task_queue');
-    var parsedTasks = savedTasks ? JSON.parse(savedTasks) : [];
-    if (Array.isArray(parsedTasks)) taskQueue = parsedTasks;
-  } catch (e) {}
   var autoStepCount = 0;
   var consecutiveFailures = 0;
   var maxConsecutiveFailures = 3;
 
-  // Extension knowledge base
   var KNOWN_EXTENSIONS = {
-    'CloudDB': { id: 'danvCloudDB', name: 'DANV Cloud DB', desc: 'Cloud variables and data storage for multi-player games', capabilities: ['cloud variables', 'leaderboards', 'data persistence'] },
-    'WOWEconomy': { id: 'danvWowEconomy', name: 'WOW Economy', desc: 'WOW energy currency system integration', capabilities: ['virtual currency', 'energy system', 'economy'] },
-    'EmbedWindows': { id: 'EmbedWindowsv2', name: 'Embed Windows v2', desc: 'Create fake windows in your project page', capabilities: ['modal windows', 'draggable UI', 'custom HTML'] },
-    'TurboForge': { id: 'turboforge', name: 'TurboForge Studio', desc: 'Build custom extensions with AI BeaBea', capabilities: ['extension builder', 'AI co-creator', 'block generator'] },
-    'Patching': { id: 'patching', name: 'Patching', desc: 'Inject JavaScript into compiled projects', capabilities: ['runtime patching', 'code injection', 'modding'] },
-    'TurboWarp Blocks': { id: 'tw', name: 'TurboWarp Blocks', desc: 'Weird new blocks for TurboWarp', capabilities: ['custom blocks', 'advanced features', 'performance'] }
+    'CloudDB': { id: 'danvCloudDB', name: 'DANV Cloud DB', desc: 'Cloud variables and data storage', capabilities: ['cloud variables', 'leaderboards'] },
+    'WOWEconomy': { id: 'danvWowEconomy', name: 'WOW Economy', desc: 'WOW energy currency system', capabilities: ['virtual currency', 'economy'] },
+    'EmbedWindows': { id: 'EmbedWindowsv2', name: 'Embed Windows v2', desc: 'Create fake windows in project', capabilities: ['modal windows', 'custom HTML'] },
+    'TurboForge': { id: 'turboforge', name: 'TurboForge Studio', desc: 'Build custom extensions with AI', capabilities: ['extension builder', 'block generator'] },
+    'Patching': { id: 'patching', name: 'Patching', desc: 'Inject JavaScript into compiled projects', capabilities: ['runtime patching'] },
+    'TurboWarp Blocks': { id: 'tw', name: 'TurboWarp Blocks', desc: 'Extra blocks for TurboWarp', capabilities: ['custom blocks', 'performance'] }
   };
 
   // ==========================================
-  // 4. MARKDOWN RENDERING (Code + Table + List)
+  // 4. MARKDOWN & PARSING
   // ==========================================
   function escHtml(s) {
     return String(s == null ? '' : s)
@@ -279,7 +562,7 @@ en: {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, "&apos;");
+      .replace(/'/g, '&#39;');
   }
   function inlineFormat(str) {
     if (!str) return '';
@@ -294,7 +577,7 @@ en: {
     var codeBlocks = [];
     text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, function (m, lang, code) {
       var id = '__CODE_BLOCK_' + codeBlocks.length + '__';
-      codeBlocks.push({ lang: lang || 'javascript', code: code });
+      codeBlocks.push({ lang: lang || 'text', code: code });
       return id;
     });
     var tableRegex = /((?:^[ \t]*\|.+?\|[ \t]*\r?\n){2,}(?:^[ \t]*\|.+?\|[ \t]*(?:\r?\n|$))*)/gm;
@@ -306,7 +589,7 @@ en: {
       var seps = cellsOf(lines[1]);
       var isSep = seps.length > 0 && seps.every(function (s) { return /^:?-{1,}:?$/.test(s); });
       if (!isSep) return block;
-      var html = '<div class="table-wrap"><table class="chat-table"><thead><tr>';
+      var html = '<div class="bb-table-wrap"><table class="bb-chat-table"><thead><tr>';
       headers.forEach(function (h) { html += '<th>' + inlineFormat(h) + '</th>'; });
       html += '</tr></thead><tbody>';
       for (var i = 2; i < lines.length; i++) {
@@ -322,12 +605,12 @@ en: {
     lines.forEach(function (line) {
       var tr = line.trim();
       if (/^__CODE_BLOCK_\d+__$/.test(tr)) { out.push(tr); return; }
-      if (tr.indexOf('<div class="table-wrap') === 0 || tr.indexOf('<tr>') === 0 || tr.indexOf('</table>') === 0) { out.push(line); return; }
+      if (tr.indexOf('<div class="bb-table-wrap') === 0 || tr.indexOf('<tr>') === 0 || tr.indexOf('</table>') === 0) { out.push(line); return; }
       if (tr.indexOf('### ') === 0) { out.push('<h5>' + inlineFormat(tr.slice(4)) + '</h5>'); return; }
       if (tr.indexOf('## ') === 0) { out.push('<h4>' + inlineFormat(tr.slice(3)) + '</h4>'); return; }
       if (tr.indexOf('# ') === 0) { out.push('<h3>' + inlineFormat(tr.slice(2)) + '</h3>'); return; }
       if (tr.indexOf('> ') === 0) { out.push('<blockquote class="chat-quote">' + inlineFormat(tr.slice(2)) + '</blockquote>'); return; }
-      if (tr.indexOf('- ') === 0 || tr.indexOf('* ') === 0) { out.push('<div class="chat-li"><span class="chat-dot">\u2022</span> ' + inlineFormat(tr.slice(2)) + '</div>'); return; }
+      if (tr.indexOf('- ') === 0 || tr.indexOf('* ') === 0) { out.push('<div class="chat-li"><span class="chat-dot">&bull;</span> ' + inlineFormat(tr.slice(2)) + '</div>'); return; }
       var num = tr.match(/^(\d+)\.\s+(.*)$/);
       if (num) { out.push('<div class="chat-li"><span class="chat-num">' + num[1] + '.</span> ' + inlineFormat(num[2]) + '</div>'); return; }
       if (tr === '') { out.push('<div style="height:6px"></div>'); return; }
@@ -335,201 +618,397 @@ en: {
     });
     var result = out.join('');
     codeBlocks.forEach(function (item, idx) {
-      var html = '<div class="chat-code-container"><div class="chat-code-header"><span>' + escHtml(item.lang) + '</span></div><pre class="chat-code-block"><code>' + escHtml(item.code) + '</code></pre></div>';
+      var html = '<div class="chat-code-container"><div class="chat-code-header"><span>' + escHtml(item.lang) + '</span></div><pre class="bb-chat-code-block"><code>' + escHtml(item.code) + '</code></pre></div>';
       result = result.split('__CODE_BLOCK_' + idx + '__').join(html);
     });
     return result;
   }
 
-  // Parse Pollinations response (may be JSON-wrapped)
   function parseAiReply(text) {
     var raw = String(text == null ? '' : text);
     var trimmed = raw.trim();
-    var startsLikeJson = trimmed.charAt(0) === '[' || trimmed.charAt(0) === '{';
-    if (startsLikeJson) {
+    if (trimmed.charAt(0) === '[' || trimmed.charAt(0) === '{') {
       try {
         var obj = JSON.parse(trimmed);
         if (obj && typeof obj === 'object') {
+          if (obj.error) {
+            var errMsg = typeof obj.error === 'string' ? obj.error : (obj.error.message || JSON.stringify(obj.error));
+            throw new Error(errMsg);
+          }
+          // Anthropic Messages API format
+          if (obj.type === 'message' && Array.isArray(obj.content)) {
+            var anthText = '';
+            var anthReason = '';
+            obj.content.forEach(function (blk) {
+              if (blk && blk.type === 'text') anthText += (blk.text || '');
+              else if (blk && blk.type === 'thinking') anthReason += (blk.thinking || '');
+            });
+            return { content: anthText, reasoning: anthReason };
+          }
+          // OpenAI Chat Completions format
           if (Array.isArray(obj.choices) && obj.choices[0] && obj.choices[0].message) obj = obj.choices[0].message;
           var content = typeof obj.content === 'string' ? obj.content : (typeof obj.text === 'string' ? obj.text : '');
           var reasoning = typeof obj.reasoning === 'string' ? obj.reasoning : (typeof obj.reasoning_content === 'string' ? obj.reasoning_content : '');
           if (content || reasoning) return { content: content, reasoning: reasoning };
         }
-      } catch (e) { }
+      } catch (e) {
+        if (e && e.message && trimmed.indexOf('"error"') !== -1) throw e;
+      }
     }
     return { content: raw, reasoning: '' };
   }
+
   function extractAction(content) {
     var m = String(content || '').match(/<action>([\s\S]*?)<\/action>/);
     if (!m) return null;
-    try { 
-      var cleanJson = m[1].replace(/```json/g, '').replace(/```/g, '').trim();
-      return JSON.parse(cleanJson); 
+    try {
+      var cleanJson = m[1].replace(/```json/gi, '').replace(/```/g, '').trim();
+      return JSON.parse(cleanJson);
     } catch (e) { return null; }
   }
 
   // ==========================================
-  // 5. SYSTEM PROMPT BUILDER
+  // 5. VISUAL EFFECTS & FLOATING TOASTS
+  // ==========================================
+  var toastContainer = null;
+  function ensureToastContainer() {
+    if (toastContainer && document.body.contains(toastContainer)) return toastContainer;
+    toastContainer = document.createElement('div');
+    toastContainer.id = 'beabea-toast-container';
+    toastContainer.className = 'bb-toast-container';
+    document.body.appendChild(toastContainer);
+    return toastContainer;
+  }
+
+  function showActionToast(title, detail, level) {
+    if (!enableHighlightEffects) return;
+    injectCSS();
+    var container = ensureToastContainer();
+    var toast = document.createElement('div');
+    toast.className = 'bb-toast bb-toast-' + (level || 'success');
+    toast.innerHTML =
+      '<img src="' + BEABEA_AVATAR + '" class="bb-toast-avatar">' +
+      '<div class="bb-toast-body">' +
+      '  <div class="bb-toast-title">' + escHtml(title) + '</div>' +
+      (detail ? '<div class="bb-toast-detail">' + escHtml(detail) + '</div>' : '') +
+      '</div>';
+    container.appendChild(toast);
+    setTimeout(function () {
+      toast.classList.add('bb-toast-hide');
+      setTimeout(function () { toast.remove(); }, 350);
+    }, 3800);
+  }
+
+  function getScratchBlocks() {
+    return window.ScratchBlocks || window.Blockly || null;
+  }
+
+  function highlightBlocks(blockIds) {
+    if (!enableHighlightEffects || !blockIds || !blockIds.length) return;
+    injectCSS();
+    var sb = getScratchBlocks();
+    var ws = sb && sb.getMainWorkspace ? sb.getMainWorkspace() : null;
+    if (ws && typeof ws.centerOnBlock === 'function') {
+      try { ws.centerOnBlock(blockIds[0]); } catch (e) {}
+    }
+    setTimeout(function () {
+      blockIds.forEach(function (id) {
+        var el = document.querySelector('.blocklySvg [data-id="' + CSS.escape(id) + '"]');
+        if (el) {
+          el.classList.add('bb-block-glow');
+          setTimeout(function () { el.classList.remove('bb-block-glow'); }, 4500);
+        }
+      });
+    }, 80);
+  }
+
+  function highlightStage() {
+    if (!enableHighlightEffects) return;
+    injectCSS();
+    var canvas = null;
+    try {
+      canvas = Scratch.vm && Scratch.vm.runtime && Scratch.vm.runtime.renderer && Scratch.vm.runtime.renderer.canvas;
+    } catch (e) {}
+    if (!canvas) canvas = document.querySelector('[class*="stage_stage"] canvas');
+    if (!canvas) return;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var ring = document.createElement('div');
+    ring.className = 'bb-stage-glow-ring';
+    ring.style.top = rect.top + 'px';
+    ring.style.left = rect.left + 'px';
+    ring.style.width = rect.width + 'px';
+    ring.style.height = rect.height + 'px';
+    document.body.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 2200);
+  }
+
+  // ==========================================
+  // 6. SYSTEM PROMPT BUILDER
   // ==========================================
   function buildSystemPrompt() {
     var lang = getLocale() === 'vi' ? 'Vietnamese' : 'English';
     var extList = Object.values(KNOWN_EXTENSIONS).map(function (e) {
-      return '- ' + e.name + ' (' + e.id + '): ' + e.desc + ' | Capabilities: ' + e.capabilities.join(', ');
+      return '- ' + e.name + ' (' + e.id + '): ' + e.desc;
     }).join('\n');
-    
-    // Auto-include project summary
+
+    var activeTargetName = '';
+    try {
+      if (Scratch.vm && Scratch.vm.editingTarget) {
+        activeTargetName = Scratch.vm.editingTarget.getName ? Scratch.vm.editingTarget.getName() : Scratch.vm.editingTarget.sprite.name;
+      }
+    } catch (e) {}
+
     var projectSummary = '';
     try {
       var sprites = getAllSpritesData();
       if (sprites.length > 0) {
-        projectSummary = 'CURRENT PROJECT:\n' + sprites.map(function (s) {
-          var parts = [s.name + (s.isStage ? ' (Stage)' : '')];
-          if (s.blocks.length) parts.push(s.blocks.length + ' blocks');
-          if (s.variables.length) parts.push(s.variables.length + ' vars');
-          if (s.lists.length) parts.push(s.lists.length + ' lists');
-          if (s.costumes.length) parts.push(s.costumes.length + ' costumes');
-          return '- ' + parts.join(', ');
-        }).join('\n') + '\n\n';
+        projectSummary = 'PROJECT SPRITES:\n' + sprites.map(function (s) {
+          var parts = [
+            s.name + (s.isStage ? ' (Stage)' : ''),
+            s.blockCount + ' blocks',
+            s.variables.length + ' vars',
+            s.lists.length + ' lists',
+            s.costumes.length + ' costumes'
+          ];
+          return '- ' + parts.join(' | ');
+        }).join('\n') + '\n';
+        if (activeTargetName) projectSummary += 'Currently focused sprite in editor: ' + activeTargetName + '\n';
+        if (selectedSpriteNames.length) projectSummary += 'User selected context sprites: ' + selectedSpriteNames.join(', ') + '\n';
+        projectSummary += '\n';
       }
     } catch (e) {}
-    
-    return projectSummary +
-      'You are BeaBea, a sweet friendly AI coding agent inside TurboWarp.\n' +
-      'Reply in ' + lang + '. Be cute, use emojis. Address user as "bạn" (VI) / "you" (EN), yourself as "mình/BeaBea".\n' +
-      'You can READ and MODIFY Scratch projects in real-time.\n\n' +
-      'AVAILABLE TOOLS (use via <action>{"type":"tool_name","args":{...}}</action>):\n' +
-      '1. get_sprite_data - Read sprite info (blocks, variables, lists, costumes)\n' +
-      '   Args: {sprite_name?: string}\n' +
-      '2. set_variable - Set a variable value\n' +
-      '   Args: {sprite_name?: string, name: string, value: any}\n' +
-      '3. get_variable - Get a variable value\n' +
-      '   Args: {sprite_name?: string, name: string}\n' +
-      '4. set_list - Replace list contents\n' +
-      '   Args: {sprite_name?: string, name: string, value: array}\n' +
-      '5. get_list - Get list contents\n' +
-      '   Args: {sprite_name?: string, name: string}\n' +
-      '6. list_sprites - List all sprites in project\n' +
-      '   Args: {}\n\n' +
-      'WORKFLOW:\n' +
-      '- PLAN: Think about what tools you need\n' +
-      '- ACT: Call ONE tool per <action> tag\n' +
-      '- OBSERVE: Wait for tool result\n' +
-      '- REPEAT: As needed per user message\n' +
-      '- CONFIRM: Ask before destructive changes (delete, overwrite)\n\n' +
-      'AUTONOMOUS PLANNING & EXECUTION:\n' +
-      'When given a complex goal, create a structured plan:\n' +
-      '<plan>[\n' +
-      '  {"step":1,"tool":"get_sprite_data","args":{"sprite_name":"Player"},"description":"Read Player sprite structure","expected":"sprite blocks, variables, lists"},\n' +
-      '  {"step":2,"tool":"set_variable","args":{"sprite_name":"Player","name":"score","value":0},"description":"Initialize score variable","expected":"score = 0"}\n' +
-      ']</plan>\n\n' +
-      'During execution, after each tool result, decide next action:\n' +
-      '<decision>{"action":"continue|replan|finish","reason":"..."}</decision>\n' +
-      '- "continue": proceed to next planned step\n' +
-      '- "replan": current plan needs adjustment, provide reason\n' +
-      '- "finish": goal achieved or cannot continue\n\n' +
-      'When user mentions @sprite_name, that sprite context is provided automatically.\n' +
-      'KNOWN EXTENSIONS (for coordination):\n' + extList + '\n\n' +
-      'FORMAT: Use markdown for code blocks, tables, lists. Show reasoning before actions.';
+
+    var modeInstruction = '';
+    if (currentMode === 'code') {
+      modeInstruction = 'CURRENT MODE: CODE & DRAW — You have full authority to read sprites, add/edit Scratch blocks, draw SVG/Canvas costumes, and update variables/lists/properties. Prefer taking concrete <action> steps rather than only explaining.';
+    } else if (currentMode === 'ask') {
+      modeInstruction = 'CURRENT MODE: ASK — Answer questions clearly and concisely. Only use read-only tools (list_sprites, get_sprite_data, get_variable, get_list) if needed; do NOT modify the project unless explicitly asked.';
+    } else if (currentMode === 'debug') {
+      modeInstruction = 'CURRENT MODE: DEBUG — Inspect scripts, variables, and sprite states first using get_sprite_data, identify bugs, explain the root cause, and fix them using tools.';
+    } else if (currentMode === 'plan') {
+      modeInstruction = 'CURRENT MODE: PLAN — Outline a clear step-by-step plan first. When in autonomous mode, output <plan>[...]</plan>.';
+    }
+
+    return projectSummary + modeInstruction + '\n\n' +
+      'You are BeaBea, a friendly, accurate AI Coding Agent inside TurboWarp / MistWarp.\n' +
+      'Reply in ' + lang + '. Be helpful, concise, cute, and accurate. Address user as "bạn" (VI) / "you" (EN).\n' +
+      'Always specify "sprite_name" explicitly in tool arguments (use "Stage" for the stage, or exact sprite name like "Sprite1", "Player").\n\n' +
+      'AVAILABLE TOOLS — emit ONE tool call per <action> tag:\n' +
+      '<action>{"type":"tool_name","args":{...}}</action>\n\n' +
+      '1. list_sprites: {}\n' +
+      '2. get_sprite_data: {"sprite_name":"Player"} -> Returns readable scripts, block IDs, variables with values, lists, costumes, x/y/size/direction/visible.\n' +
+      '3. select_sprite: {"sprite_name":"Player"} -> Focuses that sprite in the editor.\n' +
+      '4. add_blocks_xml: {"sprite_name":"Player","xml":"<block type=\\"event_whenflagclicked\\">...</block>","x":40,"y":40}\n' +
+      '   - Adds Scratch 3.0 XML blocks directly to sprite_name!\n' +
+      '   - Valid Scratch 3.0 XML example:\n' +
+      '     <block type="event_whenflagclicked"><next><block type="control_forever"><statement name="SUBSTACK"><block type="motion_movesteps"><value name="STEPS"><shadow type="math_number"><field name="NUM">10</field></shadow></value><next><block type="motion_ifonedgebounce"></block></next></block></statement></block></next></block>\n' +
+      '   - Common opcodes: event_whenflagclicked, event_whenkeypressed (field KEY_OPTION), event_whenthisspriteclicked, control_forever, control_repeat (value TIMES), control_if (value CONDITION, statement SUBSTACK), control_wait (value DURATION), motion_movesteps (value STEPS), motion_gotoxy (value X, value Y), motion_changexby (value DX), motion_changeyby (value DY), looks_sayforsecs (value MESSAGE, value SECS), looks_switchcostumeto (value COSTUME -> shadow looks_costume field COSTUME), looks_show, looks_hide, sound_playuntildone, data_setvariableto (field VARIABLE, value VALUE), data_changevariableby (field VARIABLE, value VALUE), sensing_keypressed (value KEY_OPTION -> shadow sensing_keyoptions field KEY_OPTION), operator_add/subtract/multiply/divide/gt/lt/equals.\n' +
+      '5. delete_block: {"sprite_name":"Player","block_id":"..."} -> Deletes a block stack.\n' +
+      '6. clear_sprite_scripts: {"sprite_name":"Player"} -> Clears all blocks on that sprite.\n' +
+      '7. draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"100\\" height=\\"100\\" viewBox=\\"0 0 100 100\\">...</svg>"}\n' +
+      '   - Draws a new vector SVG costume (or PNG via "commands":[...]) and switches the sprite to it!\n' +
+      '   - Canvas commands alternative: {"sprite_name":"Player","costume_name":"Box","width":100,"height":100,"commands":[{"op":"rect","x":10,"y":10,"w":80,"h":80,"fill":"#ff5555","stroke":"#222","lineWidth":4},{"op":"circle","x":50,"y":50,"r":20,"fill":"#ffffff"}]}\n' +
+      '8. switch_costume: {"sprite_name":"Player","costume":"Hero"}\n' +
+      '9. set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}\n' +
+      '10. create_variable: {"sprite_name":"Player","name":"score","value":0,"is_global":false}\n' +
+      '11. set_variable: {"sprite_name":"Player","name":"score","value":10}\n' +
+      '12. get_variable: {"sprite_name":"Player","name":"score"}\n' +
+      '13. create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false}\n' +
+      '14. set_list: {"sprite_name":"Player","name":"items","value":["a","b"]}\n' +
+      '15. get_list: {"sprite_name":"Player","name":"items"}\n' +
+      '16. run_project: {} | stop_project: {}\n\n' +
+      'AUTONOMOUS MODE:\n' +
+      'When asked for a <plan>, output:\n' +
+      '<plan>[{"step":1,"tool":"tool_name","args":{...},"description":"..."}]</plan>\n' +
+      'After each step result, output:\n' +
+      '<decision>{"action":"continue|replan|finish","reason":"..."}</decision>\n\n' +
+      'KNOWN EXTENSIONS:\n' + extList;
   }
 
   // ==========================================
-  // 6. SPRITE CONTEXT EXTRACTION
+  // 7. SPRITE CONTEXT EXTRACTION (REAL BLOCKS)
   // ==========================================
-  function extractSpriteContext(spriteName) {
-    if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) {
-      return null;
-    }
+  function getTargetByName(spriteName) {
+    if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) return null;
     var targets = Scratch.vm.runtime.targets;
+    var lower = String(spriteName || '').toLowerCase();
     for (var i = 0; i < targets.length; i++) {
-      var target = targets[i];
-      if (target.sprite && target.sprite.name === spriteName) {
-        var blocks = {};
-        if (target.blocks && target.blocks._blocks) {
-          Object.keys(target.blocks._blocks).forEach(function (opcode) {
-            blocks[opcode] = true;
-          });
-        }
-        var variables = [];
-        var lists = [];
-        if (target.variables) {
-          Object.values(target.variables).forEach(function (v) {
-            if (v.isList) lists.push(v.name);
-            else variables.push(v.name);
-          });
-        }
-        var costumes = [];
-        if (target.sprite && target.sprite.costumes) {
-          target.sprite.costumes.forEach(function (c) { costumes.push(c.name); });
-        }
-        var sounds = [];
-        if (target.sprite && target.sprite.sounds) {
-          target.sprite.sounds.forEach(function (s) { sounds.push(s.name); });
-        }
-        return {
-          name: target.sprite.name,
-          isStage: target.isStage,
-          blocks: Object.keys(blocks),
-          variables: variables,
-          lists: lists,
-          costumes: costumes,
-          sounds: sounds
-        };
-      }
+      var tObj = targets[i];
+      if (!tObj.isOriginal) continue;
+      var name = tObj.getName ? tObj.getName() : (tObj.sprite && tObj.sprite.name);
+      if (name === spriteName) return tObj;
+      if (lower === 'stage' && tObj.isStage) return tObj;
+    }
+    for (var j = 0; j < targets.length; j++) {
+      var tObj2 = targets[j];
+      if (!tObj2.isOriginal) continue;
+      var name2 = tObj2.getName ? tObj2.getName() : (tObj2.sprite && tObj2.sprite.name);
+      if (name2 && name2.toLowerCase() === lower) return tObj2;
     }
     return null;
   }
 
-  function getAllSpritesData() {
-    if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) {
-      return [];
+  function serializeBlockNode(blocksMap, blockId, depth) {
+    if (!blockId || !blocksMap[blockId] || depth > 12) return '';
+    var b = blocksMap[blockId];
+    var parts = [b.opcode || 'unknown'];
+    if (b.fields) {
+      var fKeys = Object.keys(b.fields);
+      if (fKeys.length) {
+        parts.push('[' + fKeys.map(function (k) { return k + '=' + (b.fields[k] && b.fields[k].value); }).join(', ') + ']');
+      }
     }
+    if (b.inputs) {
+      var iKeys = Object.keys(b.inputs);
+      iKeys.forEach(function (k) {
+        var inp = b.inputs[k];
+        if (!inp) return;
+        if (k === 'SUBSTACK' || k === 'SUBSTACK2') {
+          var sub = serializeChain(blocksMap, inp.block, depth + 1);
+          parts.push(k + ': { ' + sub + ' }');
+        } else if (inp.block && blocksMap[inp.block]) {
+          parts.push(k + '=(' + serializeBlockNode(blocksMap, inp.block, depth + 1) + ')');
+        }
+      });
+    }
+    return parts.join(' ');
+  }
+
+  function serializeChain(blocksMap, startId, depth) {
+    var out = [];
+    var curr = startId;
+    var guard = 0;
+    while (curr && blocksMap[curr] && guard < 40) {
+      out.push(serializeBlockNode(blocksMap, curr, depth));
+      curr = blocksMap[curr].next;
+      guard++;
+    }
+    return out.join(' -> ');
+  }
+
+  function extractSpriteContext(spriteName) {
+    var target = getTargetByName(spriteName);
+    if (!target) return null;
+
+    var blocksMap = (target.blocks && target.blocks._blocks) ? target.blocks._blocks : {};
+    var blockIds = Object.keys(blocksMap);
+    var scripts = [];
+    var opcodesSet = {};
+
+    blockIds.forEach(function (id) {
+      var b = blocksMap[id];
+      if (!b) return;
+      if (b.opcode) opcodesSet[b.opcode] = true;
+      if (b.topLevel) {
+        scripts.push({
+          id: id,
+          code: serializeChain(blocksMap, id, 0)
+        });
+      }
+    });
+
+    var variables = [];
+    var lists = [];
+    if (target.variables) {
+      Object.values(target.variables).forEach(function (v) {
+        if (v.isList) {
+          lists.push({ name: v.name, length: Array.isArray(v.value) ? v.value.length : 0, preview: Array.isArray(v.value) ? v.value.slice(0, 8) : [] });
+        } else {
+          variables.push({ name: v.name, value: v.value });
+        }
+      });
+    }
+
+    var costumes = [];
+    if (target.sprite && target.sprite.costumes) {
+      target.sprite.costumes.forEach(function (c, idx) {
+        costumes.push({ index: idx, name: c.name, format: c.dataFormat });
+      });
+    }
+
+    var sounds = [];
+    if (target.sprite && target.sprite.sounds) {
+      target.sprite.sounds.forEach(function (s) { sounds.push(s.name); });
+    }
+
+    return {
+      id: target.id,
+      name: target.getName ? target.getName() : target.sprite.name,
+      isStage: !!target.isStage,
+      x: target.x,
+      y: target.y,
+      direction: target.direction,
+      size: target.size,
+      visible: target.visible,
+      currentCostume: target.currentCostume,
+      blockCount: blockIds.length,
+      opcodes: Object.keys(opcodesSet),
+      scripts: scripts,
+      variables: variables,
+      lists: lists,
+      costumes: costumes,
+      sounds: sounds
+    };
+  }
+
+  function getAllSpritesData() {
+    if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) return [];
     var results = [];
     var targets = Scratch.vm.runtime.targets;
     for (var i = 0; i < targets.length; i++) {
       var target = targets[i];
-      if (target.sprite) {
-        var blocks = {};
-        if (target.blocks && target.blocks._blocks) {
-          Object.keys(target.blocks._blocks).forEach(function (opcode) { blocks[opcode] = true; });
-        }
-        var variables = [];
-        var lists = [];
-        if (target.variables) {
-          Object.values(target.variables).forEach(function (v) {
-            if (v.isList) lists.push(v.name);
-            else variables.push(v.name);
-          });
-        }
-        var costumes = [];
-        if (target.sprite.costumes) {
-          target.sprite.costumes.forEach(function (c) { costumes.push(c.name); });
-        }
-        results.push({
-          name: target.sprite.name,
-          isStage: target.isStage,
-          blocks: Object.keys(blocks),
-          variables: variables,
-          lists: lists,
-          costumes: costumes
+      if (!target.isOriginal || !target.sprite) continue;
+      var blocksMap = (target.blocks && target.blocks._blocks) ? target.blocks._blocks : {};
+      var blockCount = Object.keys(blocksMap).length;
+      var variables = [];
+      var lists = [];
+      if (target.variables) {
+        Object.values(target.variables).forEach(function (v) {
+          if (v.isList) lists.push(v.name);
+          else variables.push(v.name);
         });
       }
+      var costumes = [];
+      if (target.sprite.costumes) {
+        target.sprite.costumes.forEach(function (c) { costumes.push(c.name); });
+      }
+      results.push({
+        id: target.id,
+        name: target.getName ? target.getName() : target.sprite.name,
+        isStage: !!target.isStage,
+        blockCount: blockCount,
+        variables: variables,
+        lists: lists,
+        costumes: costumes
+      });
     }
     return results;
   }
 
   function formatSpriteDataForAI(spriteData) {
     if (!spriteData) return '';
-    var md = '### Sprite: ' + spriteData.name + (spriteData.isStage ? ' (Stage)' : '') + '\n\n';
-    if (spriteData.blocks.length) {
-      md += '**Blocks:** ' + spriteData.blocks.slice(0, 20).join(', ');
-      if (spriteData.blocks.length > 20) md += ' ... (+' + (spriteData.blocks.length - 20) + ' more)';
-      md += '\n\n';
+    var md = '### Sprite: ' + spriteData.name + (spriteData.isStage ? ' (Stage)' : '') + '\n';
+    if (!spriteData.isStage) {
+      md += '- **Props:** x=' + Math.round(spriteData.x) + ', y=' + Math.round(spriteData.y) + ', size=' + spriteData.size + ', dir=' + Math.round(spriteData.direction) + ', visible=' + spriteData.visible + '\n';
     }
-    if (spriteData.variables.length) md += '**Variables:** ' + spriteData.variables.join(', ') + '\n\n';
-    if (spriteData.lists.length) md += '**Lists:** ' + spriteData.lists.join(', ') + '\n\n';
-    if (spriteData.costumes.length) md += '**Costumes:** ' + spriteData.costumes.slice(0, 15).join(', ') + (spriteData.costumes.length > 15 ? ' ...' : '') + '\n\n';
-    if (spriteData.sounds && spriteData.sounds.length) md += '**Sounds:** ' + spriteData.sounds.slice(0, 10).join(', ') + '\n\n';
-    return md;
+    md += '- **Blocks:** ' + spriteData.blockCount + ' total\n';
+    if (spriteData.scripts.length) {
+      md += '- **Scripts:**\n';
+      spriteData.scripts.slice(0, 15).forEach(function (sc) {
+        md += '  - `[' + sc.id + ']` ' + sc.code + '\n';
+      });
+    }
+    if (spriteData.variables.length) {
+      md += '- **Variables:** ' + spriteData.variables.map(function (v) { return v.name + '=' + JSON.stringify(v.value); }).join(', ') + '\n';
+    }
+    if (spriteData.lists.length) {
+      md += '- **Lists:** ' + spriteData.lists.map(function (l) { return l.name + ' (' + l.length + ' items)'; }).join(', ') + '\n';
+    }
+    if (spriteData.costumes.length) {
+      md += '- **Costumes:** ' + spriteData.costumes.map(function (c) { return c.name + '.' + c.format; }).join(', ') + '\n';
+    }
+    return md + '\n';
   }
 
   function formatAllSpritesForAI(allSprites) {
@@ -537,23 +1016,21 @@ en: {
     var md = '## Project Sprites Overview\n\n';
     allSprites.forEach(function (s) {
       md += '### ' + s.name + (s.isStage ? ' (Stage)' : '') + '\n';
-      if (s.blocks.length) md += '- **Blocks:** ' + s.blocks.slice(0, 10).join(', ') + (s.blocks.length > 10 ? ' ...' : '') + '\n';
+      md += '- **Blocks:** ' + s.blockCount + '\n';
       if (s.variables.length) md += '- **Variables:** ' + s.variables.join(', ') + '\n';
       if (s.lists.length) md += '- **Lists:** ' + s.lists.join(', ') + '\n';
-      if (s.costumes.length) md += '- **Costumes:** ' + s.costumes.slice(0, 8).join(', ') + (s.costumes.length > 8 ? ' ...' : '') + '\n';
+      if (s.costumes.length) md += '- **Costumes:** ' + s.costumes.slice(0, 10).join(', ') + (s.costumes.length > 10 ? ' ...' : '') + '\n';
       md += '\n';
     });
     return md;
   }
 
-  // Parse @sprite_name from user input
   function parseSpriteReferences(text) {
-    var matches = text.match(/@([\p{L}\p{N}_]+)/gu);
+    var matches = text.match(/@([\p{L}\p{N}_-]+)/gu);
     if (!matches) return [];
     var names = matches.map(function (m) { return m.slice(1); });
-    // Add to multi-select
     names.forEach(function (name) {
-      if (selectedSpriteNames.indexOf(name) === -1) {
+      if (getTargetByName(name) && selectedSpriteNames.indexOf(name) === -1) {
         selectedSpriteNames.push(name);
       }
     });
@@ -561,13 +1038,13 @@ en: {
   }
 
   // ==========================================
-  // 6b. MENTION AUTOCOMPLETE
+  // 8. MENTION AUTOCOMPLETE & MULTI-SELECT
   // ==========================================
   function getMentionSprites(filter) {
     var sprites = getAllSpritesData();
     if (filter) {
       var f = filter.toLowerCase();
-      sprites = sprites.filter(function (s) { return s.name.toLowerCase().indexOf(f) === 0; });
+      sprites = sprites.filter(function (s) { return s.name.toLowerCase().indexOf(f) !== -1; });
     }
     return sprites;
   }
@@ -583,8 +1060,8 @@ en: {
     mentionDropdown.id = 'beabea-mention-dropdown';
 
     var rect = inputEl.getBoundingClientRect();
-    mentionDropdown.style.top = (rect.bottom + window.scrollY + 4) + 'px';
-    mentionDropdown.style.left = (rect.left + window.scrollX) + 'px';
+    mentionDropdown.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
+    mentionDropdown.style.left = rect.left + 'px';
 
     mentionSprites.forEach(function (sprite, idx) {
       var item = document.createElement('div');
@@ -595,18 +1072,12 @@ en: {
         '<div class="sprite-icon">' + ICONS.sprite + '</div>' +
         '<span class="sprite-name">' + escHtml(sprite.name) + '</span>' +
         '<span class="sprite-type">' + (sprite.isStage ? 'Stage' : 'Sprite') + '</span>';
-      item.onclick = function () {
+      item.onmousedown = function (ev) {
+        ev.preventDefault();
         selectMentionItem(inputEl, sprite.name);
       };
       mentionDropdown.appendChild(item);
     });
-
-    if (!mentionSprites.length) {
-      var empty = document.createElement('div');
-      empty.className = 'bb-mention-empty';
-      empty.textContent = 'Không tìm thấy sprite';
-      mentionDropdown.appendChild(empty);
-    }
 
     document.body.appendChild(mentionDropdown);
     mentionActive = true;
@@ -625,9 +1096,9 @@ en: {
 
   function cleanupMentionDropdown() {
     hideMentionDropdown();
+    hideMultiSpriteDropdown();
   }
 
-  // Multi-sprite selector dropdown
   var multiSpriteDropdown = null;
   function showMultiSpriteSelector(contentEl) {
     if (multiSpriteDropdown) {
@@ -641,9 +1112,10 @@ en: {
     multiSpriteDropdown.className = 'bb-multi-sprite-dropdown';
     multiSpriteDropdown.id = 'beabea-multi-sprite-dropdown';
 
-    var rect = contentEl.querySelector('#multiSelectBtn').getBoundingClientRect();
-    multiSpriteDropdown.style.top = (rect.bottom + window.scrollY + 4) + 'px';
-    multiSpriteDropdown.style.left = (rect.left + window.scrollX) + 'px';
+    var btn = contentEl.querySelector('#multiSelectBtn');
+    var rect = btn ? btn.getBoundingClientRect() : { bottom: 100, right: 100 };
+    multiSpriteDropdown.style.top = (rect.bottom + 4) + 'px';
+    multiSpriteDropdown.style.right = Math.max(12, window.innerWidth - rect.right) + 'px';
 
     sprites.forEach(function (sprite) {
       var isSelected = selectedSpriteNames.indexOf(sprite.name) !== -1;
@@ -655,24 +1127,19 @@ en: {
         '<span class="sprite-name">' + escHtml(sprite.name) + '</span>' +
         '<span class="sprite-type">' + (sprite.isStage ? 'Stage' : 'Sprite') + '</span>' +
         '<span class="sprite-check">' + (isSelected ? ICONS.check : '') + '</span>';
-      item.onclick = function () {
-        toggleSpriteSelection(sprite.name);
-      };
+      item.onclick = function () { toggleSpriteSelection(sprite.name); };
       multiSpriteDropdown.appendChild(item);
     });
 
-    // Add "Select All" / "Clear All" buttons
     var actionsDiv = document.createElement('div');
     actionsDiv.className = 'bb-multi-sprite-actions';
-    actionsDiv.style.cssText = 'display:flex;gap:8px;padding:8px;border-top:1px solid var(--bb-line)';
     actionsDiv.innerHTML =
       '<button class="bb-btn bb-btn-secondary" id="selectAllBtn" style="flex:1;font-size:11px;padding:6px">Chọn tất cả</button>' +
-      '<button class="bb-btn bb-btn-secondary" id="clearAllBtn" style="flex:1;font-size:11px;padding:6px">Bỏ chọn tất cả</button>';
+      '<button class="bb-btn bb-btn-secondary" id="clearAllBtn" style="flex:1;font-size:11px;padding:6px">Bỏ chọn</button>';
     multiSpriteDropdown.appendChild(actionsDiv);
 
     document.body.appendChild(multiSpriteDropdown);
 
-    // Bind action buttons
     var selectAllBtn = multiSpriteDropdown.querySelector('#selectAllBtn');
     var clearAllBtn = multiSpriteDropdown.querySelector('#clearAllBtn');
     if (selectAllBtn) selectAllBtn.onclick = function () { selectAllSprites(); };
@@ -688,42 +1155,30 @@ en: {
 
   function toggleSpriteSelection(spriteName) {
     var idx = selectedSpriteNames.indexOf(spriteName);
-    if (idx === -1) {
-      selectedSpriteNames.push(spriteName);
-    } else {
-      selectedSpriteNames.splice(idx, 1);
-    }
-    // Also update single selection for backward compatibility
-    if (selectedSpriteNames.length === 1) {
-      selectedSpriteName = selectedSpriteNames[0];
-    } else {
-      selectedSpriteName = null;
-    }
+    if (idx === -1) selectedSpriteNames.push(spriteName);
+    else selectedSpriteNames.splice(idx, 1);
+    selectedSpriteName = selectedSpriteNames.length === 1 ? selectedSpriteNames[0] : null;
     if (beabeaWindow) {
       var contentEl = beabeaWindow.getContentElement();
       if (contentEl) updateContextPane(contentEl);
     }
-    showMultiSpriteSelector(beabeaWindow.getContentElement()); // Refresh dropdown
+    hideMultiSpriteDropdown();
+    if (beabeaWindow && beabeaWindow.getContentElement()) {
+      showMultiSpriteSelector(beabeaWindow.getContentElement());
+    }
   }
 
   function selectAllSprites() {
-    var sprites = getAllSpritesData();
-    selectedSpriteNames = sprites.map(function (s) { return s.name; });
+    selectedSpriteNames = getAllSpritesData().map(function (s) { return s.name; });
     selectedSpriteName = null;
-    if (beabeaWindow) {
-      var contentEl = beabeaWindow.getContentElement();
-      if (contentEl) updateContextPane(contentEl);
-    }
+    if (beabeaWindow && beabeaWindow.getContentElement()) updateContextPane(beabeaWindow.getContentElement());
     hideMultiSpriteDropdown();
   }
 
   function clearAllSprites() {
     selectedSpriteNames = [];
     selectedSpriteName = null;
-    if (beabeaWindow) {
-      var contentEl = beabeaWindow.getContentElement();
-      if (contentEl) updateContextPane(contentEl);
-    }
+    if (beabeaWindow && beabeaWindow.getContentElement()) updateContextPane(beabeaWindow.getContentElement());
     hideMultiSpriteDropdown();
   }
 
@@ -732,100 +1187,78 @@ en: {
     var pos = inputEl.selectionStart;
     var before = val.slice(0, pos);
     var after = val.slice(pos);
-    var match = before.match(/@(\w*)$/);
+    var match = before.match(/@([\p{L}\p{N}_-]*)$/u);
     if (match) {
       var start = pos - match[0].length;
       inputEl.value = val.slice(0, start) + '@' + spriteName + ' ' + after;
       inputEl.selectionStart = inputEl.selectionEnd = start + spriteName.length + 2;
     }
-    // Add to multi-select
-    if (selectedSpriteNames.indexOf(spriteName) === -1) {
-      selectedSpriteNames.push(spriteName);
-    }
+    if (selectedSpriteNames.indexOf(spriteName) === -1) selectedSpriteNames.push(spriteName);
     selectedSpriteName = spriteName;
-    if (beabeaWindow) {
-      var contentEl = beabeaWindow.getContentElement();
-      if (contentEl) updateContextPane(contentEl);
-    }
+    if (beabeaWindow && beabeaWindow.getContentElement()) updateContextPane(beabeaWindow.getContentElement());
     hideMentionDropdown();
     inputEl.focus();
   }
 
   function handleMentionKeydown(inputEl, e) {
-    if (!mentionActive || !mentionDropdown) return;
+    if (!mentionActive || !mentionDropdown) return false;
     var items = mentionDropdown.querySelectorAll('.bb-mention-item');
-    if (!items.length) return;
+    if (!items.length) return false;
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      mentionIndex = Math.min(mentionIndex + 1, items.length - 1);
+      mentionIndex = (mentionIndex + 1) % items.length;
       updateMentionSelection(items);
+      return true;
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      mentionIndex = Math.max(mentionIndex - 1, 0);
+      mentionIndex = (mentionIndex - 1 + items.length) % items.length;
       updateMentionSelection(items);
+      return true;
     } else if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       if (mentionIndex >= 0 && items[mentionIndex]) {
         selectMentionItem(inputEl, items[mentionIndex].dataset.name);
       }
+      return true;
     } else if (e.key === 'Escape') {
       e.preventDefault();
       hideMentionDropdown();
+      return true;
     }
+    return false;
   }
 
   function updateMentionSelection(items) {
-    items.forEach(function (item, idx) {
-      item.classList.toggle('selected', idx === mentionIndex);
-    });
-    if (items[mentionIndex]) {
-      items[mentionIndex].scrollIntoView({ block: 'nearest' });
-    }
+    items.forEach(function (item, idx) { item.classList.toggle('selected', idx === mentionIndex); });
+    if (items[mentionIndex]) items[mentionIndex].scrollIntoView({ block: 'nearest' });
   }
 
   function setupMentionAutocomplete(inputEl) {
     inputEl.addEventListener('input', function (e) {
       var pos = e.target.selectionStart;
       var text = e.target.value.slice(0, pos);
-      var match = text.match(/@([\p{L}\p{N}_]*)$/u);
-      if (match && (pos === e.target.value.length || e.target.value.charAt(pos) === ' ')) {
-        showMentionDropdown(e.target, match[1]);
-      } else {
-        hideMentionDropdown();
-      }
+      var match = text.match(/@([\p{L}\p{N}_-]*)$/u);
+      if (match) showMentionDropdown(e.target, match[1]);
+      else hideMentionDropdown();
     });
-
-    inputEl.addEventListener('keydown', function (e) {
-      handleMentionKeydown(e.target, e);
-    });
-
     inputEl.addEventListener('blur', function () {
       setTimeout(hideMentionDropdown, 150);
-    });
-
-    inputEl.addEventListener('focus', function (e) {
-      var pos = e.target.selectionStart;
-      var text = e.target.value.slice(0, pos);
-      var match = text.match(/@([\p{L}\p{N}_]*)$/u);
-      if (match) {
-        showMentionDropdown(e.target, match[1]);
-      }
     });
   }
 
   // ==========================================
-  // 6c. AGENT ACTIONS - READ/WRITE PROJECT STATE
+  // 9. AGENT ACTIONS (FULL CODE & COSTUME PERMISSIONS)
   // ==========================================
-  function getTargetByName(spriteName) {
-    if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) return null;
-    var targets = Scratch.vm.runtime.targets;
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i].sprite && targets[i].sprite.name === spriteName) {
-        return targets[i];
-      }
+  function resolveTarget(args) {
+    var spriteName = (args && args.sprite_name) || selectedSpriteName;
+    if (!spriteName && Scratch.vm && Scratch.vm.editingTarget) {
+      spriteName = Scratch.vm.editingTarget.getName ? Scratch.vm.editingTarget.getName() : Scratch.vm.editingTarget.sprite.name;
     }
-    return null;
+    if (!spriteName) return { error: 'No sprite specified. Please provide sprite_name.' };
+    var target = getTargetByName(spriteName);
+    if (!target) return { error: 'Sprite not found: ' + spriteName };
+    return { target: target, spriteName: target.getName ? target.getName() : target.sprite.name };
   }
 
   function getVariable(target, name) {
@@ -846,163 +1279,479 @@ en: {
     return null;
   }
 
+  function renderCanvasCommandsToPNG(width, height, commands) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.min(960, Number(width) || 100));
+        canvas.height = Math.max(1, Math.min(720, Number(height) || 100));
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('Canvas 2D context unavailable'));
+
+        (commands || []).forEach(function (cmd) {
+          if (!cmd || !cmd.op) return;
+          ctx.save();
+          if (cmd.alpha !== undefined) ctx.globalAlpha = Number(cmd.alpha);
+          if (cmd.fill) ctx.fillStyle = cmd.fill;
+          if (cmd.stroke) ctx.strokeStyle = cmd.stroke;
+          if (cmd.lineWidth !== undefined) ctx.lineWidth = Number(cmd.lineWidth);
+          if (cmd.font) ctx.font = cmd.font;
+
+          if (cmd.op === 'bg' || cmd.op === 'clear') {
+            if (cmd.fill) {
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+          } else if (cmd.op === 'rect') {
+            if (cmd.fill) ctx.fillRect(cmd.x || 0, cmd.y || 0, cmd.w || 20, cmd.h || 20);
+            if (cmd.stroke) ctx.strokeRect(cmd.x || 0, cmd.y || 0, cmd.w || 20, cmd.h || 20);
+          } else if (cmd.op === 'circle') {
+            ctx.beginPath();
+            ctx.arc(cmd.x || 0, cmd.y || 0, cmd.r || 10, 0, Math.PI * 2);
+            if (cmd.fill) ctx.fill();
+            if (cmd.stroke) ctx.stroke();
+          } else if (cmd.op === 'ellipse') {
+            ctx.beginPath();
+            ctx.ellipse(cmd.x || 0, cmd.y || 0, cmd.rx || 20, cmd.ry || 10, cmd.rot || 0, 0, Math.PI * 2);
+            if (cmd.fill) ctx.fill();
+            if (cmd.stroke) ctx.stroke();
+          } else if (cmd.op === 'line') {
+            ctx.beginPath();
+            ctx.moveTo(cmd.x1 || 0, cmd.y1 || 0);
+            ctx.lineTo(cmd.x2 || 0, cmd.y2 || 0);
+            ctx.stroke();
+          } else if (cmd.op === 'polygon' && Array.isArray(cmd.points) && cmd.points.length) {
+            ctx.beginPath();
+            ctx.moveTo(cmd.points[0][0], cmd.points[0][1]);
+            for (var p = 1; p < cmd.points.length; p++) {
+              ctx.lineTo(cmd.points[p][0], cmd.points[p][1]);
+            }
+            ctx.closePath();
+            if (cmd.fill) ctx.fill();
+            if (cmd.stroke) ctx.stroke();
+          } else if (cmd.op === 'text') {
+            if (cmd.align) ctx.textAlign = cmd.align;
+            if (cmd.fill) ctx.fillText(String(cmd.text || ''), cmd.x || 0, cmd.y || 20);
+            if (cmd.stroke) ctx.strokeText(String(cmd.text || ''), cmd.x || 0, cmd.y || 20);
+          }
+          ctx.restore();
+        });
+
+        canvas.toBlob(function (blob) {
+          if (!blob) return reject(new Error('Failed to encode PNG'));
+          blob.arrayBuffer().then(function (buf) {
+            resolve(new Uint8Array(buf));
+          }).catch(reject);
+        }, 'image/png');
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  function encodeUTF8(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var utf8 = unescape(encodeURIComponent(str));
+    var arr = new Uint8Array(utf8.length);
+    for (var i = 0; i < utf8.length; i++) arr[i] = utf8.charCodeAt(i);
+    return arr;
+  }
+
   var AGENT_ACTIONS = {
+    list_sprites: function () {
+      var sprites = getAllSpritesData();
+      return { success: true, sprites: sprites };
+    },
+
     get_sprite_data: function (args) {
-      var spriteName = args.sprite_name || selectedSpriteName;
-      if (!spriteName) return { error: 'No sprite specified. Use @sprite_name or provide sprite_name argument.' };
-      var ctx = extractSpriteContext(spriteName);
-      if (!ctx) return { error: 'Sprite not found: ' + spriteName };
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var ctx = extractSpriteContext(res.spriteName);
+      if (!ctx) return { error: 'Sprite not found: ' + res.spriteName };
       return { success: true, data: ctx };
     },
 
-    set_variable: function (args) {
-      var spriteName = args.sprite_name || selectedSpriteName;
-      if (!spriteName) return { error: 'No sprite specified.' };
-      var target = getTargetByName(spriteName);
-      if (!target) return { error: 'Sprite not found: ' + spriteName };
-      var variable = getVariable(target, args.name);
-      if (!variable) return { error: 'Variable not found: ' + args.name };
-      variable.value = args.value;
-      target.variables[variable.id] = variable;
-      // Notify VM of variable change
-      if (Scratch.vm && Scratch.vm.runtime) {
-        Scratch.vm.runtime.emit('variableChange', { targetId: target.id, name: args.name, value: args.value });
-        Scratch.vm.runtime.requestRedraw();
+    select_sprite: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      if (Scratch.vm && Scratch.vm.setEditingTarget) {
+        Scratch.vm.setEditingTarget(res.target.id);
       }
-      return { success: true, message: 'Set ' + spriteName + '.' + args.name + ' = ' + args.value };
+      selectedSpriteName = res.spriteName;
+      showActionToast('Đã chọn Sprite', res.spriteName, 'info');
+      return { success: true, message: 'Selected sprite: ' + res.spriteName };
     },
 
-    set_list: function (args) {
-      var spriteName = args.sprite_name || selectedSpriteName;
-      if (!spriteName) return { error: 'No sprite specified.' };
-      var target = getTargetByName(spriteName);
-      if (!target) return { error: 'Sprite not found: ' + spriteName };
-      var list = getList(target, args.name);
-      if (!list) return { error: 'List not found: ' + args.name };
-      
-      if (!Array.isArray(args.value)) {
-        return { error: 'CRITICAL: "value" argument must be a JSON Array. Prevented engine crash.' };
+    add_blocks_xml: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var rawXml = String((args && args.xml) || '').trim();
+      if (!rawXml) return { error: 'Missing xml argument' };
+
+      var sb = getScratchBlocks();
+      if (!sb || !sb.Xml || !sb.getMainWorkspace) {
+        return { error: 'ScratchBlocks workspace is not available. Switch to the Code tab first.' };
       }
-      
-      list.value = args.value;
-      target.variables[list.id] = list;
-      // Notify VM of list change
-      if (Scratch.vm && Scratch.vm.runtime) {
-        Scratch.vm.runtime.emit('listChange', { targetId: target.id, name: args.name, value: args.value });
-        Scratch.vm.runtime.requestRedraw();
+
+      // Focus target sprite so user can watch and domToWorkspace targets the right sprite
+      if (Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.id !== res.target.id) {
+        Scratch.vm.setEditingTarget(res.target.id);
       }
-      return { success: true, message: 'Updated list ' + spriteName + '.' + args.name + ' (' + args.value.length + ' items)' };
+
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          try {
+            var ws = sb.getMainWorkspace();
+            if (!ws) return resolve({ error: 'Main workspace not active. Open the Code tab.' });
+
+            var inner = rawXml.replace(/^<xml[^>]*>/i, '').replace(/<\/xml>$/i, '').trim();
+            var wrapped = '<xml xmlns="http://www.w3.org/1999/xhtml">' + inner + '</xml>';
+            var dom = sb.Xml.textToDom(wrapped);
+
+            // Auto-position top-level blocks so they don't stack on top of each other
+            var existingCount = Object.keys(res.target.blocks && res.target.blocks._blocks || {}).length;
+            var baseX = args.x !== undefined ? Number(args.x) : (40 + (existingCount % 3) * 40);
+            var baseY = args.y !== undefined ? Number(args.y) : (40 + Math.floor(existingCount / 3) * 120);
+            for (var c = 0; c < dom.children.length; c++) {
+              var child = dom.children[c];
+              if (child.tagName && child.tagName.toLowerCase() === 'block') {
+                if (!child.getAttribute('x')) child.setAttribute('x', String(baseX));
+                if (!child.getAttribute('y')) child.setAttribute('y', String(baseY + c * 140));
+              }
+            }
+
+            var newIds = sb.Xml.domToWorkspace(dom, ws) || [];
+            if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) {
+              Scratch.vm.emitWorkspaceUpdate();
+            }
+
+            highlightBlocks(newIds);
+            showActionToast('✨ Đã thêm khối lệnh', res.spriteName + ' (+' + newIds.length + ' blocks)', 'success');
+            resolve({
+              success: true,
+              message: 'Added ' + newIds.length + ' block(s) to ' + res.spriteName,
+              blockIds: newIds
+            });
+          } catch (e) {
+            resolve({ error: 'XML/Block error: ' + e.message });
+          }
+        }, 60);
+      });
+    },
+
+    delete_block: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var blockId = args && args.block_id;
+      if (!blockId) return { error: 'Missing block_id argument' };
+
+      if (Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.id !== res.target.id) {
+        Scratch.vm.setEditingTarget(res.target.id);
+      }
+
+      var sb = getScratchBlocks();
+      var ws = sb && sb.getMainWorkspace ? sb.getMainWorkspace() : null;
+      if (ws) {
+        var b = ws.getBlockById(blockId);
+        if (b) {
+          b.dispose(false, true);
+          showActionToast('🗑 Đã xóa khối lệnh', res.spriteName + ' (' + blockId + ')', 'info');
+          return { success: true, message: 'Deleted block ' + blockId + ' from ' + res.spriteName };
+        }
+      }
+      if (res.target.blocks && res.target.blocks._blocks && res.target.blocks._blocks[blockId]) {
+        res.target.blocks.deleteBlock(blockId);
+        if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+        return { success: true, message: 'Deleted block ' + blockId + ' from ' + res.spriteName };
+      }
+      return { error: 'Block not found: ' + blockId };
+    },
+
+    clear_sprite_scripts: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      if (res.target.blocks && res.target.blocks.deleteAllBlocks) {
+        res.target.blocks.deleteAllBlocks();
+        if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+        showActionToast('🧹 Đã dọn script', res.spriteName, 'info');
+        return { success: true, message: 'Cleared all scripts on ' + res.spriteName };
+      }
+      return { error: 'Cannot clear blocks on ' + res.spriteName };
+    },
+
+    draw_costume: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var vm = Scratch.vm;
+      var storage = vm && vm.runtime && vm.runtime.storage;
+      if (!storage || !vm.addCostume) return { error: 'VM storage / addCostume not available' };
+
+      var costumeName = String((args && args.costume_name) || 'BeaBeaArt_' + Math.floor(Math.random() * 1000));
+      if (Scratch.vm && Scratch.vm.setEditingTarget) {
+        Scratch.vm.setEditingTarget(res.target.id);
+      }
+
+      if (args && args.svg) {
+        var svgStr = String(args.svg).trim();
+        if (svgStr.indexOf('<svg') === -1) {
+          return { error: 'Invalid SVG string (must contain <svg ...>)' };
+        }
+        var bytes = encodeUTF8(svgStr);
+        var asset = storage.createAsset(storage.AssetType.ImageVector, storage.DataFormat.SVG, bytes, null, true);
+        var vmCostume = {
+          name: costumeName,
+          dataFormat: storage.DataFormat.SVG,
+          asset: asset,
+          md5: asset.assetId + '.' + storage.DataFormat.SVG,
+          assetId: asset.assetId
+        };
+        return vm.addCostume(vmCostume.md5, vmCostume, res.target.id).then(function () {
+          var costumes = res.target.getCostumes ? res.target.getCostumes() : res.target.sprite.costumes;
+          if (costumes && costumes.length) res.target.setCostume(costumes.length - 1);
+          if (vm.emitTargetsUpdate) vm.emitTargetsUpdate();
+          if (vm.runtime.requestRedraw) vm.runtime.requestRedraw();
+          highlightStage();
+          showActionToast('🎨 Đã vẽ Costume SVG', res.spriteName + ' → "' + costumeName + '"', 'success');
+          return { success: true, message: 'Drew SVG costume "' + costumeName + '" on ' + res.spriteName };
+        });
+      }
+
+      if (args && Array.isArray(args.commands)) {
+        return renderCanvasCommandsToPNG(args.width || 100, args.height || 100, args.commands).then(function (pngBytes) {
+          var asset = storage.createAsset(storage.AssetType.ImageBitmap, storage.DataFormat.PNG, pngBytes, null, true);
+          var vmCostume = {
+            name: costumeName,
+            dataFormat: storage.DataFormat.PNG,
+            asset: asset,
+            md5: asset.assetId + '.' + storage.DataFormat.PNG,
+            assetId: asset.assetId,
+            bitmapResolution: 1,
+            rotationCenterX: (Number(args.width) || 100) / 2,
+            rotationCenterY: (Number(args.height) || 100) / 2
+          };
+          return vm.addCostume(vmCostume.md5, vmCostume, res.target.id).then(function () {
+            var costumes = res.target.getCostumes ? res.target.getCostumes() : res.target.sprite.costumes;
+            if (costumes && costumes.length) res.target.setCostume(costumes.length - 1);
+            if (vm.emitTargetsUpdate) vm.emitTargetsUpdate();
+            if (vm.runtime.requestRedraw) vm.runtime.requestRedraw();
+            highlightStage();
+            showActionToast('🎨 Đã vẽ Costume PNG', res.spriteName + ' → "' + costumeName + '"', 'success');
+            return { success: true, message: 'Drew PNG costume "' + costumeName + '" on ' + res.spriteName };
+          });
+        });
+      }
+
+      return { error: 'Provide either "svg" string or "commands" array to draw_costume.' };
+    },
+
+    switch_costume: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var c = args && args.costume;
+      if (typeof c === 'number') {
+        res.target.setCostume(c);
+      } else {
+        var idx = res.target.getCostumeIndexByName ? res.target.getCostumeIndexByName(String(c)) : -1;
+        if (idx === -1) return { error: 'Costume not found: ' + c };
+        res.target.setCostume(idx);
+      }
+      if (Scratch.vm && Scratch.vm.runtime) Scratch.vm.runtime.requestRedraw();
+      highlightStage();
+      return { success: true, message: 'Switched ' + res.spriteName + ' costume to ' + c };
+    },
+
+    set_sprite_properties: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var tObj = res.target;
+      if (tObj.isStage) return { error: 'Cannot set position/size/visibility on Stage' };
+      if (args.x !== undefined || args.y !== undefined) {
+        tObj.setXY(args.x !== undefined ? Number(args.x) : tObj.x, args.y !== undefined ? Number(args.y) : tObj.y);
+      }
+      if (args.direction !== undefined) tObj.setDirection(Number(args.direction));
+      if (args.size !== undefined) tObj.setSize(Number(args.size));
+      if (args.visible !== undefined) tObj.setVisible(Boolean(args.visible));
+      if (args.rotationStyle !== undefined) tObj.setRotationStyle(String(args.rotationStyle));
+      if (Scratch.vm && Scratch.vm.emitTargetsUpdate) Scratch.vm.emitTargetsUpdate();
+      if (Scratch.vm && Scratch.vm.runtime) Scratch.vm.runtime.requestRedraw();
+      highlightStage();
+      showActionToast('✨ Cập nhật Sprite', res.spriteName, 'success');
+      return { success: true, message: 'Updated properties on ' + res.spriteName };
+    },
+
+    create_variable: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var name = args && args.name;
+      if (!name) return { error: 'Missing variable name' };
+      var scopeTarget = args.is_global ? Scratch.vm.runtime.getTargetForStage() : res.target;
+      var existing = getVariable(scopeTarget, name);
+      if (existing) {
+        if (args.value !== undefined) existing.value = args.value;
+        return { success: true, message: 'Variable "' + name + '" already exists (updated value)' };
+      }
+      var id = 'bb_var_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      scopeTarget.createVariable(id, name, '', false);
+      if (args.value !== undefined && scopeTarget.variables[id]) {
+        scopeTarget.variables[id].value = args.value;
+      }
+      if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+      showActionToast('✨ Tạo biến mới', name + (args.is_global ? ' (Global)' : ' (' + res.spriteName + ')'), 'success');
+      return { success: true, message: 'Created variable "' + name + '"' };
+    },
+
+    set_variable: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var variable = getVariable(res.target, args.name) || getVariable(Scratch.vm.runtime.getTargetForStage(), args.name);
+      if (!variable) return { error: 'Variable not found: ' + args.name };
+      variable.value = args.value;
+      if (Scratch.vm && Scratch.vm.runtime) Scratch.vm.runtime.requestRedraw();
+      showActionToast('✨ Cập nhật biến', args.name + ' = ' + args.value, 'success');
+      return { success: true, message: 'Set ' + args.name + ' = ' + args.value };
     },
 
     get_variable: function (args) {
-      var spriteName = args.sprite_name || selectedSpriteName;
-      if (!spriteName) return { error: 'No sprite specified.' };
-      var target = getTargetByName(spriteName);
-      if (!target) return { error: 'Sprite not found: ' + spriteName };
-      var variable = getVariable(target, args.name);
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var variable = getVariable(res.target, args.name) || getVariable(Scratch.vm.runtime.getTargetForStage(), args.name);
       if (!variable) return { error: 'Variable not found: ' + args.name };
       return { success: true, value: variable.value };
     },
 
+    create_list: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var name = args && args.name;
+      if (!name) return { error: 'Missing list name' };
+      var scopeTarget = args.is_global ? Scratch.vm.runtime.getTargetForStage() : res.target;
+      var existing = getList(scopeTarget, name);
+      if (existing) return { success: true, message: 'List "' + name + '" already exists' };
+      var id = 'bb_list_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      scopeTarget.createVariable(id, name, 'list', false);
+      if (Array.isArray(args.value) && scopeTarget.variables[id]) {
+        scopeTarget.variables[id].value = args.value;
+      }
+      if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+      showActionToast('✨ Tạo List mới', name, 'success');
+      return { success: true, message: 'Created list "' + name + '"' };
+    },
+
+    set_list: function (args) {
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var list = getList(res.target, args.name) || getList(Scratch.vm.runtime.getTargetForStage(), args.name);
+      if (!list) return { error: 'List not found: ' + args.name };
+      if (!Array.isArray(args.value)) return { error: '"value" must be a JSON Array.' };
+      list.value = args.value;
+      if (Scratch.vm && Scratch.vm.runtime) Scratch.vm.runtime.requestRedraw();
+      showActionToast('✨ Cập nhật List', args.name + ' (' + args.value.length + ' items)', 'success');
+      return { success: true, message: 'Updated list ' + args.name + ' (' + args.value.length + ' items)' };
+    },
+
     get_list: function (args) {
-      var spriteName = args.sprite_name || selectedSpriteName;
-      if (!spriteName) return { error: 'No sprite specified.' };
-      var target = getTargetByName(spriteName);
-      if (!target) return { error: 'Sprite not found: ' + spriteName };
-      var list = getList(target, args.name);
+      var res = resolveTarget(args);
+      if (res.error) return { error: res.error };
+      var list = getList(res.target, args.name) || getList(Scratch.vm.runtime.getTargetForStage(), args.name);
       if (!list) return { error: 'List not found: ' + args.name };
       return { success: true, value: list.value };
     },
 
-    run_script: function (args) {
-      // Execute a simple script by creating blocks programmatically
-      // This is a simplified version - in practice would need more complex block creation
-      var spriteName = args.sprite_name || selectedSpriteName;
-      if (!spriteName) return { error: 'No sprite specified.' };
-      var target = getTargetByName(spriteName);
-      if (!target) return { error: 'Sprite not found: ' + spriteName };
-      
-      // For now, return info about what would be run
-      return { 
-        success: true, 
-        message: 'Script execution requested for ' + spriteName + '. Blocks: ' + JSON.stringify(args.blocks || []) 
-      };
+    run_project: function () {
+      if (Scratch.vm && Scratch.vm.greenFlag) {
+        Scratch.vm.greenFlag();
+        highlightStage();
+        showActionToast('▶ Chạy dự án', 'Green Flag', 'success');
+        return { success: true, message: 'Started project (green flag)' };
+      }
+      return { error: 'VM greenFlag unavailable' };
     },
 
-    list_sprites: function (args) {
-      var sprites = getAllSpritesData();
-      return { success: true, sprites: sprites.map(function (s) { return s.name; }) };
+    stop_project: function () {
+      if (Scratch.vm && Scratch.vm.stopAll) {
+        Scratch.vm.stopAll();
+        showActionToast('⏹ Đã dừng dự án', 'Stop All', 'info');
+        return { success: true, message: 'Stopped all scripts' };
+      }
+      return { error: 'VM stopAll unavailable' };
     }
+  };
+
+  var READ_ONLY_ACTIONS = {
+    list_sprites: true,
+    get_sprite_data: true,
+    get_variable: true,
+    get_list: true
   };
 
   function executeAction(action) {
     var handler = AGENT_ACTIONS[action.type];
     if (!handler) {
-      return { error: 'Unknown action: ' + action.type };
+      var unknownErr = { error: 'Unknown action: ' + action.type };
+      addAgentLog('error', action.type, action.args && action.args.sprite_name, 'Unknown action', unknownErr.error);
+      return Promise.resolve(unknownErr);
     }
+    var spriteLabel = (action.args && action.args.sprite_name) || selectedSpriteName || '-';
+    updateMiniHudStatus('Đang thực hiện: ' + action.type + ' (' + spriteLabel + ')');
     try {
-      var result = handler(action.args || {});
-      actionHistory.push({ action: action, result: result, timestamp: Date.now() });
-      return result;
+      return Promise.resolve(handler(action.args || {})).then(function (result) {
+        actionHistory.push({ action: action, result: result, timestamp: Date.now() });
+        persistActionHistory();
+        addAgentLog(
+          result && result.success ? 'success' : 'error',
+          action.type,
+          spriteLabel,
+          (result && (result.message || result.error)) || 'Done',
+          JSON.stringify(action.args || {})
+        );
+        return result;
+      }).catch(function (e) {
+        var err = { error: e.message || String(e) };
+        actionHistory.push({ action: action, result: err, timestamp: Date.now() });
+        persistActionHistory();
+        addAgentLog('error', action.type, spriteLabel, err.error, JSON.stringify(action.args || {}));
+        return err;
+      });
     } catch (e) {
-      var err = { error: e.message };
-      actionHistory.push({ action: action, result: err, timestamp: Date.now() });
-      return err;
+      var syncErr = { error: e.message || String(e) };
+      actionHistory.push({ action: action, result: syncErr, timestamp: Date.now() });
+      persistActionHistory();
+      addAgentLog('error', action.type, spriteLabel, syncErr.error, JSON.stringify(action.args || {}));
+      return Promise.resolve(syncErr);
     }
-  }
-
-  function parseActions(text) {
-    var actions = [];
-    var regex = /<action>([\s\S]*?)<\/action>/g;
-    var match;
-    while ((match = regex.exec(text)) !== null) {
-      try {
-        var action = JSON.parse(match[1].trim());
-        if (action && action.type) actions.push(action);
-      } catch (e) {}
-    }
-    return actions;
   }
 
   // ==========================================
-  // 6d. PLAN & DECISION PARSING
+  // 10. PLAN & DECISION PARSING + AUTONOMOUS LOOP
   // ==========================================
   function parsePlan(text) {
-    var match = text.match(/<plan>([\s\S]*?)<\/plan>/);
+    var match = String(text || '').match(/<plan>([\s\S]*?)<\/plan>/);
     if (!match) return { steps: [], isComplete: false };
     try {
-      var cleanJson = match[1].replace(/```json/g, '').replace(/```/g, '').trim();
+      var cleanJson = match[1].replace(/```json/gi, '').replace(/```/g, '').trim();
       var steps = JSON.parse(cleanJson);
       if (!Array.isArray(steps)) return { steps: [], isComplete: false };
-      // Validate each step
-      var validSteps = steps.filter(function (s) {
-        return s && s.tool && s.args && s.description;
+      var validSteps = steps.filter(function (s) { return s && s.tool && s.description; }).map(function (s) {
+        return { tool: s.tool, args: s.args || {}, description: s.description, status: 'pending' };
       });
       return { steps: validSteps, isComplete: validSteps.length > 0 };
     } catch (e) {
-      console.error('[BeaBea] Plan parse error:', e);
       return { steps: [], isComplete: false };
     }
   }
 
   function parseDecision(text) {
-    var match = text.match(/<decision>([\s\S]*?)<\/decision>/);
+    var match = String(text || '').match(/<decision>([\s\S]*?)<\/decision>/);
     if (!match) return { action: 'continue', reason: '' };
     try {
-      var cleanJson = match[1].replace(/```json/g, '').replace(/```/g, '').trim();
+      var cleanJson = match[1].replace(/```json/gi, '').replace(/```/g, '').trim();
       var decision = JSON.parse(cleanJson);
-      if (decision && (
-        decision.action === 'continue' ||
-        decision.action === 'replan' ||
-        decision.action === 'finish' ||
-        decision.action === 'retry' ||
-        decision.action === 'skip'
-      )) {
+      if (decision && ['continue', 'replan', 'finish', 'retry', 'skip'].indexOf(decision.action) !== -1) {
         return decision;
       }
       return { action: 'continue', reason: '' };
     } catch (e) {
-      console.error('[BeaBea] Decision parse error:', e);
       return { action: 'continue', reason: '' };
     }
   }
@@ -1010,23 +1759,14 @@ en: {
   function extractPlanAndDecision(text) {
     var planResult = parsePlan(text);
     var decisionResult = parseDecision(text);
-    // Remove plan and decision tags from content for display
-    var cleanContent = text
+    var cleanContent = String(text || '')
       .replace(/<plan>[\s\S]*?<\/plan>/g, '')
       .replace(/<decision>[\s\S]*?<\/decision>/g, '')
       .trim();
-    return {
-      content: cleanContent,
-      plan: planResult,
-      decision: decisionResult
-    };
+    return { content: cleanContent, plan: planResult, decision: decisionResult };
   }
 
-  // ==========================================
-  // 6e. AUTONOMOUS EXECUTION ENGINE
-  // ==========================================
   function runAutonomousLoop(goal, contentEl) {
-    console.log('[BeaBea] Starting autonomous loop for goal:', goal);
     isAutonomousMode = true;
     autoStepCount = 0;
     consecutiveFailures = 0;
@@ -1038,21 +1778,21 @@ en: {
       status: 'planning',
       startTime: Date.now()
     };
-    renderChat(contentEl); // Update UI to show planning status
+    addAgentLog('info', 'autonomous_start', '-', 'Bắt đầu tác vụ tự động', goal);
+    if (autoMinimizeOnRun) minimizeToMiniBar();
+    renderChat(contentEl);
 
-    // Phase 1: Generate plan via AI
     requestPlan(goal).then(function (planResult) {
-      if (!beabeaWindow) return; // Window closed
+      if (!isAutonomousMode || !currentTask) return;
       if (!planResult.plan.isComplete || !planResult.plan.steps.length) {
         finishTask('no_plan', 'Không thể tạo kế hoạch. Vui lòng thử lại với mục tiêu rõ ràng hơn.');
         return;
       }
       currentTask.plan = planResult.plan.steps;
       currentTask.status = 'executing';
-      currentTask.planReasoning = planResult.reasoning;
       executeNextStep(contentEl);
     }).catch(function (err) {
-      console.error('[BeaBea] Plan request failed:', err);
+      if (err && err.name === 'AbortError') return;
       finishTask('plan_failed', 'Lỗi khi lập kế hoạch: ' + err.message);
     });
   }
@@ -1060,33 +1800,28 @@ en: {
   function requestPlan(goal) {
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: 'MỤC TIÊU: ' + goal + '\n\nHãy tạo kế hoạch chi tiết để hoàn thành mục tiêu này. Trả về JSON trong thẻ <plan>.' }
+      { role: 'user', content: 'MỤC TIÊU: ' + goal + '\n\nHãy tạo kế hoạch chi tiết để hoàn thành mục tiêu này. Trả về JSON array trong thẻ <plan>.' }
     ];
     return sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
       var extracted = extractPlanAndDecision(parsed.content);
-      return {
-        plan: extracted.plan,
-        reasoning: extracted.plan.steps.length ? 'Đã tạo kế hoạch ' + extracted.plan.steps.length + ' bước' : '',
-        content: extracted.content
-      };
+      return { plan: extracted.plan, content: extracted.content };
     });
   }
 
   function requestReplan(reason) {
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: 'Kế hoạch trước đó thất bại hoặc cần điều chỉnh. Lý do: ' + reason + '\nMục tiêu gốc: ' + currentTask.goal + '\n\nHãy tạo kế hoạch mới hoặc điều chỉnh. Trả về JSON trong thẻ <plan>.' }
+      { role: 'user', content: 'Kế hoạch trước đó cần điều chỉnh. Lý do: ' + reason + '\nMục tiêu gốc: ' + currentTask.goal + '\n\nHãy tạo kế hoạch mới trong thẻ <plan>.' }
     ];
     return sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
-      var extracted = extractPlanAndDecision(parsed.content);
-      return extracted.plan;
+      return extractPlanAndDecision(parsed.content).plan;
     });
   }
 
   function executeNextStep(contentEl) {
-    if (!beabeaWindow || !currentTask) return;
+    if (!isAutonomousMode || !currentTask) return;
     if (autoStepCount >= maxAutoSteps) {
-      finishTask('max_steps', 'Đã đạt giới hạn ' + maxAutoSteps + ' bước tự động. Hãy bật chế độ tự động lại để tiếp tục.');
+      finishTask('max_steps', 'Đã đạt giới hạn ' + maxAutoSteps + ' bước tự động.');
       return;
     }
     if (currentTask.currentStep >= currentTask.plan.length) {
@@ -1097,13 +1832,10 @@ en: {
     var step = currentTask.plan[currentTask.currentStep];
     step.status = 'executing';
     currentTask.status = 'executing';
-    renderChat(contentEl); // Update UI with current step
+    renderChat(contentEl);
 
-    console.log('[BeaBea] Executing step', currentTask.currentStep + 1, '/', currentTask.plan.length, ':', step.tool);
-
-    Promise.resolve(executeAction({ type: step.tool, args: step.args })).then(function (result) {
-      if (!beabeaWindow || !currentTask) return;
-
+    executeAction({ type: step.tool, args: step.args }).then(function (result) {
+      if (!isAutonomousMode || !currentTask) return;
       step.result = result;
       step.status = result.success ? 'completed' : 'failed';
 
@@ -1111,16 +1843,17 @@ en: {
         currentTask.currentStep++;
         autoStepCount++;
         consecutiveFailures = 0;
-        // Feed observation to AI for next decision
+        if (currentTask.currentStep >= currentTask.plan.length) {
+          finishTask('completed', 'Hoàn thành tất cả ' + currentTask.plan.length + ' bước!');
+          return;
+        }
         sendObservationToAI(step, result).then(function (decisionResult) {
-          if (!beabeaWindow || !currentTask) return;
-
+          if (!isAutonomousMode || !currentTask) return;
           var decision = decisionResult.decision;
-          if (decision.action === 'continue') {
-            executeNextStep(contentEl);
-          } else if (decision.action === 'replan') {
+          if (decision.action === 'continue') executeNextStep(contentEl);
+          else if (decision.action === 'replan') {
             requestReplan(decision.reason).then(function (newPlan) {
-              if (!beabeaWindow || !currentTask) return;
+              if (!isAutonomousMode || !currentTask) return;
               if (newPlan.isComplete && newPlan.steps.length) {
                 currentTask.plan = newPlan.steps;
                 currentTask.currentStep = 0;
@@ -1128,15 +1861,11 @@ en: {
               } else {
                 finishTask('replan_failed', 'Không thể lập kế hoạch lại: ' + decision.reason);
               }
-            }).catch(function (err) {
-              finishTask('replan_error', 'Lỗi lập kế hoạch lại: ' + err.message);
-            });
+            }).catch(function (err) { finishTask('replan_error', err.message); });
           } else if (decision.action === 'finish') {
             finishTask('completed', decision.reason || 'Mục tiêu đã hoàn thành');
           }
-        }).catch(function (err) {
-          console.error('[BeaBea] Observation error:', err);
-          // Continue anyway on observation error
+        }).catch(function () {
           executeNextStep(contentEl);
         });
       } else {
@@ -1144,320 +1873,412 @@ en: {
         autoStepCount++;
         handleStepError(result.error || 'Unknown error', step, contentEl);
       }
-    }).catch(function (err) {
-      console.error('[BeaBea] Step execution error:', err);
-      consecutiveFailures++;
-      autoStepCount++;
-      handleStepError(err.message, step, contentEl);
     });
   }
 
   function sendObservationToAI(step, result) {
-    var observationMsg = 'Bước ' + (currentTask.currentStep) + '/' + currentTask.plan.length + ' hoàn thành:\n' +
-      'Hành động: ' + step.tool + '\n' +
-      'Mô tả: ' + step.description + '\n' +
-      'Kết quả: ' + (result.success ? 'Thành công' : 'Thất bại') + '\n' +
-      (result.message ? 'Thông báo: ' + result.message : '') + '\n' +
-      (result.value !== undefined ? 'Giá trị: ' + JSON.stringify(result.value) : '') + '\n' +
-      (result.error ? 'Lỗi: ' + result.error : '');
-
+    var observationMsg = 'Bước ' + currentTask.currentStep + '/' + currentTask.plan.length + ' hoàn thành:\n' +
+      'Hành động: ' + step.tool + '\nKết quả: ' + JSON.stringify(result).slice(0, 600);
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: observationMsg + '\n\nQuyết định tiếp theo? Trả về JSON trong thẻ <decision>: {"action":"continue|replan|finish","reason":"..."}' }
+      { role: 'user', content: observationMsg + '\n\nQuyết định tiếp theo trong thẻ <decision>: {"action":"continue|replan|finish","reason":"..."}' }
     ];
     return sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
-      var extracted = extractPlanAndDecision(parsed.content);
-      return { decision: extracted.decision };
+      return { decision: extractPlanAndDecision(parsed.content).decision };
     });
   }
 
   function handleStepError(errorMsg, step, contentEl) {
-    console.error('[BeaBea] Step error:', errorMsg);
     step.error = errorMsg;
     step.status = 'failed';
-
     if (consecutiveFailures >= maxConsecutiveFailures) {
-      finishTask('max_failures', 'Quá nhiều lỗi liên tiếp (' + consecutiveFailures + '). Dừng thực hiện tự động.');
+      finishTask('max_failures', 'Quá nhiều lỗi liên tiếp (' + consecutiveFailures + '). Dừng tự động.');
       return;
     }
-
-    // Ask AI whether to retry, skip, finish, or replan.
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: 'Bước ' + (currentTask.currentStep + 1) + ' thất bại: ' + errorMsg + '\n\nBạn muốn: retry (thử lại), skip (bỏ qua), replan (lập kế hoạch lại), hoặc finish (dừng)? Trả về JSON trong thẻ <decision>.' }
+      { role: 'user', content: 'Bước ' + (currentTask.currentStep + 1) + ' thất bại: ' + errorMsg + '\nChọn retry, skip, replan, hoặc finish trong thẻ <decision>.' }
     ];
     sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
-      var extracted = extractPlanAndDecision(parsed.content);
-      var decision = extracted.decision;
-
+      if (!isAutonomousMode || !currentTask) return;
+      var decision = extractPlanAndDecision(parsed.content).decision;
       if (decision.action === 'replan') {
-        requestReplan('Bước thất bại: ' + errorMsg + '. ' + decision.reason).then(function (newPlan) {
+        requestReplan(errorMsg).then(function (newPlan) {
           if (newPlan.isComplete && newPlan.steps.length) {
             currentTask.plan = newPlan.steps;
             currentTask.currentStep = 0;
             executeNextStep(contentEl);
-          } else {
-            finishTask('replan_failed', 'Không thể lập kế hoạch lại');
-          }
-        }).catch(function (err) {
-          finishTask('replan_error', 'Lỗi lập kế hoạch lại: ' + err.message);
+          } else finishTask('replan_failed', 'Không thể lập kế hoạch lại');
         });
       } else if (decision.action === 'finish') {
         finishTask('failed', 'Dừng do lỗi: ' + errorMsg);
       } else if (decision.action === 'retry') {
         executeNextStep(contentEl);
       } else {
-        // Default: skip this step and continue
         currentTask.currentStep++;
         executeNextStep(contentEl);
       }
     }).catch(function (err) {
-      console.error('[BeaBea] Failed to resolve step error:', err);
-      finishTask('decision_failed', 'Không thể quyết định cách xử lý lỗi: ' + err.message);
+      finishTask('decision_failed', err.message);
     });
   }
 
   function finishTask(status, message) {
-    console.log('[BeaBea] Task finished:', status, message);
     if (!currentTask) return;
-
     currentTask.status = status;
     currentTask.endTime = Date.now();
     currentTask.message = message;
     isAutonomousMode = false;
     autoStepCount = 0;
+    updateMiniHudStatus('Sẵn sàng');
 
-    // Add completion message to chat
     var statusIcon = status === 'completed' ? '✅' : '⚠️';
-    var finalMsg = statusIcon + ' **Kết thúc tác vụ**: ' + message;
-    if (currentTask.plan.length) {
-      finalMsg += '\n\n**Tóm tắt**: ' + currentTask.plan.filter(function (s) { return s.status === 'completed'; }).length + '/' + currentTask.plan.length + ' bước thành công';
-    }
+    var okCount = currentTask.plan.filter(function (s) { return s.status === 'completed'; }).length;
+    var finalMsg = statusIcon + ' **Kết thúc tác vụ**: ' + message +
+      (currentTask.plan.length ? ('\n\n**Tiến độ**: ' + okCount + '/' + currentTask.plan.length + ' bước thành công') : '');
+
     chatHistory.push({ role: 'assistant', content: finalMsg });
+    persistChatHistory();
+    addAgentLog(status === 'completed' ? 'success' : 'warn', 'autonomous_end', '-', message, okCount + '/' + currentTask.plan.length);
 
-    if (beabeaWindow) {
-      var contentEl = beabeaWindow.getContentElement();
-      if (contentEl) renderChat(contentEl);
+    if (beabeaWindow && beabeaWindow.getContentElement()) {
+      renderChat(beabeaWindow.getContentElement());
     }
-
-    // Save to task history
     taskQueue.push(currentTask);
-    // Persist to localStorage (keep last 50 tasks)
-    try {
-      var toSave = taskQueue.slice(-50);
-      localStorage.setItem('beabea_task_queue', JSON.stringify(toSave));
-    } catch (e) {}
+    try { localStorage.setItem('beabea_task_queue', JSON.stringify(taskQueue.slice(-50))); } catch (e) {}
     currentTask = null;
   }
 
-  function stopAutonomousMode() {
+  function stopAllAgentWork() {
+    if (abortController) {
+      try { abortController.abort(); } catch (e) {}
+      abortController = null;
+    }
+    streamingTimers.forEach(function (tid) { clearTimeout(tid); });
+    streamingTimers = [];
+    isProcessing = false;
     isAutonomousMode = false;
     autoStepCount = 0;
     if (currentTask) {
       currentTask.status = 'stopped';
       taskQueue.push(currentTask);
-      try {
-        var toSave = taskQueue.slice(-50);
-        localStorage.setItem('beabea_task_queue', JSON.stringify(toSave));
-      } catch (e) {}
+      try { localStorage.setItem('beabea_task_queue', JSON.stringify(taskQueue.slice(-50))); } catch (e) {}
       currentTask = null;
     }
-    if (beabeaWindow) {
-      var contentEl = beabeaWindow.getContentElement();
-      if (contentEl) renderChat(contentEl);
+    updateMiniHudStatus('Đã dừng');
+    addAgentLog('warn', 'stop', '-', 'Người dùng đã dừng Agent');
+    if (beabeaWindow && beabeaWindow.getContentElement()) {
+      chatHistory = chatHistory.filter(function (m) { return !m.isThinking; });
+      chatHistory.push({ role: 'assistant', content: t('stoppedByUser') });
+      persistChatHistory();
+      renderChat(beabeaWindow.getContentElement());
     }
   }
 
-  function stepOnce(contentEl) {
-    if (!currentTask || currentTask.status !== 'executing') return;
-    isAutonomousMode = true;
-    executeNextStep(contentEl);
+  // ==========================================
+  // 11. AI PROVIDER CALLS (Pollinations & OpenAI-compatible)
+  // ==========================================
+  function clearStreamingTimers() {
+    streamingTimers.forEach(function (tid) { clearTimeout(tid); });
+    streamingTimers = [];
   }
 
-  // ==========================================
-  // 7. POLLINATIONS API (Free tier - text.pollinations.ai)
-  // ==========================================
-  function callPollinations(messages, model, onChunk) {
-    var useModel = model || currentModel || 'openai';
-    if (useModel === 'openai-reasoning') useModel = 'openai';
-    console.log('[BeaBea] Calling Pollinations API with model:', useModel, 'messages:', messages.length);
-    
-    var safeSeed = Math.floor(Math.random() * 2147483647);
-    // Use the free tier endpoint (no API key, no streaming support)
-    return fetch('https://text.pollinations.ai/openai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: messages, model: useModel, seed: safeSeed })
-    }).then(function (res) {
-      console.log('[BeaBea] Pollinations response status:', res.status, res.statusText);
-      if (!res.ok) throw new Error('Pollinations HTTP ' + res.status);
-      return res.text();
-    }).then(function (text) {
-      console.log('[BeaBea] Pollinations raw response length:', text.length);
-      // Parse response (may be JSON-wrapped)
-      var parsed = parseAiReply(text);
-      // If streaming callback provided, simulate streaming by chunking
-      if (onChunk) {
-        simulateStreaming(parsed.content, parsed.reasoning, onChunk);
-      }
-      return { content: parsed.content, reasoning: parsed.reasoning };
-    }).catch(function (e) {
-      console.error('[BeaBea] Pollinations error:', e);
-      throw e;
-    });
-  }
-
-  // Simulate streaming for free tier (no real SSE support)
   function simulateStreaming(content, reasoning, onChunk) {
+    clearStreamingTimers();
     var fullContent = content || '';
     var fullReasoning = reasoning || '';
-    var chunkSize = 30; // chars per chunk
-    var i = 0;
-    
-    // Stream reasoning first if available
+    var chunkSize = 40;
+    var delayOffset = 0;
+
     if (fullReasoning) {
-      var reasonChunks = fullReasoning.match(new RegExp('.{1,' + chunkSize + '}', 'g')) || [fullReasoning];
+      var reasonChunks = fullReasoning.match(new RegExp('[\\s\\S]{1,' + chunkSize + '}', 'g')) || [fullReasoning];
       reasonChunks.forEach(function (chunk, idx) {
-        setTimeout(function () {
+        var tid = setTimeout(function () {
           onChunk({ reasoning: chunk, reasoningAccumulated: reasonChunks.slice(0, idx + 1).join('') });
-        }, idx * 50);
+        }, idx * 25);
+        streamingTimers.push(tid);
       });
-      i = reasonChunks.length * 50;
+      delayOffset = reasonChunks.length * 25;
     }
-    
-    // Then stream content
+
     if (fullContent) {
-      var contentChunks = fullContent.match(new RegExp('.{1,' + chunkSize + '}', 'g')) || [fullContent];
+      var contentChunks = fullContent.match(new RegExp('[\\s\\S]{1,' + chunkSize + '}', 'g')) || [fullContent];
       contentChunks.forEach(function (chunk, idx) {
-        setTimeout(function () {
+        var tid = setTimeout(function () {
           onChunk({ content: chunk, contentAccumulated: contentChunks.slice(0, idx + 1).join('') });
           if (idx === contentChunks.length - 1) {
             onChunk({ done: true, content: fullContent, reasoning: fullReasoning });
           }
-        }, i + idx * 30);
+        }, delayOffset + idx * 18);
+        streamingTimers.push(tid);
       });
     } else {
-      if (fullReasoning) {
-        setTimeout(function () {
-          onChunk({ done: true, content: '', reasoning: fullReasoning });
-        }, i);
-      } else {
-        onChunk({ done: true, content: '', reasoning: '' });
+      var tidDone = setTimeout(function () {
+        onChunk({ done: true, content: '', reasoning: fullReasoning });
+      }, delayOffset);
+      streamingTimers.push(tidDone);
+    }
+  }
+
+  function callOnDeviceAI(messages, onChunk, signal) {
+    var detected = detectOnDeviceAPI();
+    if (!detected) {
+      return Promise.reject(new Error(t('onDeviceUnavailable')));
+    }
+    var systemParts = [];
+    var convParts = [];
+    var lastUserMsg = '';
+    messages.forEach(function (m) {
+      if (m.role === 'system') systemParts.push(m.content);
+      else convParts.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content });
+    });
+    if (convParts.length && convParts[convParts.length - 1].role === 'user') {
+      lastUserMsg = convParts.pop().content;
+    } else if (convParts.length) {
+      lastUserMsg = convParts.map(function (c) { return c.role + ': ' + c.content; }).join('\n');
+      convParts = [];
+    }
+
+    var createOpts = {
+      monitor: function (m) {
+        if (m && m.addEventListener) {
+          m.addEventListener('downloadprogress', function (e) {
+            var pct = e && typeof e.loaded === 'number' ? Math.round(e.loaded * 100) : 0;
+            updateMiniHudStatus('Đang tải On-Device AI: ' + pct + '%');
+          });
+        }
+      }
+    };
+    if (signal) createOpts.signal = signal;
+
+    var sysText = systemParts.join('\n\n');
+    if (detected.apiType === 'LanguageModel') {
+      var initialPrompts = [];
+      if (sysText) initialPrompts.push({ role: 'system', content: sysText });
+      convParts.slice(-8).forEach(function (c) { initialPrompts.push(c); });
+      if (initialPrompts.length) createOpts.initialPrompts = initialPrompts;
+    } else {
+      if (sysText) createOpts.systemPrompt = sysText;
+      if (convParts.length) {
+        lastUserMsg = convParts.slice(-6).map(function (c) { return c.role + ': ' + c.content; }).join('\n') + '\nuser: ' + lastUserMsg;
       }
     }
+
+    return detected.api.create(createOpts).then(function (session) {
+      if (typeof session.promptStreaming === 'function' && onChunk) {
+        var stream = session.promptStreaming(lastUserMsg, signal ? { signal: signal } : undefined);
+        var reader = stream.getReader();
+        var accumulated = '';
+        var isDeltaMode = null;
+
+        function pump() {
+          return reader.read().then(function (step) {
+            if (step.done) {
+              if (typeof session.destroy === 'function') { try { session.destroy(); } catch (e) {} }
+              onChunk({ done: true, content: accumulated, reasoning: '' });
+              return { content: accumulated, reasoning: '' };
+            }
+            var val = String(step.value || '');
+            // Chrome Prompt API switched from full-string chunks to delta chunks in newer builds
+            if (isDeltaMode === null && accumulated.length > 0) {
+              isDeltaMode = val.indexOf(accumulated) !== 0;
+            }
+            if (isDeltaMode === false || (isDeltaMode === null && accumulated && val.indexOf(accumulated) === 0)) {
+              accumulated = val;
+            } else {
+              accumulated += val;
+            }
+            onChunk({ content: val, contentAccumulated: accumulated });
+            return pump();
+          });
+        }
+        return pump().catch(function (err) {
+          if (typeof session.destroy === 'function') { try { session.destroy(); } catch (e) {} }
+          throw err;
+        });
+      }
+
+      return Promise.resolve(session.prompt(lastUserMsg, signal ? { signal: signal } : undefined)).then(function (reply) {
+        if (typeof session.destroy === 'function') { try { session.destroy(); } catch (e) {} }
+        var text = String(reply || '');
+        if (onChunk) simulateStreaming(text, '', onChunk);
+        return { content: text, reasoning: '' };
+      }).catch(function (err) {
+        if (typeof session.destroy === 'function') { try { session.destroy(); } catch (e) {} }
+        throw err;
+      });
+    });
+  }
+
+  function callAIProvider(messages, onChunk) {
+    abortController = new AbortController();
+    var signal = abortController.signal;
+    var pid = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
+    var prov = PROVIDERS[pid];
+
+    if (prov.format === 'ondevice') {
+      return callOnDeviceAI(messages, onChunk, signal);
+    }
+
+    var useModel = getActiveModel(pid);
+    if (pid === 'pollinations' && useModel === 'openai-reasoning') useModel = 'openai';
+
+    var apiKey = getProviderKey(pid);
+    var url = getProviderEndpoint(pid);
+
+    if (prov.requiresKey && !apiKey) {
+      return Promise.reject(new Error(t('apiKeyMissing', prov.name)));
+    }
+    if (!url) {
+      return Promise.reject(new Error('Missing Endpoint URL for provider: ' + prov.name));
+    }
+
+    var headers = { 'Content-Type': 'application/json' };
+    var body;
+
+    if (prov.format === 'anthropic') {
+      headers['x-api-key'] = apiKey;
+      headers['anthropic-version'] = '2023-06-01';
+      headers['anthropic-dangerous-direct-browser-access'] = 'true';
+      var systemParts = [];
+      var anthMessages = [];
+      messages.forEach(function (m) {
+        if (m.role === 'system') systemParts.push(m.content);
+        else anthMessages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content });
+      });
+      body = {
+        model: useModel,
+        max_tokens: 4096,
+        system: systemParts.join('\n\n'),
+        messages: anthMessages
+      };
+    } else {
+      if (apiKey) headers.Authorization = 'Bearer ' + apiKey;
+      if (pid === 'openrouter') {
+        headers['HTTP-Referer'] = window.location.origin || 'https://turbowarp.org';
+        headers['X-Title'] = 'BeaBea Coding Agent';
+      }
+      body = { messages: messages, model: useModel };
+      if (pid === 'pollinations') body.seed = Math.floor(Math.random() * 2147483647);
+    }
+
+    return fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body),
+      signal: signal
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        if (!res.ok) {
+          var detail = '';
+          try {
+            var errObj = JSON.parse(text);
+            detail = (errObj.error && (errObj.error.message || errObj.error)) || text.slice(0, 200);
+          } catch (e) { detail = text.slice(0, 200); }
+          throw new Error(prov.name + ' HTTP ' + res.status + (detail ? ': ' + detail : ''));
+        }
+        return text;
+      });
+    }).then(function (text) {
+      var parsed = parseAiReply(text);
+      if (onChunk) simulateStreaming(parsed.content, parsed.reasoning, onChunk);
+      return parsed;
+    });
   }
 
   function sendToAI(userText, options) {
     options = options || {};
-    var isStreaming = options.stream !== false; // default true
+    var isStreaming = options.stream !== false;
     var onChunk = options.onChunk;
-    var customMessages = options.messages; // For internal calls (planning, replanning, etc.)
-    
-    console.log('[BeaBea] sendToAI called with:', userText || '(custom messages)', 'streaming:', isStreaming);
-    
     var messages;
-    if (customMessages) {
-      messages = customMessages;
+
+    if (options.messages) {
+      messages = options.messages;
     } else {
       var spriteRefs = parseSpriteReferences(userText);
-      
-      // Build context from multi-selected sprites (if any) or from @mentions
       var spritesToUse = selectedSpriteNames.length > 0 ? selectedSpriteNames : spriteRefs;
       var contextMd = '';
       if (spritesToUse.length > 0) {
         spritesToUse.forEach(function (name) {
           var ctx = extractSpriteContext(name);
-          if (ctx) contextMd += formatSpriteDataForAI(ctx) + '\n---\n';
+          if (ctx) contextMd += formatSpriteDataForAI(ctx);
         });
-        // Update legacy single selection for backward compatibility
         selectedSpriteName = spritesToUse[spritesToUse.length - 1];
       }
-
-      messages = [{ role: 'system', content: buildSystemPrompt() + (contextMd ? '\n\nSPRITE CONTEXT:\n' + contextMd : '') }];
-      chatHistory.forEach(function (m) {
-        if (!m.isThinking) {
+      messages = [{ role: 'system', content: buildSystemPrompt() + (contextMd ? '\n\nSELECTED SPRITE DETAILS:\n' + contextMd : '') }];
+      chatHistory.slice(-24).forEach(function (m) {
+        if (!m.isThinking && m.content) {
           messages.push({ role: m.role, content: m.content });
         }
       });
     }
 
-    return callPollinations(messages, currentModel, isStreaming ? onChunk : null)
-      .then(function (reply) {
-        if (onChunk) return reply; // Already handled via callback
-        var parsed = parseAiReply(reply.content || reply);
-        parsed.reasoning = parsed.reasoning || reply.reasoning || '';
-        console.log('[BeaBea] AI response received, content length:', (parsed.content || '').length);
-        return parsed;
-      });
+    return callAIProvider(messages, isStreaming ? onChunk : null);
   }
 
   // ==========================================
-  // 8. INPUT BLOCKING OVERLAY
+  // 12. CHAT SEND + AGENTIC MULTI-STEP LOOP
   // ==========================================
-  var blockingOverlay = null;
-  function showBlockingOverlay() {
-    if (blockingOverlay) return;
-    blockingOverlay = document.createElement('div');
-    blockingOverlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:999999;pointer-events:auto;cursor:wait;';
-    blockingOverlay.id = 'beabea-blocking-overlay';
-    document.body.appendChild(blockingOverlay);
-    if (beabeaWindow && beabeaWindow.element) {
-      beabeaWindow.element.classList.add('processing');
-    }
-  }
-  function hideBlockingOverlay() {
-    if (blockingOverlay) {
-      blockingOverlay.remove();
-      blockingOverlay = null;
-    }
-    if (beabeaWindow && beabeaWindow.element) {
-      beabeaWindow.element.classList.remove('processing');
-    }
-  }
-
-  // ==========================================
-  // 9. CHAT SEND WITH RETRY LOOP (Streaming)
-  // ==========================================
-  function doSend(userText, contentEl) {
-    console.log('[BeaBea] doSend called, isProcessing:', isProcessing);
-    if (!userText.trim() || isProcessing) return;
+  function doSend(userText, contentEl, agentHop) {
+    var hop = agentHop || 0;
+    if (hop === 0 && (!userText.trim() || isProcessing)) return;
     isProcessing = true;
     retryCount = 0;
-    showBlockingOverlay();
+    updateMiniHudStatus('BeaBea đang suy nghĩ...');
+    if (hop === 0 && autoMinimizeOnRun) minimizeToMiniBar();
     renderChat(contentEl);
 
     function attemptSend() {
-      console.log('[BeaBea] attemptSend, retryCount:', retryCount);
-      var thinkingMsg = t('aiThinking');
-      if (retryCount > 0) thinkingMsg = t('retryAttempt', retryCount, maxRetries);
+      var thinkingMsg = retryCount > 0 ? t('retryAttempt', retryCount, maxRetries) : t('aiThinking');
       chatHistory.push({ role: 'assistant', content: thinkingMsg, isThinking: true });
       renderChat(contentEl);
-
       var streamingMsgIndex = chatHistory.length - 1;
       var streamingContent = '';
       var streamingReasoning = '';
-      var reasoningComplete = false;
 
       sendToAI(userText, {
         stream: true,
         onChunk: function (chunk) {
-          if (!beabeaWindow) { isProcessing = false; return; }
-          
+          if (!isProcessing) return;
           if (chunk.done) {
-            // Streaming complete
             chatHistory[streamingMsgIndex] = {
               role: 'assistant',
               content: streamingContent,
               reasoning: streamingReasoning,
               isThinking: false
             };
+            persistChatHistory();
             renderChat(contentEl);
             bindActionButtons(contentEl);
+
+            var action = extractAction(streamingContent);
+            if (action && (autoConfirmActions || READ_ONLY_ACTIONS[action.type]) && hop < maxAutoSteps) {
+              executeAction(action).then(function (result) {
+                var resultSummary = result.success
+                  ? '✅ ' + (result.message || t('actionExecuted', action.type))
+                  : '❌ ' + (result.error || t('actionFailed', action.type));
+                chatHistory.push({
+                  role: 'assistant',
+                  content: resultSummary,
+                  isToolResult: true
+                });
+                persistChatHistory();
+                renderChat(contentEl);
+                // Feed result back to AI to continue multi-step task
+                var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(result).slice(0, 1800) +
+                  '\nContinue if more steps are needed, or summarize what was done for the user.';
+                chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+                doSend('', contentEl, hop + 1);
+              });
+              return;
+            }
+
             isProcessing = false;
-            hideBlockingOverlay();
+            updateMiniHudStatus('Sẵn sàng');
+            renderChat(contentEl);
             return;
           }
-          
+
           if (chunk.reasoning) {
             streamingReasoning = chunk.reasoningAccumulated || streamingReasoning;
             chatHistory[streamingMsgIndex] = {
@@ -1469,7 +2290,7 @@ en: {
             };
             renderChat(contentEl);
           }
-          
+
           if (chunk.content) {
             streamingContent = chunk.contentAccumulated || streamingContent;
             chatHistory[streamingMsgIndex] = {
@@ -1483,24 +2304,21 @@ en: {
           }
         }
       }).catch(function (err) {
-        if (!beabeaWindow) { isProcessing = false; return; }
-        console.error('[BeaBea] sendToAI failed:', err);
-        chatHistory.pop(); // remove thinking message
-        
-        // Stop retry if it is a 400 Bad Request (Context too long / Invalid format)
-        var isBadRequest = err.message && err.message.indexOf('400') !== -1;
-        
+        if (err && err.name === 'AbortError') return;
+        chatHistory.pop();
+        var msg = (err && err.message) || '';
+        var isNonRetryable = /400|401|403|API Key|Endpoint URL/i.test(msg);
         retryCount++;
-        if (retryCount < maxRetries && !isBadRequest) {
-          chatHistory.push({ role: 'assistant', content: t('deepThinking'), isThinking: true });
-          renderChat(contentEl);
-          setTimeout(attemptSend, 500);
+        if (retryCount < maxRetries && !isNonRetryable && isProcessing) {
+          setTimeout(attemptSend, 600);
         } else {
-          var errorMsg = isBadRequest ? '❌ Context quá dài hoặc bị lỗi (HTTP 400), hãy xoá bớt lịch sử.' : t('maxRetriesReached', maxRetries);
+          var errorMsg = isNonRetryable ? ('❌ ' + msg) : t('maxRetriesReached', maxRetries) + (msg ? (' (' + msg + ')') : '');
           chatHistory.push({ role: 'assistant', content: errorMsg });
-          renderChat(contentEl);
+          persistChatHistory();
+          addAgentLog('error', 'ai_request', '-', errorMsg, msg);
           isProcessing = false;
-          hideBlockingOverlay();
+          updateMiniHudStatus('Lỗi kết nối');
+          renderChat(contentEl);
         }
       });
     }
@@ -1508,18 +2326,20 @@ en: {
   }
 
   function bindActionButtons(contentEl) {
+    if (!contentEl) return;
     var execs = contentEl.querySelectorAll('[data-action-exec]');
     for (var i = 0; i < execs.length; i++) {
       execs[i].onclick = function () {
         var act = JSON.parse(decodeURIComponent(this.getAttribute('data-action-exec')));
-        var result = executeAction(act);
-        // Show result as a system message
-        var resultMsg = result.success
-          ? '✅ ' + (result.message || 'Đã thực hiện: ' + act.type)
-          : '❌ ' + (result.error || 'Thất bại: ' + act.type);
-        chatHistory.push({ role: 'assistant', content: resultMsg });
-        renderChat(contentEl);
-        bindActionButtons(contentEl);
+        executeAction(act).then(function (result) {
+          var resultMsg = result.success
+            ? '✅ ' + (result.message || t('actionExecuted', act.type))
+            : '❌ ' + (result.error || t('actionFailed', act.type));
+          chatHistory.push({ role: 'assistant', content: resultMsg });
+          persistChatHistory();
+          renderChat(contentEl);
+          bindActionButtons(contentEl);
+        });
       };
     }
     var revs = contentEl.querySelectorAll('[data-action-revise]');
@@ -1532,111 +2352,87 @@ en: {
   }
 
   // ==========================================
-  // 10. CSS SYSTEM
+  // 13. CSS SYSTEM
   // ==========================================
   var CSS_TEXT = '';
   CSS_TEXT += '.bb-window{width:100%;height:100%;display:flex;flex-direction:column;background:var(--bb-win,#14151b);color:var(--bb-text,#f0f0f5);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}';
   CSS_TEXT += '.theme-dark{--bb-win:#14151b;--bb-text:#f0f0f5;--bb-head:#191a22;--bb-line:rgba(255,255,255,.08);--bb-input:#181922;--bb-card:#1c1e28;--bb-code:#0c0d12;--bb-codetx:#60ec96;--bb-mut:#8b8e9d;--bb-bot:#1c1e28;--bb-accent:#d9383a}';
   CSS_TEXT += '.theme-light{--bb-win:#ffffff;--bb-text:#1a1b21;--bb-head:#f5f6fa;--bb-line:rgba(0,0,0,.09);--bb-input:#ffffff;--bb-card:#f2f4f8;--bb-code:#f1f3f9;--bb-codetx:#15803d;--bb-mut:#676b7b;--bb-bot:#f1f3f9;--bb-accent:#d9383a}';
-  CSS_TEXT += '.bb-header{height:52px;padding:0 18px;display:flex;justify-content:space-between;align-items:center;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
-  CSS_TEXT += '.bb-tabs{display:flex;padding:0 16px;gap:6px;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
-  CSS_TEXT += '.bb-tab-btn{padding:10px 14px;background:transparent;border:none;color:var(--bb-mut);cursor:pointer;font-size:13px;border-radius:6px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}';
+  CSS_TEXT += '.bb-header{height:48px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
+  CSS_TEXT += '.bb-tabs{display:flex;padding:0 14px;gap:6px;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0;overflow-x:auto}';
+  CSS_TEXT += '.bb-tab-btn{padding:9px 12px;background:transparent;border:none;color:var(--bb-mut);cursor:pointer;font-size:12.5px;border-radius:6px;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}';
   CSS_TEXT += '.bb-tab-btn:hover{background:var(--bb-line)}.bb-tab-btn.active{color:var(--bb-accent);font-weight:600;background:var(--bb-line)}';
-  CSS_TEXT += '.bb-content{flex:1;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;background:var(--bb-win);min-height:0}';
-  CSS_TEXT += '.bb-content input,.bb-content select,.bb-content textarea{width:100%;background:var(--bb-input);border:1px solid var(--bb-line);border-radius:8px;padding:9px 12px;color:var(--bb-text);font-size:13px;box-sizing:border-box}';
+  CSS_TEXT += '.bb-content{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:var(--bb-win);min-height:0}';
+  CSS_TEXT += '.bb-content input,.bb-content select,.bb-content textarea{width:100%;background:var(--bb-input);border:1px solid var(--bb-line);border-radius:8px;padding:8px 11px;color:var(--bb-text);font-size:13px;box-sizing:border-box}';
   CSS_TEXT += '.bb-content input:focus,.bb-content select:focus,.bb-content textarea:focus{outline:none;border-color:var(--bb-accent);box-shadow:0 0 0 2px rgba(217,56,58,.15)}';
-  CSS_TEXT += '.bb-btn{background:var(--bb-accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}';
-  CSS_TEXT += '.bb-btn:hover{filter:brightness(1.1)}.bb-btn:active{transform:scale(.98)}';
+  CSS_TEXT += '.bb-btn{background:var(--bb-accent);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}';
+  CSS_TEXT += '.bb-btn:hover{filter:brightness(1.1)}.bb-btn:disabled{opacity:.5;cursor:not-allowed}';
   CSS_TEXT += '.bb-btn-secondary{background:var(--bb-card);color:var(--bb-text);border:1px solid var(--bb-line)}';
   CSS_TEXT += '.bb-btn-secondary:hover{background:var(--bb-line)}';
-  CSS_TEXT += '.bb-icon-btn{width:32px;height:32px;border-radius:8px;background:transparent;border:none;color:var(--bb-mut);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}';
+  CSS_TEXT += '.bb-icon-btn{width:30px;height:30px;border-radius:8px;background:transparent;border:none;color:var(--bb-mut);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}';
   CSS_TEXT += '.bb-icon-btn:hover{background:var(--bb-line);color:var(--bb-text)}';
-  CSS_TEXT += '.bb-chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:0;padding-right:4px}';
-  CSS_TEXT += '.bb-chat-row{display:flex;gap:10px;max-width:94%;animation:bbFadeIn .25s ease-out}.bb-chat-row-user{align-self:flex-end}';
-  CSS_TEXT += '@keyframes bbFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}';
-  CSS_TEXT += '.bb-avatar{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bb-accent);flex-shrink:0;object-fit:cover}';
-  CSS_TEXT += '.bb-bubble{padding:12px 16px;border-radius:16px;font-size:13.5px;line-height:1.65;color:var(--bb-text);max-width:100%;word-wrap:break-word;box-shadow:0 1px 3px rgba(0,0,0,.08)}';
+  CSS_TEXT += '.bb-quick-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}';
+  CSS_TEXT += '.bb-chip{background:var(--bb-card);border:1px solid var(--bb-line);color:var(--bb-text);padding:4px 10px;border-radius:14px;font-size:11.5px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px}';
+  CSS_TEXT += '.bb-chip:hover{border-color:var(--bb-accent);color:var(--bb-accent)}';
+  CSS_TEXT += '.bb-chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0;padding-right:4px}';
+  CSS_TEXT += '.bb-chat-row{display:flex;gap:10px;max-width:95%;animation:bbFadeIn .2s ease-out}.bb-chat-row-user{align-self:flex-end}';
+  CSS_TEXT += '@keyframes bbFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}';
+  CSS_TEXT += '.bb-avatar{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bb-accent);flex-shrink:0;object-fit:cover}';
+  CSS_TEXT += '.bb-bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55;color:var(--bb-text);max-width:100%;word-wrap:break-word;box-shadow:0 1px 3px rgba(0,0,0,.08)}';
   CSS_TEXT += '.bb-bubble-user{background:var(--bb-accent);color:#fff;border-bottom-right-radius:4px}.bb-bubble-bot{background:var(--bb-bot);border:1px solid var(--bb-line);border-bottom-left-radius:4px}';
-  CSS_TEXT += '.bb-chat-code-block{background:var(--bb-code);color:var(--bb-codetx);padding:10px 12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;overflow-x:auto;margin:8px 0;border:1px solid var(--bb-line)}';
-  CSS_TEXT += '.bb-table-wrap{overflow-x:auto;margin:10px 0;border:1px solid var(--bb-line);border-radius:8px;background:var(--bb-card)}';
-  CSS_TEXT += '.bb-chat-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--bb-text)}.bb-chat-table th{color:var(--bb-accent);padding:8px;text-align:left}.bb-chat-table td{padding:7px 10px;border-top:1px solid var(--bb-line)}';
-  CSS_TEXT += '.bb-thinking-bubble{display:inline-flex;align-items:center;gap:9px;color:var(--bb-mut);padding:8px 12px}';
-  CSS_TEXT += '.bb-thinking-label{font-size:13px;font-weight:500}';
+  CSS_TEXT += '.bb-chat-code-block{background:var(--bb-code);color:var(--bb-codetx);padding:10px 12px;border-radius:0 0 8px 8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;overflow-x:auto;margin:0}';
+  CSS_TEXT += '.bb-table-wrap{overflow-x:auto;margin:8px 0;border:1px solid var(--bb-line);border-radius:8px;background:var(--bb-card)}';
+  CSS_TEXT += '.bb-chat-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--bb-text)}.bb-chat-table th{color:var(--bb-accent);padding:7px;text-align:left}.bb-chat-table td{padding:6px 8px;border-top:1px solid var(--bb-line)}';
+  CSS_TEXT += '.bb-thinking-bubble{display:inline-flex;align-items:center;gap:8px;color:var(--bb-mut);padding:6px 10px}';
   CSS_TEXT += '.bb-thinking-dots{display:inline-flex;gap:3px;align-items:center}';
   CSS_TEXT += '.bb-thinking-dots span{width:6px;height:6px;border-radius:50%;background:var(--bb-accent);animation:bbDot 1.1s infinite ease-in-out}';
   CSS_TEXT += '.bb-thinking-dots span:nth-child(2){animation-delay:.12s}.bb-thinking-dots span:nth-child(3){animation-delay:.24s}';
   CSS_TEXT += '@keyframes bbDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}';
   CSS_TEXT += '.bb-avatar-pulse{animation:bbPulse 1.5s infinite ease-in-out}';
-  CSS_TEXT += '@keyframes bbPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,56,58,.35)}50%{box-shadow:0 0 0 8px rgba(217,56,58,0)}}';
-  CSS_TEXT += '.bb-sprite-card{background:var(--bb-card);border:1px solid var(--bb-line);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}';
-  CSS_TEXT += '.bb-sprite-info{flex:1;min-width:0}';
-  CSS_TEXT += '.bb-sprite-name{font-weight:600;font-size:14px}';
-  CSS_TEXT += '.bb-sprite-meta{font-size:11px;color:var(--bb-mut);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap}';
-  CSS_TEXT += '.bb-sprite-badge{background:var(--bb-code);color:var(--bb-accent);padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600}';
-  CSS_TEXT += '.bb-sprite-select-btn{padding:6px 12px;font-size:12px}';
-  CSS_TEXT += '.bb-selected-sprite{background:var(--bb-accent);color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;display:inline-flex;align-items:center;gap:6px;margin-bottom:12px}';
-  CSS_TEXT += '.bb-processing{animation:bbPulseBorder 1s infinite ease-in-out}';
-  CSS_TEXT += '@keyframes bbPulseBorder{0%,100%{box-shadow:0 0 0 0 var(--bb-accent)}50%{box-shadow:0 0 0 4px rgba(217,56,58,.4)}}';
+  CSS_TEXT += '@keyframes bbPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,56,58,.45)}50%{box-shadow:0 0 0 8px rgba(217,56,58,0)}}';
+  CSS_TEXT += '.bb-sprite-card{background:var(--bb-card);border:1px solid var(--bb-line);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}';
+  CSS_TEXT += '.bb-sprite-info{flex:1;min-width:0}.bb-sprite-name{font-weight:600;font-size:13.5px}';
+  CSS_TEXT += '.bb-sprite-meta{font-size:11px;color:var(--bb-mut);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}';
+  CSS_TEXT += '.bb-sprite-badge{background:var(--bb-code);color:var(--bb-accent);padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600}';
   CSS_TEXT += '.bb-split{display:flex;gap:12px;flex:1;min-height:0}';
   CSS_TEXT += '.bb-chat-pane{flex:1;display:flex;flex-direction:column;min-width:0}';
-  CSS_TEXT += '.bb-context-pane{width:300px;min-width:260px;max-width:40%;border-left:1px solid var(--bb-line);background:var(--bb-card);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}';
-  CSS_TEXT += '.bb-context-header{height:44px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;background:rgba(217,56,58,.08);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
-  CSS_TEXT += '.bb-context-content{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}';
-  CSS_TEXT += '.chat-inline-code{background:var(--bb-code);color:var(--bb-codetx);padding:2px 6px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px}';
+  CSS_TEXT += '.bb-context-pane{width:250px;min-width:210px;border-left:1px solid var(--bb-line);background:var(--bb-card);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}';
+  CSS_TEXT += '.bb-context-header{height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:rgba(217,56,58,.08);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
+  CSS_TEXT += '.bb-context-content{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}';
+  CSS_TEXT += '.chat-inline-code{background:var(--bb-code);color:var(--bb-codetx);padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px}';
   CSS_TEXT += '.chat-code-container{margin:8px 0;border-radius:8px;overflow:hidden;border:1px solid var(--bb-line)}';
-  CSS_TEXT += '.chat-code-header{background:var(--bb-head);padding:6px 10px;border-bottom:1px solid var(--bb-line);font-size:11px;color:var(--bb-mut);display:flex;justify-content:space-between}';
-  CSS_TEXT += '.chat-quote{border-left:3px solid var(--bb-accent);padding-left:12px;margin:8px 0;color:var(--bb-mut);font-style:italic}';
-  CSS_TEXT += '.chat-li{margin-left:16px}.chat-dot{margin-right:6px}.chat-num{margin-right:6px;font-weight:600}';
-  // Mention autocomplete dropdown
-  CSS_TEXT += '.bb-mention-dropdown{position:absolute;background:var(--bb-card);border:1px solid var(--bb-line);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:10000;min-width:200px;max-width:280px;max-height:200px;overflow-y:auto}';
-  CSS_TEXT += '.bb-mention-item{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--bb-text);transition:background .1s}';
-  CSS_TEXT += '.bb-mention-item:hover,.bb-mention-item.selected{background:var(--bb-line)}';
-  CSS_TEXT += '.bb-mention-item .sprite-icon{width:24px;height:24px;border-radius:4px;background:var(--bb-code);display:flex;align-items:center;justify-content:center}';
-  CSS_TEXT += '.bb-mention-item .sprite-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
-  CSS_TEXT += '.bb-mention-item .sprite-type{font-size:11px;color:var(--bb-mut);text-transform:uppercase}';
-  CSS_TEXT += '.bb-mention-empty{padding:12px;text-align:center;color:var(--bb-mut);font-size:12px}';
-  // Multi-sprite dropdown
-  CSS_TEXT += '.bb-multi-sprite-dropdown{position:absolute;background:var(--bb-card);border:1px solid var(--bb-line);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:10000;min-width:220px;max-width:300px;max-height:300px;overflow-y:auto}';
-  CSS_TEXT += '.bb-multi-sprite-item{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--bb-text);transition:background .1s}';
-  CSS_TEXT += '.bb-multi-sprite-item:hover,.bb-multi-sprite-item.selected{background:var(--bb-line)}';
-  CSS_TEXT += '.bb-multi-sprite-item .sprite-icon{width:24px;height:24px;border-radius:4px;background:var(--bb-code);display:flex;align-items:center;justify-content:center}';
-  CSS_TEXT += '.bb-multi-sprite-item .sprite-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
-  CSS_TEXT += '.bb-multi-sprite-item .sprite-type{font-size:11px;color:var(--bb-mut);text-transform:uppercase}';
-  CSS_TEXT += '.bb-multi-sprite-item .sprite-check{color:var(--bb-accent);font-weight:bold}';
+  CSS_TEXT += '.chat-code-header{background:var(--bb-head);padding:5px 10px;border-bottom:1px solid var(--bb-line);font-size:11px;color:var(--bb-mut)}';
+  CSS_TEXT += '.chat-quote{border-left:3px solid var(--bb-accent);padding-left:10px;margin:6px 0;color:var(--bb-mut);font-style:italic}';
+  CSS_TEXT += '.chat-li{margin-left:14px}.chat-dot{margin-right:5px}.chat-num{margin-right:5px;font-weight:600}';
+  CSS_TEXT += '.bb-mention-dropdown,.bb-multi-sprite-dropdown{position:fixed;background:var(--bb-card,#1c1e28);border:1px solid var(--bb-line,rgba(255,255,255,.1));border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:100001;min-width:210px;max-width:290px;max-height:220px;overflow-y:auto;color:var(--bb-text,#f0f0f5)}';
+  CSS_TEXT += '.bb-mention-item,.bb-multi-sprite-item{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px}';
+  CSS_TEXT += '.bb-mention-item:hover,.bb-mention-item.selected,.bb-multi-sprite-item:hover,.bb-multi-sprite-item.selected{background:rgba(217,56,58,.18)}';
   CSS_TEXT += '.bb-multi-sprite-actions{display:flex;gap:8px;padding:8px;border-top:1px solid var(--bb-line)}';
-  // Mode selector
-  CSS_TEXT += '.bb-mode-select{appearance:none;background-image:url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px}';
-  // Reasoning panel
-  CSS_TEXT += '.bb-reasoning-panel{margin-top:8px;border:1px solid var(--bb-line);border-left:3px solid var(--bb-accent);border-radius:8px;background:var(--bb-card);overflow:hidden}';
-  CSS_TEXT += '.bb-reasoning-header{cursor:pointer;padding:8px 12px;font-size:12px;color:var(--bb-accent);font-weight:600;display:flex;align-items:center;gap:6px;user-select:none;background:rgba(217,56,58,.1)}';
-  CSS_TEXT += '.bb-reasoning-header::-webkit-details-marker{display:none}';
-  CSS_TEXT += '.bb-reasoning-header::before{content:"\\25B8";display:inline-block;transition:transform .15s;font-size:10px}';
-  CSS_TEXT += '.bb-reasoning-panel[open] .bb-reasoning-header::before{transform:rotate(90deg)}';
-  CSS_TEXT += '.bb-reasoning-body{padding:10px 12px;font-size:11px;line-height:1.5;color:var(--bb-mut);white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;max-height:200px;overflow-y:auto;border-top:1px solid var(--bb-line)}';
-  // Inline reasoning (streaming)
-  CSS_TEXT += '.bb-reasoning-inline{font-size:11px;line-height:1.5;color:var(--bb-mut);font-style:italic;font-family:ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;margin-bottom:8px;padding:6px 10px;background:rgba(0,0,0,.05);border-radius:6px;border-left:2px solid var(--bb-mut)}';
-  CSS_TEXT += '.bb-reasoning-inline.streaming{border-left-color:var(--bb-accent);background:rgba(217,56,58,.05)}';
-  CSS_TEXT += '.bb-streaming-cursor{display:inline-block;animation:bbCursorBlink 1s infinite;color:var(--bb-accent);margin-left:2px}';
-  CSS_TEXT += '@keyframes bbCursorBlink{0%,50%{opacity:1}51%,100%{opacity:0}}';
-  // Status indicator
-  CSS_TEXT += '.bb-status-indicator{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:500;margin-bottom:8px}';
-  CSS_TEXT += '.bb-status-indicator.idle{background:rgba(96,236,150,.15);color:#60ec96}';
-  CSS_TEXT += '.bb-status-indicator.processing{background:rgba(217,56,58,.15);color:#d9383a}';
-  CSS_TEXT += '.bb-status-indicator.acting{background:rgba(255,180,0,.15);color:#ffb400}';
-  CSS_TEXT += '.bb-status-dots{display:inline-flex;gap:3px}';
-  CSS_TEXT += '.bb-status-dots span{width:5px;height:5px;border-radius:50%;background:currentColor;animation:bbDot 1.1s infinite ease-in-out}';
-  CSS_TEXT += '.bb-status-dots span:nth-child(2){animation-delay:.12s}.bb-status-dots span:nth-child(3){animation-delay:.24s}';
-  // Task panel styles
-  CSS_TEXT += '.bb-task-panel{animation:bbSlideDown .25s ease-out}';
-  CSS_TEXT += '@keyframes bbSlideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}';
-  CSS_TEXT += '.bb-task-step{transition:all .2s ease}';
-  CSS_TEXT += '.bb-task-step.completed{border-left-color:var(--bb-codetx)}';
-  CSS_TEXT += '.bb-task-step.executing{border-left-color:var(--bb-accent);animation:bbPulseBorder 1s infinite ease-in-out}';
-  CSS_TEXT += '.bb-task-step.failed{border-left-color:#d9383a}';
-  CSS_TEXT += '.bb-task-step.pending{border-left-color:var(--bb-mut)}';
+  CSS_TEXT += '.bb-reasoning-inline{font-size:11px;line-height:1.45;color:var(--bb-mut);font-style:italic;font-family:ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;margin-bottom:6px;padding:6px 9px;background:rgba(0,0,0,.08);border-radius:6px;border-left:2px solid var(--bb-mut)}';
+  CSS_TEXT += '.bb-reasoning-inline.streaming{border-left-color:var(--bb-accent)}';
+  CSS_TEXT += '.bb-status-indicator{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}';
+  CSS_TEXT += '.bb-status-indicator.idle{background:rgba(96,236,150,.15);color:#22c55e}';
+  CSS_TEXT += '.bb-status-indicator.processing{background:rgba(217,56,58,.15);color:#ef4444}';
+  CSS_TEXT += '.bb-status-indicator.acting{background:rgba(245,158,11,.15);color:#f59e0b}';
+  // Mini HUD (when minimized to watch agent)
+  CSS_TEXT += '.bb-mini-hud{position:fixed;bottom:20px;right:20px;z-index:100000;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#191a22;color:#f0f0f5;border:1.5px solid #d9383a;box-shadow:0 8px 28px rgba(0,0,0,.45);cursor:move;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}';
+  CSS_TEXT += '.bb-mini-hud-status{font-size:12px;font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  // Visual Highlight Effects on Blocks & Stage & Toasts
+  CSS_TEXT += '.bb-block-glow{filter:drop-shadow(0 0 10px #fbbf24) drop-shadow(0 0 18px #ef4444)!important;animation:bbBlockPulse 1s ease-in-out infinite!important}';
+  CSS_TEXT += '@keyframes bbBlockPulse{0%,100%{filter:drop-shadow(0 0 6px #fbbf24)}50%{filter:drop-shadow(0 0 18px #ef4444)}}';
+  CSS_TEXT += '.bb-stage-glow-ring{position:fixed;pointer-events:none;z-index:99999;border:3px solid #fbbf24;border-radius:6px;box-shadow:0 0 24px rgba(251,191,36,.7),inset 0 0 20px rgba(217,56,58,.35);animation:bbStageFade 2.2s ease-out forwards}';
+  CSS_TEXT += '@keyframes bbStageFade{0%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:scale(1.01)}}';
+  CSS_TEXT += '.bb-toast-container{position:fixed;top:16px;right:16px;z-index:100002;display:flex;flex-direction:column;gap:8px;pointer-events:none}';
+  CSS_TEXT += '.bb-toast{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:#191a22;color:#f0f0f5;border-left:4px solid #22c55e;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:220px;max-width:340px;animation:bbFadeIn .25s ease-out;transition:all .3s ease}';
+  CSS_TEXT += '.bb-toast-info{border-left-color:#3b82f6}.bb-toast-error{border-left-color:#ef4444}';
+  CSS_TEXT += '.bb-toast-hide{opacity:0;transform:translateX(20px)}';
+  CSS_TEXT += '.bb-toast-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #d9383a}';
+  CSS_TEXT += '.bb-toast-title{font-size:12.5px;font-weight:600}.bb-toast-detail{font-size:11.5px;color:#a1a1aa;margin-top:2px}';
+  CSS_TEXT += '.bb-log-row{padding:8px 10px;border-radius:8px;background:var(--bb-card);border-left:3px solid var(--bb-mut);font-size:12px;display:flex;flex-direction:column;gap:3px}';
+  CSS_TEXT += '.bb-log-row.success{border-left-color:#22c55e}.bb-log-row.error{border-left-color:#ef4444}.bb-log-row.warn{border-left-color:#f59e0b}.bb-log-row.info{border-left-color:#3b82f6}';
 
   function injectCSS() {
-    if (cssInjected) return;
+    if (cssInjected && document.getElementById('beabea-styles')) return;
     var style = document.createElement('style');
     style.id = 'beabea-styles';
     style.textContent = CSS_TEXT;
@@ -1645,9 +2441,80 @@ en: {
   }
 
   // ==========================================
-  // 11. WINDOW MANAGEMENT
+  // 14. MINI HUD (MINIMIZE TO WATCH AGENT)
+  // ==========================================
+  function updateMiniHudStatus(text) {
+    currentStatusText = text || 'Sẵn sàng';
+    if (miniHudEl) {
+      var st = miniHudEl.querySelector('.bb-mini-hud-status');
+      if (st) st.textContent = currentStatusText;
+      var av = miniHudEl.querySelector('.bb-avatar');
+      if (av) av.classList.toggle('bb-avatar-pulse', isProcessing || isAutonomousMode);
+      var stopBtn = miniHudEl.querySelector('#miniStopBtn');
+      if (stopBtn) stopBtn.style.display = (isProcessing || isAutonomousMode) ? 'inline-flex' : 'none';
+    }
+  }
+
+  function minimizeToMiniBar() {
+    if (!beabeaWindow || isMinimizedHUD) return;
+    isMinimizedHUD = true;
+    beabeaWindow.element.style.display = 'none';
+    if (miniHudEl) miniHudEl.remove();
+
+    miniHudEl = document.createElement('div');
+    miniHudEl.className = 'bb-mini-hud';
+    miniHudEl.innerHTML =
+      '<img src="' + BEABEA_AVATAR + '" class="bb-avatar' + ((isProcessing || isAutonomousMode) ? ' bb-avatar-pulse' : '') + '">' +
+      '<div class="bb-mini-hud-status">' + escHtml(currentStatusText || 'BeaBea đang chờ') + '</div>' +
+      '<button class="bb-btn bb-btn-secondary" id="miniStopBtn" style="padding:4px 8px;font-size:11px;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + '</button>' +
+      '<button class="bb-btn" id="miniRestoreBtn" style="padding:4px 10px;font-size:11px">' + ICONS.restore + ' ' + escHtml(t('restoreWindow')) + '</button>';
+
+    document.body.appendChild(miniHudEl);
+
+    // Make draggable
+    var dragging = false, offX = 0, offY = 0;
+    miniHudEl.addEventListener('mousedown', function (e) {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      var r = miniHudEl.getBoundingClientRect();
+      offX = e.clientX - r.left;
+      offY = e.clientY - r.top;
+    });
+    document.addEventListener('mousemove', function (e) {
+      if (!dragging || !miniHudEl) return;
+      miniHudEl.style.left = Math.max(8, Math.min(window.innerWidth - 220, e.clientX - offX)) + 'px';
+      miniHudEl.style.top = Math.max(8, Math.min(window.innerHeight - 54, e.clientY - offY)) + 'px';
+      miniHudEl.style.right = 'auto';
+      miniHudEl.style.bottom = 'auto';
+    });
+    document.addEventListener('mouseup', function () { dragging = false; });
+
+    var stopBtn = miniHudEl.querySelector('#miniStopBtn');
+    if (stopBtn) stopBtn.onclick = function () { stopAllAgentWork(); };
+    var restoreBtn = miniHudEl.querySelector('#miniRestoreBtn');
+    if (restoreBtn) restoreBtn.onclick = function () { restoreFromMiniBar(); };
+  }
+
+  function restoreFromMiniBar() {
+    isMinimizedHUD = false;
+    if (miniHudEl) {
+      miniHudEl.remove();
+      miniHudEl = null;
+    }
+    if (beabeaWindow && !beabeaWindow.isClosed()) {
+      beabeaWindow.element.style.display = '';
+      beabeaWindow.bringToFront();
+    }
+  }
+
+  // ==========================================
+  // 15. WINDOW MANAGEMENT
   // ==========================================
   function createBeaBeaWindow() {
+    if (isMinimizedHUD) {
+      restoreFromMiniBar();
+      return;
+    }
     if (beabeaWindow && !beabeaWindow.isClosed()) {
       beabeaWindow.show();
       beabeaWindow.bringToFront();
@@ -1655,32 +2522,30 @@ en: {
     }
     var wm = window.wm;
     if (!wm) {
-      console.warn('WindowManager not available');
-      alert('⚠️ BeaBea Agent yêu cầu cài đặt Extension để tạo giao diện hiển thị. Vui lòng thêm extension đó và thử lại.');
+      alert('⚠️ WindowManager chưa sẵn sàng.');
       return;
     }
     injectCSS();
     beabeaWindow = wm.createWindow({
       id: 'beabea-coding-agent',
       title: t('title'),
-      width: 860,
-      height: 630,
-      minWidth: 700,
-      minHeight: 500,
-      modal: true,
+      width: 840,
+      height: 610,
+      minWidth: 560,
+      minHeight: 420,
+      modal: false,
       resizable: true,
       maximizable: true,
       minimizable: true,
       closable: true,
-      alwaysOnTop: true,
+      alwaysOnTop: false,
+      onMinimize: function () {
+        minimizeToMiniBar();
+      },
       onClose: function () {
         cleanupMentionDropdown();
-        hideBlockingOverlay();
-        if (cssInjected) {
-          var style = document.getElementById('beabea-styles');
-          if (style) style.remove();
-          cssInjected = false;
-        }
+        if (miniHudEl) { miniHudEl.remove(); miniHudEl = null; }
+        isMinimizedHUD = false;
         beabeaWindow = null;
       }
     });
@@ -1699,21 +2564,25 @@ en: {
       '<div class="bb-window theme-' + currentTheme + '">' +
       '  <div class="bb-header">' +
       '    <div style="display:flex;align-items:center;gap:10px">' +
-      '      <img src="' + EXT_ICON_URL + '" style="height:26px">' +
+      '      <img src="' + EXT_ICON_URL + '" style="height:24px;border-radius:4px">' +
       '      <span style="font-weight:600;font-size:14px">' + escHtml(t('title')) + '</span>' +
       '    </div>' +
-      '    <div style="display:flex;gap:6px">' +
+      '    <div style="display:flex;gap:6px;align-items:center">' +
+      '      <button class="bb-btn bb-btn-secondary" id="minimizeWatchBtn" style="padding:5px 10px;font-size:11.5px" title="' + escHtml(t('minimizeWatch')) + '">' + ICONS.eye + ' ' + escHtml(t('minimizeWatch')) + '</button>' +
       '      <button class="bb-icon-btn" id="themeBtn" title="Toggle theme">' + (currentTheme === 'dark' ? ICONS.sun : ICONS.moon) + '</button>' +
       '    </div>' +
       '  </div>' +
       '  <div class="bb-tabs">' +
       '    <button class="bb-tab-btn' + (activeTab === 'chat' ? ' active' : '') + '" data-tab="chat">' + ICONS.magic + ' ' + escHtml(t('tabChat')) + '</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'sprites' ? ' active' : '') + '" data-tab="sprites">' + ICONS.sprite + ' ' + escHtml(t('tabSprites')) + '</button>' +
+      '    <button class="bb-tab-btn' + (activeTab === 'logs' ? ' active' : '') + '" data-tab="logs">' + ICONS.log + ' ' + escHtml(t('tabLogs')) + ' (' + agentLogs.length + ')</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'settings' ? ' active' : '') + '" data-tab="settings">' + ICONS.settings + ' ' + escHtml(t('tabSettings')) + '</button>' +
-      '    <button class="bb-tab-btn' + (activeTab === 'history' ? ' active' : '') + '" data-tab="history">' + ICONS.download + ' ' + escHtml(t('tabHistory')) + '</button>' +
       '  </div>' +
       '  <div class="bb-content" id="tabContent"></div>' +
       '</div>';
+
+    var minBtn = contentEl.querySelector('#minimizeWatchBtn');
+    if (minBtn) minBtn.onclick = function () { minimizeToMiniBar(); };
 
     var themeBtn = contentEl.querySelector('#themeBtn');
     if (themeBtn) {
@@ -1725,6 +2594,7 @@ en: {
         renderWindowContent();
       };
     }
+
     var tabs = contentEl.querySelectorAll('.bb-tab-btn');
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].onclick = function () {
@@ -1732,45 +2602,38 @@ en: {
         renderWindowContent();
       };
     }
+
     var tabContent = contentEl.querySelector('#tabContent');
     if (activeTab === 'chat') renderChatTab(tabContent);
     else if (activeTab === 'sprites') renderSpritesTab(tabContent);
+    else if (activeTab === 'logs') renderLogsTab(tabContent);
     else if (activeTab === 'settings') renderSettingsTab(tabContent);
-    else if (activeTab === 'history') renderHistoryTab(tabContent);
   }
 
   // ==========================================
-  // 12. TAB RENDERERS
+  // 16. TAB RENDERERS
   // ==========================================
   function chatRowHTML(m) {
+    if (m.hiddenInUI) return '';
     if (m.role === 'user') {
       return '<div class="bb-chat-row bb-chat-row-user"><div class="bb-bubble bb-bubble-user">' + escHtml(m.content) + '</div></div>';
     }
     if (m.isThinking) {
-      return '<div class="bb-chat-row"><img class="bb-avatar bb-avatar-pulse" src="' + BEABEA_AVATAR + '"><div class="bb-thinking-bubble"><span class="bb-thinking-label">' + escHtml(m.content) + '</span><span class="bb-thinking-dots"><span></span><span></span><span></span></span></div></div>';
+      return '<div class="bb-chat-row"><img class="bb-avatar bb-avatar-pulse" src="' + BEABEA_AVATAR + '"><div class="bb-thinking-bubble"><span>' + escHtml(m.content) + '</span><span class="bb-thinking-dots"><span></span><span></span><span></span></span></div></div>';
     }
-    
-    // Render reasoning inline (grey/italic text above content)
-    var reasoningHtml = '';
-    if (m.reasoning) {
-      var reasoningDisplay = m.streaming 
-        ? '<div class="bb-reasoning-inline streaming">' + escHtml(m.reasoning) + '<span class="bb-streaming-cursor">▌</span></div>'
-        : '<div class="bb-reasoning-inline">' + escHtml(m.reasoning) + '</div>';
-      reasoningHtml = reasoningDisplay;
-    }
-    
+    var reasoningHtml = m.reasoning
+      ? '<div class="bb-reasoning-inline' + (m.streaming ? ' streaming' : '') + '">' + escHtml(m.reasoning) + '</div>'
+      : '';
     var action = extractAction(m.content);
     var actionHtml = '';
-    if (action) {
-      var title = '', desc = '';
-      if (action.type === 'set_variable') { title = 'Đặt biến'; desc = action.args.name + ' = ' + action.args.value; }
-      else if (action.type === 'set_list') { title = 'Cập nhật list'; desc = action.args.name + ' (' + (action.args.value && action.args.value.length) + ' items)'; }
-      else if (action.type === 'get_sprite_data') { title = 'Đọc sprite'; desc = action.args.sprite_name || 'current'; }
-      else if (action.type === 'get_variable') { title = 'Đọc biến'; desc = action.args.name; }
-      else if (action.type === 'get_list') { title = 'Đọc list'; desc = action.args.name; }
-      else if (action.type === 'list_sprites') { title = 'Liệt kê sprite'; desc = ''; }
-      else { title = 'Hành động: ' + action.type; desc = JSON.stringify(action.args); }
-      actionHtml = '<div class="bb-action-card" style="margin-top:10px;padding:12px;border:1px dashed var(--bb-accent);border-radius:10px;background:var(--bb-win)"><div style="font-size:12px;color:var(--bb-accent);font-weight:600">' + escHtml(title) + '</div><div style="font-family:monospace;font-size:11px;white-space:pre-wrap;color:var(--bb-mut)">' + escHtml(desc) + '</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="bb-btn bb-btn-secondary" data-action-revise="1">' + escHtml(t('actionRevise')) + '</button><button class="bb-btn" data-action-exec="' + escHtml(encodeURIComponent(JSON.stringify(action))) + '">' + escHtml(t('actionAccept')) + '</button></div></div>';
+    if (action && !autoConfirmActions && !READ_ONLY_ACTIONS[action.type]) {
+      actionHtml = '<div class="bb-action-card" style="margin-top:8px;padding:10px;border:1px dashed var(--bb-accent);border-radius:8px;background:var(--bb-win)">' +
+        '<div style="font-size:12px;color:var(--bb-accent);font-weight:600">' + escHtml(action.type) + '</div>' +
+        '<div style="font-family:monospace;font-size:11px;white-space:pre-wrap;color:var(--bb-mut);margin-top:4px">' + escHtml(JSON.stringify(action.args || {}, null, 2).slice(0, 300)) + '</div>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
+        '<button class="bb-btn bb-btn-secondary" data-action-revise="1">' + escHtml(t('actionRevise')) + '</button>' +
+        '<button class="bb-btn" data-action-exec="' + escHtml(encodeURIComponent(JSON.stringify(action))) + '">' + escHtml(t('actionAccept')) + '</button>' +
+        '</div></div>';
     }
     var visibleContent = String(m.content || '').replace(/<action>[\s\S]*?<\/action>/g, '').trim();
     return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + reasoningHtml + renderMarkdown(visibleContent) + actionHtml + '</div></div>';
@@ -1781,86 +2644,45 @@ en: {
       ? '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + renderMarkdown(t('welcomeMsg')) + '</div></div>'
       : chatHistory.map(chatRowHTML).join('');
 
-    var selectedSpriteHtml = selectedSpriteName
-      ? '<div class="bb-selected-sprite">' + ICONS.sprite + ' ' + escHtml(t('spriteSelected', selectedSpriteName)) + '</div>'
-      : '';
-
-    // Build task panel HTML if there's an active task
-    var taskPanelHtml = '';
-    if (currentTask) {
-      var progress = currentTask.plan.length > 0 
-        ? Math.round((currentTask.currentStep / currentTask.plan.length) * 100) 
-        : 0;
-      var stepsHtml = currentTask.plan.map(function (step, idx) {
-        var statusClass = 'pending';
-        var statusIcon = '⏳';
-        var statusText = t('stepPending');
-        if (step.status === 'completed') { statusClass = 'completed'; statusIcon = '✅'; statusText = t('stepCompleted'); }
-        else if (step.status === 'executing') { statusClass = 'executing'; statusIcon = '◐'; statusText = t('stepExecuting'); }
-        else if (step.status === 'failed') { statusClass = 'failed'; statusIcon = '❌'; statusText = t('stepFailed'); }
-        return '<div class="bb-task-step ' + statusClass + '" style="padding:8px 12px;margin:4px 0;border-radius:6px;background:var(--bb-card);border-left:3px solid ' + 
-          (statusClass === 'completed' ? 'var(--bb-codetx)' : statusClass === 'executing' ? 'var(--bb-accent)' : statusClass === 'failed' ? '#d9383a' : 'var(--bb-mut)') + ';">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center">' +
-          '<span style="font-weight:600;font-size:12px">' + statusIcon + ' Bước ' + (idx + 1) + ': ' + escHtml(step.description) + '</span>' +
-          '<span style="font-size:11px;color:var(--bb-mut)">' + escHtml(step.tool) + '</span>' +
-          '</div>' +
-          (step.result ? '<div style="font-size:11px;color:var(--bb-mut);margin-top:4px;font-family:monospace">' + escHtml(JSON.stringify(step.result).slice(0, 200)) + '</div>' : '') +
-          '</div>';
-      }).join('');
-      
-      taskPanelHtml = 
-        '<div class="bb-task-panel" style="background:var(--bb-card);border:1px solid var(--bb-line);border-radius:10px;padding:12px;margin-bottom:12px;">' +
-        '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-        '    <span style="font-weight:600;color:var(--bb-accent)">' + ICONS.magic + ' ' + escHtml(t('taskGoal')) + '</span>' +
-        '    <button class="bb-icon-btn" id="closeTaskBtn" title="Close task panel">' + ICONS.close + '</button>' +
-        '  </div>' +
-        '  <div style="font-size:13px;color:var(--bb-text);margin-bottom:10px;word-break:break-word">' + escHtml(currentTask.goal) + '</div>' +
-        '  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
-        '    <div style="flex:1;min-width:120px">' +
-        '      <div style="font-size:11px;color:var(--bb-mut);margin-bottom:4px">' + escHtml(t('taskProgress')) + '</div>' +
-        '      <div style="height:6px;background:var(--bb-code);border-radius:3px;overflow:hidden">' +
-        '        <div style="width:' + progress + '%;height:100%;background:var(--bb-accent);transition:width .3s"></div>' +
-        '      </div>' +
-        '      <div style="font-size:11px;color:var(--bb-mut);text-align:right;margin-top:2px">' + currentTask.currentStep + '/' + currentTask.plan.length + ' ' + escHtml(t('stepStatus')) + '</div>' +
-        '    </div>' +
-        '  </div>' +
-        '  <div class="bb-task-steps" style="max-height:200px;overflow-y:auto">' + stepsHtml + '</div>' +
-        '</div>';
-    }
-
     var statusHtml = isProcessing
-      ? '<div class="bb-status-indicator processing">' + ICONS.magic + ' ' + escHtml(t('aiThinking')) + ' <span class="bb-status-dots"><span></span><span></span><span></span></span></div>'
+      ? '<div class="bb-status-indicator processing">' + ICONS.magic + ' ' + escHtml(t('aiThinking')) + '</div>'
       : isAutonomousMode
-        ? '<div class="bb-status-indicator acting">' + ICONS.magic + ' ' + escHtml(t('autoModeOn')) + ' (' + autoStepCount + '/' + maxAutoSteps + ')</div>'
-        : '<div class="bb-status-indicator idle">' + ICONS.magic + ' Sẵn sàng</div>';
+        ? '<div class="bb-status-indicator acting">' + ICONS.auto + ' ' + escHtml(t('autoModeOn')) + ' (' + autoStepCount + '/' + maxAutoSteps + ')</div>'
+        : '<div class="bb-status-indicator idle">' + ICONS.check + ' Sẵn sàng</div>';
 
     content.innerHTML =
       '<div class="bb-split">' +
       '  <div class="bb-chat-pane">' +
+      '    <div class="bb-quick-chips">' +
+      '      <button class="bb-chip" data-quick="Quét và tóm tắt toàn bộ các sprite và code hiện có trong dự án">' + ICONS.scan + ' Quét dự án</button>' +
+      '      <button class="bb-chip" data-quick="Hãy viết script di chuyển bằng phím mũi tên cho sprite đang chọn">' + ICONS.code + ' Thêm code di chuyển</button>' +
+      '      <button class="bb-chip" data-quick="Hãy vẽ một costume SVG thật dễ thương cho sprite đang chọn">' + ICONS.brush + ' Vẽ Costume</button>' +
+      '      <button class="bb-chip" data-quick="Kiểm tra và sửa lỗi cho sprite đang chọn">' + ICONS.debug + ' Sửa lỗi</button>' +
+      '    </div>' +
       '    <div class="bb-chat-messages" id="chatBox">' + chatHtml + '</div>' +
-      '    ' + selectedSpriteHtml +
-      '    ' + taskPanelHtml +
-      '    ' + statusHtml +
-      '    <div style="display:flex;gap:8px;margin-top:8px;flex-shrink:0;flex-wrap:wrap;align-items:center">' +
-      '      <div class="bb-mode-selector" style="display:flex;align-items:center;gap:6px">' +
-      '        <select id="modeSelect" class="bb-mode-select" style="padding:6px 10px;border-radius:6px;background:var(--bb-input);border:1px solid var(--bb-line);color:var(--bb-text);font-size:12px;min-width:130px">' +
-      '          <option value="code"' + (currentMode === 'code' ? ' selected' : '') + '>' + ICONS.code + ' ' + escHtml(t('modeCode')) + '</option>' +
-      '          <option value="ask"' + (currentMode === 'ask' ? ' selected' : '') + '>' + ICONS.ask + ' ' + escHtml(t('modeAsk')) + '</option>' +
-      '          <option value="debug"' + (currentMode === 'debug' ? ' selected' : '') + '>' + ICONS.debug + ' ' + escHtml(t('modeDebug')) + '</option>' +
-      '          <option value="plan"' + (currentMode === 'plan' ? ' selected' : '') + '>' + ICONS.plan + ' ' + escHtml(t('modePlan')) + '</option>' +
-      '        </select>' +
+      '    <div class="bb-task-panel-slot" id="taskPanelSlot"></div>' +
+      '    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">' +
+      '      ' + statusHtml +
+      '      <div style="display:flex;gap:6px">' +
+      (isProcessing || isAutonomousMode
+        ? '<button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>'
+        : '<button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>') +
       '      </div>' +
-      '      <input id="chatInput" type="text" placeholder="' + escHtml(t('promptPlaceholder')) + '" style="flex:1;min-width:200px" autocomplete="off">' +
-      '      <button class="bb-btn" id="sendBtn" title="Send" ' + (isProcessing ? 'disabled' : '') + '>' + ICONS.send + '</button>' +
-      (isAutonomousMode 
-        ? '<button class="bb-btn bb-btn-secondary" id="stopAutoBtn" title="' + escHtml(t('stopAuto')) + '">' + escHtml(t('stopAuto')) + '</button>' +
-          '<button class="bb-btn bb-btn-secondary" id="stepOnceBtn" title="' + escHtml(t('stepOnce')) + '">' + escHtml(t('stepOnce')) + '</button>'
-        : '<button class="bb-btn bb-btn-secondary" id="autoModeBtn" title="' + escHtml(t('autoMode')) + '">' + escHtml(t('autoModeOff')) + '</button>') +
+      '    </div>' +
+      '    <div style="display:flex;gap:8px;margin-top:8px;flex-shrink:0;align-items:center">' +
+      '      <select id="modeSelect" style="width:auto;min-width:130px;padding:7px 10px;font-size:12px">' +
+      '        <option value="code"' + (currentMode === 'code' ? ' selected' : '') + '>' + escHtml(t('modeCode')) + '</option>' +
+      '        <option value="ask"' + (currentMode === 'ask' ? ' selected' : '') + '>' + escHtml(t('modeAsk')) + '</option>' +
+      '        <option value="debug"' + (currentMode === 'debug' ? ' selected' : '') + '>' + escHtml(t('modeDebug')) + '</option>' +
+      '        <option value="plan"' + (currentMode === 'plan' ? ' selected' : '') + '>' + escHtml(t('modePlan')) + '</option>' +
+      '      </select>' +
+      '      <input id="chatInput" type="text" placeholder="' + escHtml(t('promptPlaceholder')) + '" style="flex:1" autocomplete="off">' +
+      '      <button class="bb-btn" id="sendBtn" ' + (isProcessing ? 'disabled' : '') + '>' + ICONS.send + '</button>' +
       '    </div>' +
       '  </div>' +
-      '  <div class="bb-context-pane" id="contextPane">' +
+      '  <div class="bb-context-pane">' +
       '    <div class="bb-context-header">' +
-      '      <span style="font-size:12px;font-weight:600;color:var(--bb-accent)">' + ICONS.sprite + ' Sprite Context</span>' +
+      '      <span style="font-size:12px;font-weight:600;color:var(--bb-accent)">' + ICONS.sprite + ' Context</span>' +
       '      <button class="bb-icon-btn" id="multiSelectBtn" title="Chọn nhiều sprite">' + ICONS.multiSelect + '</button>' +
       '    </div>' +
       '    <div class="bb-context-content" id="contextContent"></div>' +
@@ -1870,127 +2692,99 @@ en: {
     var box = content.querySelector('#chatBox');
     if (box) box.scrollTop = box.scrollHeight;
 
+    var chips = content.querySelectorAll('[data-quick]');
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].onclick = function () {
+        var inp = content.querySelector('#chatInput');
+        if (inp) {
+          inp.value = this.getAttribute('data-quick');
+          inp.focus();
+        }
+      };
+    }
+
     function handleUserSend() {
       var inp = content.querySelector('#chatInput');
-      var txt = inp.value.trim();
+      var txt = inp ? inp.value.trim() : '';
       if (!txt || isProcessing) return;
       inp.value = '';
       chatHistory.push({ role: 'user', content: txt });
+      persistChatHistory();
       renderChat(content);
-      
-      // Check if user wants to start autonomous task (e.g., "tự động: ..." or "auto: ...")
-      var isAutoRequest = /^(tự động|auto|tự động làm|tự động thực hiện|autonomous|auto:)/i.test(txt);
-      if (isAutoRequest && !currentTask) {
-        var goal = txt.replace(/^(tự động|auto|tự động làm|tự động thực hiện|autonomous|auto:)\s*/i, '');
-        if (goal) {
-          runAutonomousLoop(goal, content);
-          return;
-        }
+      if (/^(tự động|auto):/i.test(txt) && !currentTask) {
+        runAutonomousLoop(txt.replace(/^(tự động|auto):\s*/i, ''), content);
+        return;
       }
-      
-      doSend(txt, content);
+      doSend(txt, content, 0);
     }
 
     var sendBtn = content.querySelector('#sendBtn');
     if (sendBtn) sendBtn.onclick = handleUserSend;
+
     var chatInput = content.querySelector('#chatInput');
     if (chatInput) {
-      chatInput.onkeydown = function (e) { if (e.key === 'Enter') handleUserSend(); };
-      chatInput.focus();
+      chatInput.onkeydown = function (e) {
+        if (handleMentionKeydown(chatInput, e)) return;
+        if (e.key === 'Enter') handleUserSend();
+      };
       setupMentionAutocomplete(chatInput);
     }
-    
-    // Mode selector handler
+
     var modeSelect = content.querySelector('#modeSelect');
     if (modeSelect) {
       modeSelect.onchange = function (e) {
         currentMode = e.target.value;
+        safeSet('beabea_mode', currentMode);
       };
     }
-    
-    // Multi-select sprites button handler
+
     var multiSelectBtn = content.querySelector('#multiSelectBtn');
-    if (multiSelectBtn) {
-      multiSelectBtn.onclick = function () {
-        showMultiSpriteSelector(content);
-      };
-    }
-    
-    // Autonomous mode button handlers
+    if (multiSelectBtn) multiSelectBtn.onclick = function () { showMultiSpriteSelector(content); };
+
+    var stopAllBtn = content.querySelector('#stopAllBtn');
+    if (stopAllBtn) stopAllBtn.onclick = function () { stopAllAgentWork(); };
+
     var autoModeBtn = content.querySelector('#autoModeBtn');
     if (autoModeBtn) {
       autoModeBtn.onclick = function () {
         var inp = content.querySelector('#chatInput');
-        var txt = inp.value.trim();
-        if (!txt) {
-          alert('Vui lòng nhập mục tiêu tác vụ trước khi bật chế độ tự động.');
-          inp.focus();
-          return;
-        }
+        var txt = inp ? inp.value.trim() : '';
+        if (!txt) { alert('Vui lòng nhập mục tiêu tác vụ vào ô chat trước.'); if (inp) inp.focus(); return; }
         if (confirm(t('confirmAutoMode'))) {
+          inp.value = '';
+          chatHistory.push({ role: 'user', content: txt });
+          persistChatHistory();
           runAutonomousLoop(txt, content);
         }
       };
     }
-    
-    var stopAutoBtn = content.querySelector('#stopAutoBtn');
-    if (stopAutoBtn) {
-      stopAutoBtn.onclick = function () {
-        stopAutonomousMode();
-        chatHistory.push({ role: 'assistant', content: '⏹ **Đã dừng chế độ tự động**' });
-        renderChat(content);
-      };
-    }
-    
-    var stepOnceBtn = content.querySelector('#stepOnceBtn');
-    if (stepOnceBtn) {
-      stepOnceBtn.onclick = function () {
-        stepOnce(content);
-      };
-    }
-    
-    var closeTaskBtn = content.querySelector('#closeTaskBtn');
-    if (closeTaskBtn) {
-      closeTaskBtn.onclick = function () {
-        // Just hide the task panel by clearing currentTask display (but keep task running)
-        // For now, we'll stop the task
-        stopAutonomousMode();
-      };
-    }
-    
+
+    bindActionButtons(content);
     updateContextPane(content);
   }
 
   function updateContextPane(content) {
     var contextContent = content.querySelector('#contextContent');
     if (!contextContent) return;
-    
-    // Use multi-select if available, otherwise fall back to single selection
     var spritesToShow = selectedSpriteNames.length > 0 ? selectedSpriteNames : (selectedSpriteName ? [selectedSpriteName] : []);
-    
+
     if (spritesToShow.length > 0) {
-      var cardsHtml = spritesToShow.map(function (spriteName) {
+      contextContent.innerHTML = spritesToShow.map(function (spriteName) {
         var ctx = extractSpriteContext(spriteName);
         if (!ctx) return '';
-        return '<div class="bb-sprite-card" style="margin-bottom:8px">' +
-          '<div class="bb-sprite-info" style="display:flex;justify-content:space-between;align-items:flex-start">' +
-          '  <div>' +
-          '    <div class="bb-sprite-name">' + escHtml(ctx.name) + (ctx.isStage ? ' (Stage)' : '') + '</div>' +
-          '    <div class="bb-sprite-meta" style="margin-top:4px">' +
-          (ctx.blocks.length ? '<span class="bb-sprite-badge">' + ctx.blocks.length + ' blocks</span>' : '') +
-          (ctx.variables.length ? '<span class="bb-sprite-badge">' + ctx.variables.length + ' vars</span>' : '') +
-          (ctx.lists.length ? '<span class="bb-sprite-badge">' + ctx.lists.length + ' lists</span>' : '') +
-          (ctx.costumes.length ? '<span class="bb-sprite-badge">' + ctx.costumes.length + ' costumes</span>' : '') +
-          '    </div>' +
+        return '<div class="bb-sprite-card" style="padding:8px 10px">' +
+          '<div class="bb-sprite-info">' +
+          '  <div class="bb-sprite-name" style="font-size:12.5px">' + escHtml(ctx.name) + (ctx.isStage ? ' (Stage)' : '') + '</div>' +
+          '  <div class="bb-sprite-meta">' +
+          '    <span class="bb-sprite-badge">' + ctx.blockCount + ' blocks</span>' +
+          '    <span class="bb-sprite-badge">' + ctx.costumes.length + ' costumes</span>' +
+          '    <span class="bb-sprite-badge">' + ctx.variables.length + ' vars</span>' +
           '  </div>' +
-          '  <button class="bb-icon-btn bb-remove-sprite" data-sprite="' + escHtml(spriteName) + '" title="Xóa sprite này">' + ICONS.close + '</button>' +
           '</div>' +
+          '<button class="bb-icon-btn bb-remove-sprite" data-sprite="' + escHtml(spriteName) + '">' + ICONS.close + '</button>' +
           '</div>';
       }).join('');
-      
-      contextContent.innerHTML = cardsHtml || '<div style="color:var(--bb-mut);font-size:12px;padding:10px">Sprite not found</div>';
-      
-      // Bind remove buttons
+
       var removeBtns = contextContent.querySelectorAll('.bb-remove-sprite');
       for (var i = 0; i < removeBtns.length; i++) {
         removeBtns[i].onclick = function () {
@@ -2001,111 +2795,71 @@ en: {
         };
       }
     } else {
-      contextContent.innerHTML = '<div style="color:var(--bb-mut);font-size:12px;padding:10px;text-align:center">Chọn @sprite_name trong chat hoặc dùng nút ' + ICONS.multiSelect + ' để chọn nhiều sprite</div>';
+      contextContent.innerHTML = '<div style="color:var(--bb-mut);font-size:12px;padding:10px;text-align:center">Gõ <b>@tên_sprite</b> hoặc nhấn nút ⊞ ở trên để chọn sprite mục tiêu.</div>';
     }
   }
 
   function renderChat(content) {
     var tabContent = beabeaWindow && beabeaWindow.getContentElement() ? beabeaWindow.getContentElement().querySelector('#tabContent') : null;
     if (!tabContent) return;
-    var chatHtml = chatHistory.length === 0
-      ? '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + renderMarkdown(t('welcomeMsg')) + '</div></div>'
-      : chatHistory.map(chatRowHTML).join('');
     var box = tabContent.querySelector('#chatBox');
     if (box) {
-      box.innerHTML = chatHtml;
+      box.innerHTML = chatHistory.length === 0
+        ? '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + renderMarkdown(t('welcomeMsg')) + '</div></div>'
+        : chatHistory.map(chatRowHTML).join('');
       box.scrollTop = box.scrollHeight;
     }
-    
-    // Update task panel if exists
-    var taskPanel = tabContent.querySelector('.bb-task-panel');
-    if (taskPanel && currentTask) {
-      var progress = currentTask.plan.length > 0 
-        ? Math.round((currentTask.currentStep / currentTask.plan.length) * 100) 
-        : 0;
-      var stepsHtml = currentTask.plan.map(function (step, idx) {
-        var statusClass = 'pending';
-        var statusIcon = '⏳';
-        var statusText = t('stepPending');
-        if (step.status === 'completed') { statusClass = 'completed'; statusIcon = '✅'; statusText = t('stepCompleted'); }
-        else if (step.status === 'executing') { statusClass = 'executing'; statusIcon = '◐'; statusText = t('stepExecuting'); }
-        else if (step.status === 'failed') { statusClass = 'failed'; statusIcon = '❌'; statusText = t('stepFailed'); }
-        return '<div class="bb-task-step ' + statusClass + '" style="padding:8px 12px;margin:4px 0;border-radius:6px;background:var(--bb-card);border-left:3px solid ' + 
-          (statusClass === 'completed' ? 'var(--bb-codetx)' : statusClass === 'executing' ? 'var(--bb-accent)' : statusClass === 'failed' ? '#d9383a' : 'var(--bb-mut)') + ';">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center">' +
-          '<span style="font-weight:600;font-size:12px">' + statusIcon + ' Bước ' + (idx + 1) + ': ' + escHtml(step.description) + '</span>' +
-          '<span style="font-size:11px;color:var(--bb-mut)">' + escHtml(step.tool) + '</span>' +
-          '</div>' +
-          (step.result ? '<div style="font-size:11px;color:var(--bb-mut);margin-top:4px;font-family:monospace">' + escHtml(JSON.stringify(step.result).slice(0, 200)) + '</div>' : '') +
+    var sendBtn = tabContent.querySelector('#sendBtn');
+    if (sendBtn) sendBtn.disabled = isProcessing;
+    var slot = tabContent.querySelector('#taskPanelSlot');
+    if (slot) {
+      if (currentTask) {
+        var progress = currentTask.plan.length > 0 ? Math.round((currentTask.currentStep / currentTask.plan.length) * 100) : 0;
+        slot.innerHTML =
+          '<div style="background:var(--bb-card);border:1px solid var(--bb-line);border-radius:8px;padding:8px 10px;margin-top:6px">' +
+          '  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--bb-accent)">' +
+          '    <span>' + escHtml(t('taskGoal')) + ': ' + escHtml(currentTask.goal.slice(0, 60)) + '</span>' +
+          '    <span>' + currentTask.currentStep + '/' + currentTask.plan.length + ' (' + progress + '%)</span>' +
+          '  </div>' +
           '</div>';
-      }).join('');
-      
-      taskPanel.innerHTML = 
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-        '  <span style="font-weight:600;color:var(--bb-accent)">' + ICONS.magic + ' ' + escHtml(t('taskGoal')) + '</span>' +
-        '  <button class="bb-icon-btn" id="closeTaskBtn" title="Close task panel">' + ICONS.close + '</button>' +
-        '</div>' +
-        '<div style="font-size:13px;color:var(--bb-text);margin-bottom:10px;word-break:break-word">' + escHtml(currentTask.goal) + '</div>' +
-        '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
-        '  <div style="flex:1;min-width:120px">' +
-        '    <div style="font-size:11px;color:var(--bb-mut);margin-bottom:4px">' + escHtml(t('taskProgress')) + '</div>' +
-        '    <div style="height:6px;background:var(--bb-code);border-radius:3px;overflow:hidden">' +
-        '      <div style="width:' + progress + '%;height:100%;background:var(--bb-accent);transition:width .3s"></div>' +
-        '    </div>' +
-        '    <div style="font-size:11px;color:var(--bb-mut);text-align:right;margin-top:2px">' + currentTask.currentStep + '/' + currentTask.plan.length + ' ' + escHtml(t('stepStatus')) + '</div>' +
-        '  </div>' +
-        '</div>' +
-        '<div class="bb-task-steps" style="max-height:200px;overflow-y:auto">' + stepsHtml + '</div>';
-      
-      // Re-bind close button
-      var closeBtn = taskPanel.querySelector('#closeTaskBtn');
-      if (closeBtn) closeBtn.onclick = function () { stopAutonomousMode(); };
-    }
-    
-    // Update status indicator
-    var statusEl = tabContent.querySelector('.bb-status-indicator');
-    if (statusEl) {
-      if (isProcessing) {
-        statusEl.className = 'bb-status-indicator processing';
-        statusEl.innerHTML = ICONS.magic + ' ' + escHtml(t('aiThinking')) + ' <span class="bb-status-dots"><span></span><span></span><span></span></span>';
-      } else if (isAutonomousMode) {
-        statusEl.className = 'bb-status-indicator acting';
-        statusEl.innerHTML = ICONS.magic + ' ' + escHtml(t('autoModeOn')) + ' (' + autoStepCount + '/' + maxAutoSteps + ')';
       } else {
-        statusEl.className = 'bb-status-indicator idle';
-        statusEl.innerHTML = ICONS.magic + ' Sẵn sàng';
+        slot.innerHTML = '';
       }
     }
-    
+    bindActionButtons(tabContent);
     updateContextPane(tabContent);
   }
 
   function renderSpritesTab(content) {
     var allSprites = getAllSpritesData();
     var list = allSprites.map(function (s) {
+      var isSel = selectedSpriteNames.indexOf(s.name) !== -1 || selectedSpriteName === s.name;
       return '<div class="bb-sprite-card">' +
         '<div class="bb-sprite-info">' +
         '  <div class="bb-sprite-name">' + escHtml(s.name) + (s.isStage ? ' (Stage)' : '') + '</div>' +
         '  <div class="bb-sprite-meta">' +
-        (s.blocks.length ? '<span class="bb-sprite-badge">' + s.blocks.length + ' blocks</span>' : '') +
-        (s.variables.length ? '<span class="bb-sprite-badge">' + s.variables.length + ' vars</span>' : '') +
-        (s.lists.length ? '<span class="bb-sprite-badge">' + s.lists.length + ' lists</span>' : '') +
-        (s.costumes.length ? '<span class="bb-sprite-badge">' + s.costumes.length + ' costumes</span>' : '') +
+        '    <span class="bb-sprite-badge">' + s.blockCount + ' blocks</span>' +
+        '    <span class="bb-sprite-badge">' + s.variables.length + ' vars</span>' +
+        '    <span class="bb-sprite-badge">' + s.lists.length + ' lists</span>' +
+        '    <span class="bb-sprite-badge">' + s.costumes.length + ' costumes</span>' +
         '  </div>' +
         '</div>' +
-        '<button class="bb-btn bb-btn-secondary bb-sprite-select-btn" data-sprite="' + escHtml(s.name) + '">Chọn</button>' +
+        '<button class="bb-btn ' + (isSel ? '' : 'bb-btn-secondary') + '" data-sprite="' + escHtml(s.name) + '">' + (isSel ? 'Đã chọn' : 'Chọn') + '</button>' +
         '</div>';
     }).join('');
     if (!list) list = '<p style="color:var(--bb-mut);font-size:13px;text-align:center;padding:20px">' + escHtml(t('noSpritesFound')) + '</p>';
 
     content.innerHTML =
       '<div style="flex:1;overflow-y:auto;min-height:0">' + list + '</div>' +
-      '<button class="bb-btn" id="scanBtn" style="margin-top:10px;width:100%">' + escHtml(t('scanProjectBtn')) + '</button>';
+      '<button class="bb-btn" id="scanBtn" style="margin-top:8px;width:100%">' + ICONS.scan + ' ' + escHtml(t('scanProjectBtn')) + '</button>';
 
     var selects = content.querySelectorAll('[data-sprite]');
     for (var i = 0; i < selects.length; i++) {
       selects[i].onclick = function () {
-        selectedSpriteName = this.getAttribute('data-sprite');
+        var name = this.getAttribute('data-sprite');
+        selectedSpriteName = name;
+        if (selectedSpriteNames.indexOf(name) === -1) selectedSpriteNames.push(name);
+        activeTab = 'chat';
         renderWindowContent();
       };
     }
@@ -2114,166 +2868,231 @@ en: {
       scanBtn.onclick = function () {
         var all = getAllSpritesData();
         chatHistory.push({ role: 'assistant', content: t('scanComplete', all.length) + '\n\n' + formatAllSpritesForAI(all) });
+        persistChatHistory();
+        activeTab = 'chat';
         renderWindowContent();
       };
     }
   }
 
-  function renderSettingsTab(content) {
-    var providers = [
-      { value: 'pollinations', label: t('modelPollinations'), models: ['openai', 'qwen-coder', 'mistral', 'deepseek'] },
-      { value: 'deepseek', label: t('modelDeepSeek'), models: ['deepseek-chat', 'deepseek-reasoner'] },
-      { value: 'groq', label: t('modelGroq'), models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] }
-    ];
-    var provHtml = providers.map(function (p) {
-      return '<option value="' + p.value + '"' + (currentProvider === p.value ? ' selected' : '') + '>' + escHtml(p.label) + '</option>';
-    }).join('');
-    var modelOptions = providers.find(function (p) { return p.value === currentProvider; });
-    var modelHtml = (modelOptions ? modelOptions.models : []).map(function (m) {
-      return '<option value="' + m + '"' + (currentModel === m ? ' selected' : '') + '>' + escHtml(m) + '</option>';
-    }).join('');
+  function renderLogsTab(content) {
+    var filtered = agentLogs.filter(function (l) { return logFilter === 'all' || l.level === logFilter; }).slice().reverse();
+    var rowsHtml = filtered.length ? filtered.map(function (l) {
+      var timeStr = l.time ? l.time.replace('T', ' ').slice(0, 19) : '';
+      return '<div class="bb-log-row ' + escHtml(l.level) + '">' +
+        '<div style="display:flex;justify-content:space-between;font-weight:600">' +
+        '  <span>[' + escHtml(l.action) + '] ' + (l.sprite !== '-' ? '@' + escHtml(l.sprite) : '') + '</span>' +
+        '  <span style="color:var(--bb-mut);font-size:10.5px">' + escHtml(timeStr) + '</span>' +
+        '</div>' +
+        '<div>' + escHtml(l.summary) + '</div>' +
+        (l.details ? '<div style="font-family:monospace;font-size:10.5px;color:var(--bb-mut);word-break:break-all">' + escHtml(l.details) + '</div>' : '') +
+        '</div>';
+    }).join('') : '<div style="color:var(--bb-mut);text-align:center;padding:24px;font-size:13px">Chưa có log nào được ghi lại.</div>';
 
     content.innerHTML =
-      '<div style="margin-bottom:16px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">' + escHtml(t('theme')) + '</label>' +
-      '  <select id="themeSelect" style="width:100%">' +
-      '    <option value="dark"' + (currentTheme === 'dark' ? ' selected' : '') + '>' + escHtml(t('darkTheme')) + '</option>' +
-      '    <option value="light"' + (currentTheme === 'light' ? ' selected' : '') + '>' + escHtml(t('lightTheme')) + '</option>' +
-      '  </select></div>' +
-      '<div style="margin-bottom:16px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">' + escHtml(t('aiProvider')) + '</label>' +
-      '  <select id="provSelect" style="width:100%">' + provHtml + '</select></div>' +
-      '<div style="margin-bottom:16px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">' + escHtml(t('aiModel')) + '</label>' +
-      '  <select id="modelSelect" style="width:100%">' + modelHtml + '</select></div>' +
-      '<div style="margin-bottom:16px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">' + escHtml(t('autoConfirmActions')) + '</label>' +
-      '  <select id="autoConfirmSelect" style="width:100%">' +
-      '    <option value="true"' + (autoConfirmActions ? ' selected' : '') + '>' + escHtml(t('autoConfirmOn')) + '</option>' +
-      '    <option value="false"' + (!autoConfirmActions ? ' selected' : '') + '>' + escHtml(t('autoConfirmOff')) + '</option>' +
-      '  </select></div>' +
-      '<div style="margin-bottom:16px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Max Auto Steps</label>' +
-      '  <input id="maxAutoStepsInput" type="number" min="1" max="50" value="' + maxAutoSteps + '" style="width:100%"></div>' +
-      '<button class="bb-btn" id="saveSettings" style="width:100%">' + escHtml(t('settingsSaved')) + '</button>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+      '  <select id="logFilterSelect" style="width:auto;min-width:130px">' +
+      '    <option value="all"' + (logFilter === 'all' ? ' selected' : '') + '>Tất cả (' + agentLogs.length + ')</option>' +
+      '    <option value="success"' + (logFilter === 'success' ? ' selected' : '') + '>Thành công</option>' +
+      '    <option value="error"' + (logFilter === 'error' ? ' selected' : '') + '>Lỗi</option>' +
+      '    <option value="warn"' + (logFilter === 'warn' ? ' selected' : '') + '>Cảnh báo</option>' +
+      '  </select>' +
+      '  <button class="bb-btn bb-btn-secondary" id="exportLogsJsonBtn">' + ICONS.download + ' ' + escHtml(t('exportLogs')) + '</button>' +
+      '  <button class="bb-btn bb-btn-secondary" id="exportLogsTxtBtn">' + ICONS.download + ' ' + escHtml(t('exportLogsTxt')) + '</button>' +
+      '  <button class="bb-btn bb-btn-secondary" id="exportChatBtn">' + ICONS.download + ' ' + escHtml(t('exportChat')) + '</button>' +
+      '  <button class="bb-btn bb-btn-secondary" id="clearLogsBtn">' + ICONS.trash + ' ' + escHtml(t('clearLogs')) + '</button>' +
+      '  <button class="bb-btn bb-btn-secondary" id="clearChatBtn">' + ICONS.trash + ' ' + escHtml(t('clearHistory')) + '</button>' +
+      '</div>' +
+      '<div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0">' + rowsHtml + '</div>';
 
-    var themeSelect = content.querySelector('#themeSelect');
-    if (themeSelect) themeSelect.onchange = function (e) { currentTheme = e.target.value; safeSet('beabea_theme', currentTheme); beabeaWindow.element.classList.remove('theme-dark', 'theme-light'); beabeaWindow.element.classList.add('theme-' + currentTheme); };
-    var provSelect = content.querySelector('#provSelect');
-    if (provSelect) provSelect.onchange = function (e) { currentProvider = e.target.value; safeSet('beabea_provider', currentProvider); renderWindowContent(); };
-    var modelSelect = content.querySelector('#modelSelect');
-    if (modelSelect) modelSelect.onchange = function (e) { currentModel = e.target.value; safeSet('beabea_model', currentModel); };
-    var autoConfirmSelect = content.querySelector('#autoConfirmSelect');
-    if (autoConfirmSelect) autoConfirmSelect.onchange = function (e) { autoConfirmActions = e.target.value === 'true'; safeSet('beabea_auto_confirm', autoConfirmActions); };
-    var maxAutoStepsInput = content.querySelector('#maxAutoStepsInput');
-    if (maxAutoStepsInput) maxAutoStepsInput.onchange = function (e) { var v = parseInt(e.target.value, 10); if (!isNaN(v) && v >= 1 && v <= 50) { maxAutoSteps = v; safeSet('beabea_max_auto_steps', v); } };
-    var saveBtn = content.querySelector('#saveSettings');
-    if (saveBtn) saveBtn.onclick = function () { alert(t('settingsSaved')); };
+    var fs = content.querySelector('#logFilterSelect');
+    if (fs) fs.onchange = function (e) { logFilter = e.target.value; renderLogsTab(content); };
+
+    var ej = content.querySelector('#exportLogsJsonBtn');
+    if (ej) ej.onclick = function () {
+      var blob = new Blob([JSON.stringify(agentLogs, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'beabea-agent-logs.json'; a.click();
+    };
+    var et = content.querySelector('#exportLogsTxtBtn');
+    if (et) et.onclick = function () {
+      var txt = agentLogs.map(function (l) {
+        return '[' + l.time + '] [' + l.level.toUpperCase() + '] [' + l.action + '] (@' + l.sprite + ') ' + l.summary + (l.details ? ' | ' + l.details : '');
+      }).join('\n');
+      var blob = new Blob([txt], { type: 'text/plain' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'beabea-agent-logs.txt'; a.click();
+    };
+    var ec = content.querySelector('#exportChatBtn');
+    if (ec) ec.onclick = function () {
+      var blob = new Blob([JSON.stringify(chatHistory, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'beabea-chat-history.json'; a.click();
+    };
+    var cl = content.querySelector('#clearLogsBtn');
+    if (cl) cl.onclick = function () {
+      if (confirm(t('confirmAction', 'xóa toàn bộ log?'))) {
+        agentLogs = [];
+        try { localStorage.removeItem('beabea_agent_logs'); } catch (e) {}
+        renderWindowContent();
+      }
+    };
+    var cc = content.querySelector('#clearChatBtn');
+    if (cc) cc.onclick = function () {
+      if (confirm(t('confirmAction', 'xóa toàn bộ lịch sử chat?'))) {
+        chatHistory = [];
+        persistChatHistory();
+        renderWindowContent();
+      }
+    };
   }
 
-  function renderHistoryTab(content) {
-    var chatJson = JSON.stringify(chatHistory, null, 2);
-    var contextMd = selectedSpriteName
-      ? formatSpriteDataForAI(extractSpriteContext(selectedSpriteName))
-      : formatAllSpritesForAI(getAllSpritesData());
-    var actionJson = JSON.stringify(actionHistory, null, 2);
-    var taskJson = JSON.stringify(taskQueue, null, 2);
+  function renderSettingsTab(content) {
+    var provList = Object.keys(PROVIDERS).map(function (k) { return PROVIDERS[k]; });
+    var prov = PROVIDERS[currentProvider] || PROVIDERS.pollinations;
+    var provHtml = provList.map(function (p) {
+      var label = p.id === 'custom' ? ('Custom: ' + customProviderName) : p.name;
+      if (p.id === 'ondevice') {
+        label += onDeviceStatus.supported ? ' ✓' : ' (Chưa khả dụng)';
+      }
+      return '<option value="' + p.id + '"' + (currentProvider === p.id ? ' selected' : '') + '>' + escHtml(label) + '</option>';
+    }).join('');
+
+    var models = prov.models || [];
+    var modelHtml = models.length
+      ? models.map(function (m) {
+          return '<option value="' + m + '"' + (currentModel === m ? ' selected' : '') + '>' + escHtml(m) + '</option>';
+        }).join('')
+      : '<option value="custom">Custom Model ID</option>';
+
+    var currentKey = getProviderKey(prov.id);
+    var currentEp = providerEndpoints[prov.id] || '';
+    var customModelVal = providerCustomModels[prov.id] || '';
 
     content.innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:12px;height:100%">' +
-      '  <div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '    <button class="bb-btn" id="exportChatBtn">' + escHtml(t('exportChat')) + '</button>' +
-      '    <button class="bb-btn bb-btn-secondary" id="exportContextBtn">' + escHtml(t('exportContext')) + '</button>' +
-      '    <button class="bb-btn bb-btn-secondary" id="exportActionsBtn">' + ICONS.download + ' Xuất hành động</button>' +
-      '    <button class="bb-btn bb-btn-secondary" id="exportTasksBtn">' + ICONS.download + ' Xuất tác vụ</button>' +
-      '    <button class="bb-btn bb-btn-secondary" id="clearHistoryBtn">' + escHtml(t('clearHistory')) + '</button>' +
-      '    <button class="bb-btn bb-btn-secondary" id="openTurboForgeBtn">' + escHtml(t('openInTurboForge')) + '</button>' +
-      '  </div>' +
-      '  <div style="flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px">' +
-      '    <div style="flex:1;display:flex;flex-direction:column;min-height:0">' +
-      '      <h4 style="margin:0 0 8px;font-size:13px;color:var(--bb-mut)">' + escHtml(t('tabChat')) + ' History</h4>' +
-      '      <pre id="historyPreview" style="flex:1;background:var(--bb-code);color:var(--bb-codetx);padding:12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;overflow:auto;border:1px solid var(--bb-line);white-space:pre-wrap;word-wrap:break-word;min-height:150px">' + escHtml(chatJson) + '</pre>' +
-      '    </div>' +
-      '    <div style="flex:1;display:flex;flex-direction:column;min-height:0">' +
-      '      <h4 style="margin:0 0 8px;font-size:13px;color:var(--bb-mut)">Action History</h4>' +
-      '      <pre id="actionPreview" style="flex:1;background:var(--bb-code);color:var(--bb-codetx);padding:12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;overflow:auto;border:1px solid var(--bb-line);white-space:pre-wrap;word-wrap:break-word;min-height:150px">' + escHtml(actionJson) + '</pre>' +
-      '    </div>' +
-      '    <div style="flex:1;display:flex;flex-direction:column;min-height:0">' +
-      '      <h4 style="margin:0 0 8px;font-size:13px;color:var(--bb-mut)">Task History</h4>' +
-      '      <pre id="taskPreview" style="flex:1;background:var(--bb-code);color:var(--bb-codetx);padding:12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;overflow:auto;border:1px solid var(--bb-line);white-space:pre-wrap;word-wrap:break-word;min-height:150px">' + escHtml(taskJson) + '</pre>' +
-      '    </div>' +
-      '    <div style="flex:1;display:flex;flex-direction:column;min-height:0">' +
-      '      <h4 style="margin:0 0 8px;font-size:13px;color:var(--bb-mut)">Current Sprite Context</h4>' +
-      '      <pre id="contextPreview" style="flex:1;background:var(--bb-code);color:var(--bb-codetx);padding:12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;overflow:auto;border:1px solid var(--bb-line);white-space:pre-wrap;word-wrap:break-word;min-height:150px">' + escHtml(contextMd) + '</pre>' +
-      '    </div>' +
-      '  </div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+      '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('theme')) + '</label>' +
+      '    <select id="themeSelect"><option value="dark"' + (currentTheme === 'dark' ? ' selected' : '') + '>' + escHtml(t('darkTheme')) + '</option><option value="light"' + (currentTheme === 'light' ? ' selected' : '') + '>' + escHtml(t('lightTheme')) + '</option></select></div>' +
+      '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('aiProvider')) + '</label>' +
+      '    <select id="provSelect">' + provHtml + '</select></div>' +
+      '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('aiModel')) + '</label>' +
+      '    <select id="modelSelect"' + (!models.length ? ' disabled' : '') + '>' + modelHtml + '</select></div>' +
+      '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Max Auto Steps</label>' +
+      '    <input id="maxAutoStepsInput" type="number" min="1" max="50" value="' + maxAutoSteps + '"></div>' +
+      '</div>' +
+      (prov.id === 'custom'
+        ? '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customProviderName')) + '</label>' +
+          '  <input id="customNameInput" type="text" value="' + escHtml(customProviderName) + '" placeholder="My Custom AI"></div>'
+        : '') +
+      (prov.id === 'ondevice'
+        ? '<div style="padding:10px;border-radius:8px;background:var(--bb-card);border:1px solid var(--bb-line);font-size:12px">' +
+          '  <div style="font-weight:600;margin-bottom:4px">' + escHtml(t('onDeviceStatusLabel')) + '</div>' +
+          '  <div id="onDeviceStatusText" style="color:' + (onDeviceStatus.availability === 'available' ? '#22c55e' : 'var(--bb-mut)') + ';margin-bottom:8px">' + escHtml(onDeviceStatus.detail || t('onDeviceChecking')) + '</div>' +
+          '  <button class="bb-btn bb-btn-secondary" id="checkOnDeviceBtn" style="font-size:11.5px;padding:5px 10px">' + escHtml(t('onDeviceCheckBtn')) + '</button>' +
+          '</div>'
+        : '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customModelPlaceholder')) + '</label>' +
+          '  <input id="customModelInput" type="text" value="' + escHtml(customModelVal) + '" placeholder="' + escHtml(models[0] || 'gpt-4o-mini / llama3.2 / ...') + '"></div>' +
+          '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(prov.requiresKey ? t('apiKey', prov.name) : t('apiKeyOptional')) + '</label>' +
+          '  <input id="apiKeyInput" type="password" value="' + escHtml(currentKey) + '" placeholder="' + (prov.requiresKey ? 'sk-... (bắt buộc)' : 'Không bắt buộc') + '"></div>' +
+          '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customEndpoint', prov.name)) + '</label>' +
+          '  <input id="endpointInput" type="text" value="' + escHtml(currentEp) + '" placeholder="' + escHtml(prov.endpoint || 'https://api.example.com/v1/chat/completions') + '"></div>') +
+      '<div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--bb-card);border-radius:8px;border:1px solid var(--bb-line)">' +
+      '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoConfirmChk" type="checkbox" style="width:auto"' + (autoConfirmActions ? ' checked' : '') + '> ' + escHtml(t('autoConfirmActions')) + '</label>' +
+      '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoMinChk" type="checkbox" style="width:auto"' + (autoMinimizeOnRun ? ' checked' : '') + '> ' + escHtml(t('autoMinimizeLabel')) + '</label>' +
+      '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="effectsChk" type="checkbox" style="width:auto"' + (enableHighlightEffects ? ' checked' : '') + '> ' + escHtml(t('highlightEffectsLabel')) + '</label>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px">' +
+      '  <button class="bb-btn bb-btn-secondary" id="testConnBtn" style="flex:1">' + escHtml(t('testConnection')) + '</button>' +
+      '  <button class="bb-btn" id="saveSettings" style="flex:1">' + escHtml(t('settingsSaved')) + '</button>' +
       '</div>';
 
-    var exportChatBtn = content.querySelector('#exportChatBtn');
-    if (exportChatBtn) {
-      exportChatBtn.onclick = function () {
-        var blob = new Blob([chatJson], { type: 'application/json' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'beabea-chat-history.json';
-        a.click();
+    content.querySelector('#themeSelect').onchange = function (e) {
+      currentTheme = e.target.value; safeSet('beabea_theme', currentTheme);
+      beabeaWindow.element.classList.remove('theme-dark', 'theme-light');
+      beabeaWindow.element.classList.add('theme-' + currentTheme);
+    };
+    content.querySelector('#provSelect').onchange = function (e) {
+      currentProvider = e.target.value; safeSet('beabea_provider', currentProvider);
+      var p = PROVIDERS[currentProvider];
+      if (p && p.models.length) { currentModel = p.models[0]; safeSet('beabea_model', currentModel); }
+      renderWindowContent();
+    };
+    content.querySelector('#modelSelect').onchange = function (e) { currentModel = e.target.value; safeSet('beabea_model', currentModel); };
+    content.querySelector('#maxAutoStepsInput').onchange = function (e) {
+      var v = parseInt(e.target.value, 10);
+      if (!isNaN(v) && v >= 1 && v <= 50) { maxAutoSteps = v; safeSet('beabea_max_auto_steps', String(v)); }
+    };
+    var customNameInp = content.querySelector('#customNameInput');
+    if (customNameInp) {
+      customNameInp.onchange = function (e) {
+        customProviderName = e.target.value.trim() || 'My Custom AI';
+        safeSet('beabea_custom_provider_name', customProviderName);
       };
     }
-    var exportActionsBtn = content.querySelector('#exportActionsBtn');
-    if (exportActionsBtn) {
-      exportActionsBtn.onclick = function () {
-        var blob = new Blob([actionJson], { type: 'application/json' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'beabea-action-history.json';
-        a.click();
+    var cmInp = content.querySelector('#customModelInput');
+    if (cmInp) {
+      cmInp.onchange = function (e) {
+        providerCustomModels[prov.id] = e.target.value.trim();
+        safeSet('beabea_custom_models', JSON.stringify(providerCustomModels));
       };
     }
-    var exportTasksBtn = content.querySelector('#exportTasksBtn');
-    if (exportTasksBtn) {
-      exportTasksBtn.onclick = function () {
-        var blob = new Blob([taskJson], { type: 'application/json' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'beabea-task-history.json';
-        a.click();
-      };
-    }
-    var exportContextBtn = content.querySelector('#exportContextBtn');
-    if (exportContextBtn) {
-      exportContextBtn.onclick = function () {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(contextMd).then(function () {
-            alert(t('copiedContext'));
-          });
-        }
-      };
-    }
-    var clearHistoryBtn = content.querySelector('#clearHistoryBtn');
-    if (clearHistoryBtn) {
-      clearHistoryBtn.onclick = function () {
-        if (confirm(t('confirmAction', 'xóa toàn bộ lịch sử hội thoại?'))) {
-          chatHistory = [];
-          actionHistory = [];
-          taskQueue = [];
-          renderWindowContent();
-        }
-      };
-    }
-    var openTurboForgeBtn = content.querySelector('#openTurboForgeBtn');
-    if (openTurboForgeBtn) {
-      openTurboForgeBtn.onclick = function () {
-        try {
-          var store = window.ReduxStore;
-          if (store && store.dispatch) {
-            store.dispatch({ type: 'scratch-gui/modals/OPEN_MODAL', modal: 'extensionManagerModal' });
-          } else {
-            alert(t('noReduxStore'));
+    var keyInp = content.querySelector('#apiKeyInput');
+    if (keyInp) keyInp.onchange = function (e) { setProviderKey(prov.id, e.target.value); };
+    var epInp = content.querySelector('#endpointInput');
+    if (epInp) epInp.onchange = function (e) { setProviderEndpoint(prov.id, e.target.value); };
+    var chkOnDev = content.querySelector('#checkOnDeviceBtn');
+    if (chkOnDev) {
+      chkOnDev.onclick = function () {
+        var btn = this;
+        btn.disabled = true;
+        refreshOnDeviceStatus().then(function (st) {
+          if (st.availability === 'downloadable') {
+            var detected = detectOnDeviceAPI();
+            if (detected) {
+              var stEl = content.querySelector('#onDeviceStatusText');
+              if (stEl) stEl.textContent = t('onDeviceDownloading');
+              return detected.api.create({
+                monitor: function (m) {
+                  if (m && m.addEventListener) {
+                    m.addEventListener('downloadprogress', function (ev) {
+                      var pct = ev && typeof ev.loaded === 'number' ? Math.round(ev.loaded * 100) : 0;
+                      if (stEl) stEl.textContent = t('onDeviceDownloading') + ' (' + pct + '%)';
+                    });
+                  }
+                }
+              }).then(function (sess) {
+                if (sess && typeof sess.destroy === 'function') sess.destroy();
+                return refreshOnDeviceStatus();
+              });
+            }
           }
-        } catch (e) {
-          alert(t('errorPrefix') + e.message);
-        }
+          return st;
+        }).catch(function (err) {
+          showActionToast('❌ On-Device AI', err && err.message ? err.message : t('onDeviceUnavailable'), 'error');
+        }).finally(function () {
+          btn.disabled = false;
+          renderWindowContent();
+        });
       };
     }
+    content.querySelector('#autoConfirmChk').onchange = function (e) { autoConfirmActions = e.target.checked; safeSet('beabea_auto_confirm', String(autoConfirmActions)); };
+    content.querySelector('#autoMinChk').onchange = function (e) { autoMinimizeOnRun = e.target.checked; safeSet('beabea_auto_minimize', String(autoMinimizeOnRun)); };
+    content.querySelector('#effectsChk').onchange = function (e) { enableHighlightEffects = e.target.checked; safeSet('beabea_effects', String(enableHighlightEffects)); };
+    content.querySelector('#testConnBtn').onclick = function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = '...';
+      callAIProvider([{ role: 'user', content: 'Reply with OK' }], null).then(function () {
+        showActionToast('✅ ' + t('testSuccess'), prov.name + ' (' + getActiveModel(prov.id) + ')', 'success');
+      }).catch(function (err) {
+        showActionToast('❌ ' + t('testFailed', err.message), prov.name, 'error');
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = t('testConnection');
+      });
+    };
+    content.querySelector('#saveSettings').onclick = function () { showActionToast('✅ ' + t('settingsSaved'), prov.name, 'success'); };
   }
 
   // ==========================================
-  // 13. EXTENSION ENTRY POINT
+  // 17. EXTENSION ENTRY POINT
   // ==========================================
   function BeaBeaCodingAgentPalette() {
     this.openStudio = function () { createBeaBeaWindow(); };
@@ -2289,7 +3108,7 @@ en: {
       menuIconURI: EXT_ICON_URL,
       blockIconURI: EXT_ICON_URL,
       blocks: [
-        { blockType: Scratch.BlockType.BUTTON, text: 'Mở BeaBea Coding Agent', func: 'openStudio' }
+        { blockType: Scratch.BlockType.BUTTON, text: t('openStudio'), func: 'openStudio' }
       ]
     };
   };
