@@ -1608,11 +1608,15 @@
       '- get_variable: {"sprite_name":"Player","name":"score"}\n' +
       '- get_list: {"sprite_name":"Player","name":"items"}\n' +
       '- get_runtime_errors: {"clear":false}\n' +
+      '- get_agent_logs: {"limit":20,"level":"error|warn|success|info"} -> Reads recent agent action logs.\n' +
       '- capture_stage_snapshot: {} -> Compact metadata + thumbnail preview.\n' +
       '- present_plan: {"title":"Plan title","steps":[{"step":1,"tool":"add_blocks_xml","args":{...},"description":"..."}]} -> Interactive Plan Review card.\n' +
       '- set_checklist: {"title":"Task title","items":[{"id":"1","text":"Step 1","status":"pending"}]} -> Creates/replaces live checklist.\n' +
       '- update_checklist_item: {"id":"1","status":"in_progress|done|failed|pending","text":"optional"} -> Updates a checklist item.\n\n' +
       'MUTATING / DEBUG TOOLS (Code & Debug modes only):\n' +
+      '- create_sprite: {"sprite_name":"Enemy","x":0,"y":0,"size":100,"visible":true,"svg":"optional <svg...>"}\n' +
+      '- delete_sprite: {"sprite_name":"Enemy"}\n' +
+      '- rename_sprite: {"sprite_name":"Sprite1","new_name":"Player"}\n' +
       '- select_sprite: {"sprite_name":"Player"}\n' +
       '- add_blocks_xml: {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40}\n' +
       '- delete_block: {"sprite_name":"Player","block_id":"..."}\n' +
@@ -2844,6 +2848,138 @@
     }
   };
 
+  function buildDefaultSvgCostumeDataUrl(svgText) {
+    var cleanSvg = String(svgText || '').trim();
+    if (!cleanSvg || cleanSvg.indexOf('<svg') === -1) {
+      cleanSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">' +
+        '<circle cx="40" cy="40" r="28" fill="#4c97ff" stroke="#2c6cd1" stroke-width="4"/>' +
+        '<circle cx="31" cy="34" r="4" fill="#fff"/><circle cx="49" cy="34" r="4" fill="#fff"/>' +
+        '</svg>';
+    }
+    return new Blob([cleanSvg], { type: 'image/svg+xml' }).arrayBuffer().then(function (buf) {
+      return new Uint8Array(buf);
+    });
+  }
+
+  AGENT_ACTIONS.create_sprite = function (args) {
+    if (!Scratch.vm || !Scratch.vm.runtime || typeof Scratch.vm.addSprite !== 'function') {
+      return { error: 'Scratch.vm.addSprite is not available.' };
+    }
+    var rawName = String((args && (args.sprite_name || args.name)) || '').trim() || ('Sprite' + Date.now().toString().slice(-3));
+    var finalName = rawName;
+    var suffix = 2;
+    while (getTargetByName(finalName)) { finalName = rawName + ' ' + (suffix++); }
+
+    var x = (args && typeof args.x === 'number') ? args.x : 0;
+    var y = (args && typeof args.y === 'number') ? args.y : 0;
+    var size = (args && typeof args.size === 'number') ? args.size : 100;
+    var direction = (args && typeof args.direction === 'number') ? args.direction : 90;
+    var visible = (args && typeof args.visible === 'boolean') ? args.visible : true;
+    var costumeName = String((args && args.costume_name) || 'costume1');
+
+    return buildDefaultSvgCostumeDataUrl(args && args.svg).then(function (svgBytes) {
+      var storage = Scratch.vm.runtime.storage;
+      var asset = storage ? storage.createAsset(storage.AssetType.ImageVector, storage.DataFormat.SVG, svgBytes, null, true) : null;
+      var costumeObj = {
+        name: costumeName,
+        dataFormat: 'svg',
+        rotationCenterX: 40,
+        rotationCenterY: 40,
+        bitmapResolution: 1
+      };
+      if (asset) {
+        costumeObj.assetId = asset.assetId;
+        costumeObj.md5ext = asset.assetId + '.svg';
+        costumeObj.asset = asset;
+      }
+      var spriteDef = {
+        name: finalName,
+        isStage: false,
+        variables: {},
+        lists: {},
+        broadcasts: {},
+        blocks: {},
+        comments: {},
+        currentCostume: 0,
+        costumes: [costumeObj],
+        sounds: [],
+        volume: 100,
+        visible: visible,
+        x: x,
+        y: y,
+        size: size,
+        direction: direction,
+        draggable: false,
+        rotationStyle: 'all around'
+      };
+      return Scratch.vm.addSprite(spriteDef).then(function () {
+        var added = getTargetByName(finalName);
+        if (added) {
+          selectedSpriteName = finalName;
+          if (Scratch.vm.setEditingTarget) Scratch.vm.setEditingTarget(added.id);
+        }
+        try { if (Scratch.vm.emitTargetsUpdate) Scratch.vm.emitTargetsUpdate(); } catch (e) {}
+        showActionToast('✨ Đã tạo Sprite', finalName, 'success');
+        return { success: true, message: 'Created sprite: ' + finalName, spriteName: finalName, id: added ? added.id : null };
+      });
+    }).catch(function (err) {
+      return { error: 'create_sprite failed: ' + (err && err.message ? err.message : String(err)) };
+    });
+  };
+
+  AGENT_ACTIONS.delete_sprite = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    if (res.target.isStage) return { error: 'Cannot delete the Stage.' };
+    if (!Scratch.vm || typeof Scratch.vm.deleteSprite !== 'function') {
+      return { error: 'Scratch.vm.deleteSprite is not available.' };
+    }
+    try {
+      Scratch.vm.deleteSprite(res.target.id);
+      if (typeof revalidateSelectedSprites === 'function') revalidateSelectedSprites();
+      try { if (Scratch.vm.emitTargetsUpdate) Scratch.vm.emitTargetsUpdate(); } catch (e) {}
+      showActionToast('🗑 Đã xóa Sprite', res.spriteName, 'info');
+      return { success: true, message: 'Deleted sprite: ' + res.spriteName };
+    } catch (err) {
+      return { error: 'delete_sprite failed: ' + (err && err.message ? err.message : String(err)) };
+    }
+  };
+
+  AGENT_ACTIONS.rename_sprite = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    if (res.target.isStage) return { error: 'Cannot rename the Stage.' };
+    var newName = String((args && args.new_name) || '').trim();
+    if (!newName) return { error: 'Missing new_name argument.' };
+    if (getTargetByName(newName) && getTargetByName(newName).id !== res.target.id) {
+      return { error: 'Sprite name already exists: ' + newName };
+    }
+    try {
+      if (typeof Scratch.vm.renameSprite === 'function') {
+        Scratch.vm.renameSprite(res.target.id, newName);
+      } else if (res.target.sprite) {
+        res.target.sprite.name = newName;
+      }
+      if (selectedSpriteName === res.spriteName) selectedSpriteName = newName;
+      selectedSpriteNames = selectedSpriteNames.map(function (n) { return n === res.spriteName ? newName : n; });
+      try { if (Scratch.vm.emitTargetsUpdate) Scratch.vm.emitTargetsUpdate(); } catch (e) {}
+      return { success: true, message: 'Renamed sprite "' + res.spriteName + '" -> "' + newName + '"', spriteName: newName };
+    } catch (err) {
+      return { error: 'rename_sprite failed: ' + (err && err.message ? err.message : String(err)) };
+    }
+  };
+
+  AGENT_ACTIONS.get_agent_logs = function (args) {
+    var limit = Math.max(1, Math.min(100, parseInt((args && args.limit) || 20, 10) || 20));
+    var level = args && args.level ? String(args.level).toLowerCase() : '';
+    var list = agentLogs.filter(function (l) { return !level || String(l.level).toLowerCase() === level; });
+    return {
+      success: true,
+      total: list.length,
+      logs: list.slice(-limit)
+    };
+  };
+
   AGENT_ACTIONS.present_plan = function (args) {
     var title = String((args && args.title) || 'Execution Plan');
     var steps = (args && Array.isArray(args.steps)) ? args.steps : [];
@@ -2893,6 +3029,7 @@
     inspect_project_tree: true,
     get_runtime_errors: true,
     capture_stage_snapshot: true,
+    get_agent_logs: true,
     present_plan: true,
     set_checklist: true,
     update_checklist_item: true
@@ -4316,6 +4453,18 @@
   CSS_TEXT += '.bb-task-act-btn:hover{background:var(--bb-line);color:var(--bb-text)}.bb-task-act-btn.danger:hover{color:#ef4444;background:rgba(239,68,68,.12)}';
   CSS_TEXT += '.bb-modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:100005;padding:16px}';
   CSS_TEXT += '.bb-modal-card{width:100%;max-width:440px;background:var(--bb-card,#fff);border:1px solid var(--bb-line,#e6e4dc);border-radius:16px;padding:18px 20px;box-shadow:0 16px 40px rgba(0,0,0,.22)}';
+  CSS_TEXT += '.bb-stream-cursor{display:inline-block;width:7px;height:14px;border-radius:2px;background:var(--bb-accent);margin-left:3px;vertical-align:-2px;animation:bbCursorBlink .9s ease-in-out infinite}';
+  CSS_TEXT += '@keyframes bbCursorBlink{0%,100%{opacity:.95}50%{opacity:.18}}';
+  CSS_TEXT += '.bb-bubble.bb-streaming{transition:all .08s ease-out}';
+  CSS_TEXT += '.bb-sblk-preview{margin-top:8px;padding:10px;border-radius:10px;background:var(--bb-head);border:1px solid var(--bb-line);overflow-x:auto;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}';
+  CSS_TEXT += '.bb-sblk-stack{display:flex;flex-direction:column;align-items:flex-start;gap:1px}';
+  CSS_TEXT += '.bb-sblk{color:#fff;border:1px solid rgba(0,0,0,.2);border-radius:6px;padding:5px 9px;font-size:11.5px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15);max-width:100%}';
+  CSS_TEXT += '.bb-sblk.hat{border-top-left-radius:16px;border-top-right-radius:12px;padding-top:7px}';
+  CSS_TEXT += '.bb-sblk-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.3}';
+  CSS_TEXT += '.bb-sblk-pill{background:#fff;color:#222;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:500}';
+  CSS_TEXT += '.bb-sblk-field{background:rgba(0,0,0,.16);border-radius:5px;padding:1px 6px;font-size:11px;font-weight:500}';
+  CSS_TEXT += '.bb-sblk-reporter{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;border:1px solid rgba(0,0,0,.18);font-size:10.5px;font-weight:600}';
+  CSS_TEXT += '.bb-sblk-mouth{margin-top:4px;margin-left:12px;padding:4px 0 4px 8px;border-left:3px solid rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:flex-start;gap:1px}';
   CSS_TEXT += '.bb-chat-code-block{background:var(--bb-code);color:var(--bb-codetx);padding:10px 12px;border-radius:0 0 8px 8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;overflow-x:auto;margin:0}';
   CSS_TEXT += '.bb-table-wrap{overflow-x:auto;margin:8px 0;border:1px solid var(--bb-line);border-radius:8px;background:var(--bb-card)}';
   CSS_TEXT += '.bb-chat-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--bb-text)}.bb-chat-table th{color:var(--bb-accent);padding:7px;text-align:left}.bb-chat-table td{padding:6px 8px;border-top:1px solid var(--bb-line)}';
@@ -4640,6 +4789,108 @@
   // ==========================================
   // 16. TAB RENDERERS
   // ==========================================
+  function getScratchBlockColor(opcode) {
+    var op = String(opcode || '').toLowerCase();
+    if (op.indexOf('event_') === 0) return { bg: '#ffbf00', bd: '#cc9900', hat: true };
+    if (op.indexOf('control_') === 0) return { bg: '#ffab19', bd: '#cf8b17', hat: false };
+    if (op.indexOf('motion_') === 0) return { bg: '#4c97ff', bd: '#3373cc', hat: false };
+    if (op.indexOf('looks_') === 0) return { bg: '#9966ff', bd: '#774dcb', hat: false };
+    if (op.indexOf('sound_') === 0) return { bg: '#cf63cf', bd: '#bd42bd', hat: false };
+    if (op.indexOf('sensing_') === 0) return { bg: '#5cb1d6', bd: '#2e8eb8', hat: false };
+    if (op.indexOf('operator_') === 0) return { bg: '#59c059', bd: '#389438', hat: false };
+    if (op.indexOf('data_') === 0) return { bg: '#ff8c1a', bd: '#db6e00', hat: false };
+    if (op.indexOf('procedures_') === 0) return { bg: '#ff6680', bd: '#ff3355', hat: true };
+    return { bg: '#0fbd8c', bd: '#0b8e69', hat: false };
+  }
+
+  function formatOpcodeLabel(opcode) {
+    return String(opcode || 'block')
+      .replace(/^(event|control|motion|looks|sound|sensing|operator|data|procedures)_/i, '')
+      .replace(/_/g, ' ');
+  }
+
+  function renderBlockInputInline(valNode) {
+    if (!valNode) return '';
+    var inner = valNode.querySelector('block') || valNode.querySelector('shadow');
+    if (!inner) return '';
+    var op = inner.getAttribute('type') || '';
+    var field = inner.querySelector('field');
+    if (inner.tagName.toLowerCase() === 'shadow' && field) {
+      return '<span class="bb-sblk-pill">' + escHtml((field.textContent || '').trim()) + '</span>';
+    }
+    var col = getScratchBlockColor(op);
+    var label = formatOpcodeLabel(op);
+    var fieldVal = field ? (' ' + (field.textContent || '').trim()) : '';
+    return '<span class="bb-sblk-reporter" style="background:' + col.bg + ';border-color:' + col.bd + '">' + escHtml(label + fieldVal) + '</span>';
+  }
+
+  function renderScratchBlockNode(blockNode, depth) {
+    if (!blockNode || depth > 12) return '';
+    var opcode = blockNode.getAttribute('type') || 'unknown';
+    var col = getScratchBlockColor(opcode);
+    var label = formatOpcodeLabel(opcode);
+
+    var headerParts = ['<span>' + escHtml(label) + '</span>'];
+    var directChildren = blockNode.children || [];
+    var statements = [];
+    var nextBlock = null;
+
+    for (var i = 0; i < directChildren.length; i++) {
+      var ch = directChildren[i];
+      var tag = (ch.tagName || '').toLowerCase();
+      if (tag === 'field') {
+        var fTxt = (ch.textContent || '').trim();
+        if (fTxt) headerParts.push('<span class="bb-sblk-field">' + escHtml(fTxt) + '</span>');
+      } else if (tag === 'value') {
+        headerParts.push(renderBlockInputInline(ch));
+      } else if (tag === 'statement') {
+        var stBlock = null;
+        for (var sc = 0; sc < ch.children.length; sc++) {
+          if (ch.children[sc].tagName.toLowerCase() === 'block') { stBlock = ch.children[sc]; break; }
+        }
+        statements.push({ name: ch.getAttribute('name') || 'SUBSTACK', block: stBlock });
+      } else if (tag === 'next') {
+        for (var nc = 0; nc < ch.children.length; nc++) {
+          if (ch.children[nc].tagName.toLowerCase() === 'block') { nextBlock = ch.children[nc]; break; }
+        }
+      }
+    }
+
+    var html = '<div class="bb-sblk' + (col.hat ? ' hat' : '') + '" style="background:' + col.bg + ';border-color:' + col.bd + '">' +
+      '<div class="bb-sblk-row">' + headerParts.join(' ') + '</div>';
+
+    for (var st = 0; st < statements.length; st++) {
+      html += '<div class="bb-sblk-mouth">' +
+        (statements[st].block ? renderScratchBlockNode(statements[st].block, depth + 1) : '<span style="opacity:.6;font-size:10px">(empty)</span>') +
+        '</div>';
+    }
+    html += '</div>';
+    if (nextBlock) {
+      html += renderScratchBlockNode(nextBlock, depth + 1);
+    }
+    return html;
+  }
+
+  function renderVisualBlocksPreview(rawXml) {
+    var inner = normalizeRawXml(rawXml);
+    if (!inner) return '';
+    try {
+      var dom = new DOMParser().parseFromString('<xml xmlns="http://www.w3.org/1999/xhtml">\n' + inner + '\n</xml>', 'application/xml');
+      if (dom.querySelector('parsererror')) return '';
+      var root = dom.documentElement;
+      var stacks = [];
+      for (var i = 0; i < root.children.length; i++) {
+        if ((root.children[i].tagName || '').toLowerCase() === 'block') {
+          stacks.push('<div class="bb-sblk-stack">' + renderScratchBlockNode(root.children[i], 0) + '</div>');
+        }
+      }
+      if (!stacks.length) return '';
+      return '<div class="bb-sblk-preview">' + stacks.join('') + '</div>';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function chatRowHTML(m) {
     if (m.hiddenInUI) return '';
     if (m.role === 'user') {
@@ -4658,9 +4909,15 @@
     var actionHtml = '';
     var allActions = extractActions(m.content);
     if (allActions.length === 1 && action && !autoConfirmActions && !READ_ONLY_ACTIONS[action.type]) {
+      var visualBlocksHtml = (action.type === 'add_blocks_xml' && action.args && action.args.xml)
+        ? renderVisualBlocksPreview(action.args.xml)
+        : '';
+      var targetHint = (action.args && action.args.sprite_name) ? (' → @' + escHtml(action.args.sprite_name)) : '';
       actionHtml = '<div class="bb-action-card bb-batch-card">' +
-        '<div style="font-size:12px;color:var(--bb-accent);font-weight:600">' + escHtml(action.type) + '</div>' +
-        '<div style="font-family:monospace;font-size:11px;white-space:pre-wrap;color:var(--bb-mut);margin-top:4px">' + escHtml(JSON.stringify(action.args || {}, null, 2).slice(0, 300)) + '</div>' +
+        '<div style="font-size:12px;color:var(--bb-accent);font-weight:600">' + escHtml(action.type) + targetHint + '</div>' +
+        (visualBlocksHtml
+          ? visualBlocksHtml
+          : '<div style="font-family:monospace;font-size:11px;white-space:pre-wrap;color:var(--bb-mut);margin-top:4px">' + escHtml(JSON.stringify(action.args || {}, null, 2).slice(0, 300)) + '</div>') +
         '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
         '<button class="bb-btn bb-btn-secondary" data-action-revise="1">' + escHtml(t('actionRevise')) + '</button>' +
         '<button class="bb-btn" data-action-exec="' + escHtml(encodeURIComponent(JSON.stringify(action))) + '">' + escHtml(t('actionAccept')) + '</button>' +
@@ -4712,7 +4969,8 @@
     if (m.snapshotDataUrl) {
       thumbnailHtml = '<div style="margin-top:8px"><img class="bb-snapshot-thumb" src="' + escHtml(m.snapshotDataUrl) + '" alt="Stage snapshot"></div>';
     }
-    return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + reasoningHtml + renderMarkdown(visibleContent) + planHtml + thumbnailHtml + actionHtml + '</div></div>';
+    var cursorHtml = m.streaming ? '<span class="bb-stream-cursor" aria-hidden="true"></span>' : '';
+    return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot' + (m.streaming ? ' bb-streaming' : '') + '">' + reasoningHtml + renderMarkdown(visibleContent) + cursorHtml + planHtml + thumbnailHtml + actionHtml + '</div></div>';
   }
 
   function buildEmptyStateHTML() {
