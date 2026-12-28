@@ -13,8 +13,8 @@
   // ==========================================
   // 1. RESOURCES & ICONS
   // ==========================================
-  var BEABEA_AVATAR = 'https://raw.githubusercontent.com/danvPR/workshop/refs/heads/main/Assets/BeaBea.jpg';
-  var EXT_ICON_URL = 'https://files.catbox.moe/diofi9.png';
+  var BEABEA_AVATAR = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5B9P3rcBo5LyTwTxJfq3G3gVy91qOqRr2dfINIllAxthS4AC8SsE34KxQ3npTNIttovPrutsTRbjyeOhyphenhyphendBJSO50FTuHLdbIbHvjjPQlanAU2gBCR-Ba5Yxgoky3tyFhQJekwj_s-Niua6Ufsw_pPM_xky2VqBGv3JAqYX14cNtiXmJSdq4v8s9cIcng/w212-h240-rw/image.svg';
+  var EXT_ICON_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfPoFS0pjiggBvrXANMEnet5Vd3B1zdJPILcTmn9ggsc6pJoaxl_lpecbcpLmSLkDCxBq66FXCCx6kHkve7Ce8JesizXL0Nc7MagmkaS01N88tWoICEhd0N9YaTqFDYiiaqXRY3cb-ksMG6xXYw92pbFw-3uuSMU43tbsU8KeySwqG83kKW3xgEicNxb0/s1600-rw/image.png';
 
   var ICONS = {
     close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
@@ -137,7 +137,63 @@
       stoppedByUser: '⏹ Đã dừng theo yêu cầu của bạn.',
       refreshModels: 'Làm mới Models',
       freeBadge: 'miễn phí',
-      toggleKey: 'Hiển thị/ẩn Key'
+      toggleKey: 'Hiển thị/ẩn Key',
+      statusReady: 'Sẵn sàng',
+      thoughtProcess: 'Luồng suy nghĩ',
+      thoughtStreaming: 'Đang suy nghĩ...',
+      greetingTitle: 'Chào bạn, hôm nay mình giúp gì được?',
+      chipScan: 'Quét dự án',
+      chipScanPrompt: 'Quét và tóm tắt toàn bộ các sprite và code hiện có trong dự án',
+      chipMove: 'Thêm code di chuyển',
+      chipMovePrompt: 'Hãy viết script di chuyển bằng phím mũi tên cho sprite đang chọn',
+      chipCostume: 'Vẽ Costume',
+      chipCostumePrompt: 'Hãy vẽ một costume SVG thật dễ thương cho sprite đang chọn',
+      chipDebug: 'Sửa lỗi',
+      chipDebugPrompt: 'Kiểm tra và sửa lỗi cho sprite đang chọn',
+      contextTitle: 'Ngữ cảnh',
+      contextEmpty: 'Gõ @tên_sprite hoặc nhấn nút chọn nhiều sprite để đính kèm ngữ cảnh.',
+      selectMultiSprites: 'Chọn nhiều sprite',
+      btnSelect: 'Chọn',
+      btnSelected: 'Đã chọn',
+      planCardTitle: 'Kế hoạch thực hiện ($1 bước)',
+      planColTool: 'Công cụ',
+      planColDesc: 'Mô tả',
+      planApproveBtn: 'Chấp nhận Plan & Chuyển sang Code',
+      batchCardTitle: 'Xác nhận hàng loạt ($1 hành động)',
+      batchAcceptAll: 'Chấp nhận tất cả',
+      checklistTitle: 'Danh sách nhiệm vụ',
+      tabCheckpoints: 'Checkpoints',
+      cpNote: 'Chỉ lưu trong bộ nhớ (in-memory only — mất khi tải lại trang). Tối đa $1 bản / 150 MB. Đang dùng: $2',
+      cpCreateBtn: 'Tạo Checkpoint',
+      cpEmpty: 'Chưa có checkpoint nào. Nhấn nút để tạo bản lưu tạm thời.',
+      cpRevert: 'Khôi phục',
+      cpDelete: 'Xóa',
+      mcpTitle: 'MCP Servers (HTTP/SSE)',
+      mcpNote: 'Lưu ý: Máy chủ MCP stdio cục bộ không thể chạy trực tiếp trong trình duyệt (chỉ hỗ trợ HTTP/SSE có bật CORS hoặc local proxy).',
+      mcpEmpty: 'Chưa có MCP server nào.',
+      mcpAddBtn: 'Thêm',
+      mcpTestBtn: 'Test & Load Tools',
+      mcpDelBtn: 'Xóa',
+      mcpColEnable: 'Bật',
+      mcpColName: 'ID / Tên',
+      mcpColUrl: 'URL',
+      mcpColTools: 'Tools',
+      mcpColAction: 'Hành động',
+      mcpNamePlaceholder: 'Tên (vd: my-mcp)',
+      mcpTokenPlaceholder: 'Bearer token (tùy chọn)',
+      logsEmpty: 'Chưa có log nào được ghi lại.',
+      logAll: 'Tất cả',
+      logSuccess: 'Thành công',
+      logError: 'Lỗi',
+      logWarn: 'Cảnh báo',
+      maxAutoStepsLabel: 'Số bước tự động tối đa',
+      keyRequiredPlaceholder: 'sk-... (bắt buộc)',
+      keyOptionalPlaceholder: 'Không bắt buộc',
+      enterGoalFirst: 'Vui lòng nhập mục tiêu tác vụ vào ô chat trước.',
+      revisePrefix: 'BeaBea ơi, mình muốn điều chỉnh lại: ',
+      revisePlanPrefix: 'BeaBea ơi, mình muốn điều chỉnh lại kế hoạch: ',
+      blockedModeToast: 'Đã chặn ở chế độ $1',
+      modelBadgeTooltip: 'Model đang dùng (đổi trong Cài đặt)'
     },
     en: {
       title: 'BeaBea Coding Agent',
@@ -224,7 +280,63 @@
       stoppedByUser: '⏹ Stopped by user.',
       refreshModels: 'Refresh Models',
       freeBadge: 'free',
-      toggleKey: 'Show/Hide Key'
+      toggleKey: 'Show/Hide Key',
+      statusReady: 'Ready',
+      thoughtProcess: 'Thought process',
+      thoughtStreaming: 'Thinking...',
+      greetingTitle: 'How can I help you build today?',
+      chipScan: 'Scan Project',
+      chipScanPrompt: 'Scan and summarize all sprites and scripts in this project',
+      chipMove: 'Add Movement',
+      chipMovePrompt: 'Write an arrow-key movement script for the selected sprite',
+      chipCostume: 'Draw Costume',
+      chipCostumePrompt: 'Draw a cute SVG costume for the selected sprite',
+      chipDebug: 'Fix Bugs',
+      chipDebugPrompt: 'Inspect and fix bugs on the selected sprite',
+      contextTitle: 'Context',
+      contextEmpty: 'Type @sprite_name or click the multi-select button to attach target sprites.',
+      selectMultiSprites: 'Select multiple sprites',
+      btnSelect: 'Select',
+      btnSelected: 'Selected',
+      planCardTitle: 'Execution Plan ($1 steps)',
+      planColTool: 'Tool',
+      planColDesc: 'Description',
+      planApproveBtn: 'Accept Plan & Switch to Code',
+      batchCardTitle: 'Batch Confirmation ($1 actions)',
+      batchAcceptAll: 'Accept All',
+      checklistTitle: 'Task Checklist',
+      tabCheckpoints: 'Checkpoints',
+      cpNote: 'In-memory only — cleared on refresh. Max $1 entries / 150 MB. Using: $2',
+      cpCreateBtn: 'Create Checkpoint',
+      cpEmpty: 'No checkpoints yet. Click the button above to create a snapshot.',
+      cpRevert: 'Revert',
+      cpDelete: 'Delete',
+      mcpTitle: 'MCP Servers (HTTP/SSE)',
+      mcpNote: 'Note: Local stdio MCP servers cannot run directly in the browser (CORS-enabled HTTP/SSE or a local proxy only).',
+      mcpEmpty: 'No MCP servers configured.',
+      mcpAddBtn: 'Add',
+      mcpTestBtn: 'Test & Load Tools',
+      mcpDelBtn: 'Delete',
+      mcpColEnable: 'On',
+      mcpColName: 'ID / Name',
+      mcpColUrl: 'URL',
+      mcpColTools: 'Tools',
+      mcpColAction: 'Action',
+      mcpNamePlaceholder: 'Name (e.g. my-mcp)',
+      mcpTokenPlaceholder: 'Bearer token (optional)',
+      logsEmpty: 'No logs recorded yet.',
+      logAll: 'All',
+      logSuccess: 'Success',
+      logError: 'Error',
+      logWarn: 'Warning',
+      maxAutoStepsLabel: 'Max Auto Steps',
+      keyRequiredPlaceholder: 'sk-... (required)',
+      keyOptionalPlaceholder: 'Optional',
+      enterGoalFirst: 'Please enter a task goal in the chat box first.',
+      revisePrefix: 'Please revise this action: ',
+      revisePlanPrefix: 'Please revise the plan: ',
+      blockedModeToast: 'Blocked in $1 mode',
+      modelBadgeTooltip: 'Active model (change in Settings)'
     }
   };
 
@@ -493,6 +605,7 @@
   var mcpSessions = {};
   var runtimeErrors = [];
   var checkpoints = [];
+  var agentChecklist = { title: '', items: [] };
   var consoleErrorHooked = false;
   var isCapturingError = false;
   var origConsoleError = null;
@@ -1003,14 +1116,13 @@
       var sprites = getAllSpritesData();
       if (sprites.length > 0) {
         projectSummary = 'PROJECT SPRITES:\n' + sprites.map(function (s) {
-          var parts = [
+          return '- ' + [
             s.name + (s.isStage ? ' (Stage)' : ''),
             s.blockCount + ' blocks',
             s.variables.length + ' vars',
             s.lists.length + ' lists',
             s.costumes.length + ' costumes'
-          ];
-          return '- ' + parts.join(' | ');
+          ].join(' | ');
         }).join('\n') + '\n';
         if (activeTargetName) projectSummary += 'Currently focused sprite in editor: ' + activeTargetName + '\n';
         if (selectedSpriteNames.length) projectSummary += 'User selected context sprites: ' + selectedSpriteNames.join(', ') + '\n';
@@ -1018,92 +1130,78 @@
       }
     } catch (e) {}
 
-    var modeInstruction = '';
+    var modeBlock = '';
     if (currentMode === 'code') {
-      modeInstruction = 'CURRENT MODE: CODE & DRAW — Full authority to read sprites, add/edit Scratch blocks, draw SVG/Canvas costumes, update variables/lists/properties, run/stop project. All tools available (read-only + mutating). Prefer taking concrete <action> steps.';
+      modeBlock = 'CURRENT MODE: CODE & DRAW\n' +
+        '- Full permission to inspect, edit blocks, draw costumes, update variables/lists/properties, run tests, and manage checklists.\n' +
+        '- For multi-step work, FIRST call set_checklist to declare your tasks, then update each item via update_checklist_item (in_progress -> done/failed) as you finish each step.';
     } else if (currentMode === 'ask') {
-      modeInstruction = 'CURRENT MODE: ASK — Answer questions clearly and concisely. Only read-only tools allowed (list_sprites, get_sprite_data, get_variable, get_list, inspect_project_tree, get_runtime_errors, capture_stage_snapshot). Do NOT modify the project.';
+      modeBlock = 'CURRENT MODE: ASK\n' +
+        '- Answer clearly using read-only inspection tools only. Do NOT modify the project.';
     } else if (currentMode === 'debug') {
-      modeInstruction = 'CURRENT MODE: DEBUG — Inspect scripts, variables, sprite states using read-only tools first, then fix bugs using mutating tools. All tools available.';
+      modeBlock = 'CURRENT MODE: DEBUG\n' +
+        '- Inspect scripts, runtime errors, and sprite state first, track fixes with set_checklist / update_checklist_item, then fix and verify with test_project.';
     } else if (currentMode === 'plan') {
-      modeInstruction = 'CURRENT MODE: PLAN — Outline a clear step-by-step plan first using <plan>[...]</plan>. Only read-only tools allowed; do NOT modify the project until switched to Code mode and plan approved.';
+      modeBlock = 'CURRENT MODE: PLAN\n' +
+        '- Do NOT mutate the project. You may call read-only tools first (list_sprites, inspect_project_tree, get_sprite_data, get_runtime_errors, capture_stage_snapshot).\n' +
+        '- Once your plan is ready, ALWAYS call the present_plan tool so the user can review it and click "Accept Plan & Switch to Code":\n' +
+        '  <action>{"type":"present_plan","args":{"title":"Short plan title","steps":[{"step":1,"tool":"tool_name","args":{...},"description":"Clear step description"}]}}</action>';
     }
 
-    var readOnlyTools = [
-      'list_sprites: {}',
-      'get_sprite_data: {"sprite_name":"Player"}',
-      'get_variable: {"sprite_name":"Player","name":"score"}',
-      'get_list: {"sprite_name":"Player","name":"items"}',
-      'inspect_project_tree: {}',
-      'get_runtime_errors: { clear?: false }',
-      'capture_stage_snapshot: {}'
-    ];
-    var mutatingTools = [
-      'select_sprite: {"sprite_name":"Player"}',
-      'add_blocks_xml: {"sprite_name":"Player","xml":"...","x":40,"y":40}',
-      'delete_block: {"sprite_name":"Player","block_id":"..."}',
-      'clear_sprite_scripts: {"sprite_name":"Player"}',
-      'draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg ...>"}',
-      'switch_costume: {"sprite_name":"Player","costume":"Hero"}',
-      'set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}',
-      'create_variable: {"sprite_name":"Player","name":"score","value":0,"is_global":false}',
-      'set_variable: {"sprite_name":"Player","name":"score","value":10}',
-      'create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false}',
-      'set_list: {"sprite_name":"Player","name":"items","value":["a","b"]}',
-      'run_project: {} | stop_project: {}',
-      'clear_runtime_errors: {} (debug/mutating)',
-      'test_project: { duration_ms?, watch_sprites[], watch_vars[] } (debug/mutating)',
-      'mcp__<serverId>__<toolName>: {"arg1":...} (MCP tool call)'
-    ];
-
-    return projectSummary + modeInstruction + '\n\n' +
-      'You are BeaBea, a friendly, accurate AI Coding Agent inside TurboWarp / MistWarp.\n' +
-      'Reply in ' + lang + '. Be helpful, concise, cute, and accurate. Address user as "bạn" (VI) / "you" (EN).\n' +
-      'Always specify "sprite_name" explicitly in tool arguments (use "Stage" for the stage, or exact sprite name like "Sprite1", "Player").\n\n' +
-      'MODE PERMISSIONS:\n' +
-      '- Code & Draw: all tools available (read + mutate).\n' +
-      '- Ask: read-only tools only.\n' +
-      '- Debug: all tools; inspect first, then fix.\n' +
-      '- Plan: read-only tools only; output <plan>[...]</plan> for step-by-step plan.\n\n' +
-      'READ-ONLY TOOLS:\n- ' + readOnlyTools.join('\n- ') + '\n\n' +
-      'MUTATING / DEBUG TOOLS (blocked in Ask & Plan modes):\n- ' + mutatingTools.join('\n- ') + '\n\n' +
-      'MCP TOOLS: call MCP server tools via <action>{"type":"mcp__<serverId>__<toolName>","args":{...}}</action>. ' +
-      'Server IDs use [a-z0-9-] only. Routing matches server.id + \'__\' prefix. ' +
-      'Tool schemas are summarized (property names + required flags only) to save context.\n' +
+    return projectSummary + modeBlock + '\n\n' +
+      'You are BeaBea, a precise, calm, reliable AI Coding Agent inside TurboWarp / MistWarp.\n' +
+      'Language: Write your final reply to the user in ' + lang + '. Keep reasoning concise, structured, and factual.\n' +
+      'Always specify "sprite_name" explicitly in sprite tools ("Stage" for the stage, or exact sprite name).\n\n' +
+      'WORKFLOW & REASONING RULES:\n' +
+      '1. Think step-by-step coherently: briefly state what you observed, what you will do next, and why.\n' +
+      '2. Inspect before mutating when sprite structure, variable names, or block IDs are unknown.\n' +
+      '3. Emit tool calls strictly as valid JSON inside <action>...</action> tags (ONE JSON object per tag):\n' +
+      '   <action>{"type":"tool_name","args":{...}}</action>\n' +
+      '4. If a tool returns an error (especially XML line/column diagnostics and snippet), carefully read the exact line, column, Hint, and Snippet, fix the faulty part, and retry.\n' +
+      '5. In PLAN mode, call present_plan when ready so the user can review and accept the plan to switch to CODE mode.\n' +
+      '6. In CODE/DEBUG mode, for tasks with 2+ steps, create a live checklist with set_checklist and mark each item done with update_checklist_item.\n\n' +
+      'STRICT SCRATCH 3.0 XML RULES FOR add_blocks_xml:\n' +
+      '- Provide clean XML starting with <block ...> (or <xml>...</xml>). NO markdown fences, NO <?xml?> header.\n' +
+      '- Escape double quotes ONLY ONCE for JSON (valid JSON string — never double-escape inside the XML itself).\n' +
+      '- Escape special text characters in <field> values: & as &amp;, < as &lt;, > as &gt;.\n' +
+      '- Every opening tag (<block>, <value>, <shadow>, <statement>, <next>, <field>) MUST have a matching closing tag.\n' +
+      '- Put numeric/text inputs inside <value name="..."><shadow type="math_number"><field name="NUM">10</field></shadow></value> or <shadow type="text"><field name="TEXT">hi</field></shadow>.\n' +
+      '- Chain sequential blocks with <next><block type="...">...</block></next>.\n' +
+      '- Place loop/if inner stacks inside <statement name="SUBSTACK"><block ...>...</block></statement>.\n' +
+      '- For variables/lists use <field name="VARIABLE">score</field> (missing id is auto-resolved from sprite/Stage).\n' +
+      '- Valid example:\n' +
+      '  <block type="event_whenflagclicked"><next><block type="control_forever"><statement name="SUBSTACK"><block type="motion_movesteps"><value name="STEPS"><shadow type="math_number"><field name="NUM">10</field></shadow></value><next><block type="motion_ifonedgebounce"></block></next></block></statement></block></next></block>\n' +
+      '- Common opcodes: event_whenflagclicked, event_whenkeypressed (field KEY_OPTION), event_whenthisspriteclicked, control_forever, control_repeat (value TIMES), control_if (value CONDITION, statement SUBSTACK), control_if_else (value CONDITION, statement SUBSTACK, statement SUBSTACK2), control_wait (value DURATION), motion_movesteps (value STEPS), motion_gotoxy (value X, value Y), motion_changexby (value DX), motion_changeyby (value DY), looks_sayforsecs (value MESSAGE, value SECS), looks_switchcostumeto (value COSTUME -> shadow looks_costume field COSTUME), looks_show, looks_hide, data_setvariableto (field VARIABLE, value VALUE), data_changevariableby (field VARIABLE, value VALUE), sensing_keypressed (value KEY_OPTION -> shadow sensing_keyoptions field KEY_OPTION), operator_add/subtract/multiply/divide/gt/lt/equals.\n\n' +
+      'READ-ONLY, PLANNING & CHECKLIST TOOLS (allowed in ALL modes including Ask & Plan):\n' +
+      '- list_sprites: {}\n' +
+      '- inspect_project_tree: {} -> Full Stage + sprites tree (props, script IDs, vars, lists, costumes, sounds).\n' +
+      '- get_sprite_data: {"sprite_name":"Player"} -> Scripts, block IDs, vars, lists, costumes, props.\n' +
+      '- get_variable: {"sprite_name":"Player","name":"score"}\n' +
+      '- get_list: {"sprite_name":"Player","name":"items"}\n' +
+      '- get_runtime_errors: {"clear":false}\n' +
+      '- capture_stage_snapshot: {} -> Compact metadata + thumbnail preview.\n' +
+      '- present_plan: {"title":"Plan title","steps":[{"step":1,"tool":"add_blocks_xml","args":{...},"description":"..."}]} -> Interactive Plan Review card.\n' +
+      '- set_checklist: {"title":"Task title","items":[{"id":"1","text":"Step 1","status":"pending"}]} -> Creates/replaces live checklist.\n' +
+      '- update_checklist_item: {"id":"1","status":"in_progress|done|failed|pending","text":"optional"} -> Updates a checklist item.\n\n' +
+      'MUTATING / DEBUG TOOLS (Code & Debug modes only):\n' +
+      '- select_sprite: {"sprite_name":"Player"}\n' +
+      '- add_blocks_xml: {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40}\n' +
+      '- delete_block: {"sprite_name":"Player","block_id":"..."}\n' +
+      '- clear_sprite_scripts: {"sprite_name":"Player"}\n' +
+      '- draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\">...</svg>"} (or "commands":[...])\n' +
+      '- switch_costume: {"sprite_name":"Player","costume":"Hero"}\n' +
+      '- set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}\n' +
+      '- create_variable: {"sprite_name":"Player","name":"score","value":0,"is_global":false}\n' +
+      '- set_variable: {"sprite_name":"Player","name":"score","value":10}\n' +
+      '- create_list: {"sprite_name":"Player","name":"items","value":["a"],"is_global":false}\n' +
+      '- set_list: {"sprite_name":"Player","name":"items","value":["a"]}\n' +
+      '- run_project: {} | stop_project: {}\n' +
+      '- clear_runtime_errors: {}\n' +
+      '- test_project: {"duration_ms":2000,"watch_sprites":["Player"],"watch_vars":["score"]}\n\n' +
+      'MCP TOOLS:\n' +
+      'Call MCP tools via <action>{"type":"mcp__<serverId>__<toolName>","args":{...}}</action>. Server IDs use [a-z0-9-] only.\n' +
       formatMcpToolsForPrompt() + '\n' +
-      'AVAILABLE TOOLS — emit ONE tool call per <action> tag:\n' +
-      '<action>{"type":"tool_name","args":{...}}</action>\n\n' +
-      '1. list_sprites: {}\n' +
-      '2. get_sprite_data: {"sprite_name":"Player"} -> Returns readable scripts, block IDs, variables with values, lists, costumes, x/y/size/direction/visible.\n' +
-      '3. select_sprite: {"sprite_name":"Player"} -> Focuses that sprite in the editor.\n' +
-      '4. add_blocks_xml: {"sprite_name":"Player","xml":"<block type=\\"event_whenflagclicked\\">...</block>","x":40,"y":40}\n' +
-      '   - Adds Scratch 3.0 XML blocks directly to sprite_name!\n' +
-      '   - Valid Scratch 3.0 XML example:\n' +
-      '     <block type="event_whenflagclicked"><next><block type="control_forever"><statement name="SUBSTACK"><block type="motion_movesteps"><value name="STEPS"><shadow type="math_number"><field name="NUM">10</field></shadow></value><next><block type="motion_ifonedgebounce"></block></next></block></statement></block></next></block>\n' +
-      '   - Common opcodes: event_whenflagclicked, event_whenkeypressed (field KEY_OPTION), event_whenthisspriteclicked, control_forever, control_repeat (value TIMES), control_if (value CONDITION, statement SUBSTACK), control_wait (value DURATION), motion_movesteps (value STEPS), motion_gotoxy (value X, value Y), motion_changexby (value DX), motion_changeyby (value DY), looks_sayforsecs (value MESSAGE, value SECS), looks_switchcostumeto (value COSTUME -> shadow looks_costume field COSTUME), looks_show, looks_hide, sound_playuntildone, data_setvariableto (field VARIABLE, value VALUE), data_changevariableby (field VARIABLE, value VALUE), sensing_keypressed (value KEY_OPTION -> shadow sensing_keyoptions field KEY_OPTION), operator_add/subtract/multiply/divide/gt/lt/equals.\n' +
-      '5. delete_block: {"sprite_name":"Player","block_id":"..."} -> Deletes a block stack.\n' +
-      '6. clear_sprite_scripts: {"sprite_name":"Player"} -> Clears all blocks on that sprite.\n' +
-      '7. draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"100\\" height=\\"100\\" viewBox=\\"0 0 100 100\\">...</svg>"}\n' +
-      '   - Draws a new vector SVG costume (or PNG via "commands":[...]) and switches the sprite to it!\n' +
-      '   - Canvas commands alternative: {"sprite_name":"Player","costume_name":"Box","width":100,"height":100,"commands":[{"op":"rect","x":10,"y":10,"w":80,"h":80,"fill":"#ff5555","stroke":"#222","lineWidth":4},{"op":"circle","x":50,"y":50,"r":20,"fill":"#ffffff"}]}\n' +
-      '8. switch_costume: {"sprite_name":"Player","costume":"Hero"}\n' +
-      '9. set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}\n' +
-      '10. create_variable: {"sprite_name":"Player","name":"score","value":0,"is_global":false}\n' +
-      '11. set_variable: {"sprite_name":"Player","name":"score","value":10}\n' +
-      '12. get_variable: {"sprite_name":"Player","name":"score"}\n' +
-      '13. create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false}\n' +
-      '14. set_list: {"sprite_name":"Player","name":"items","value":["a","b"]}\n' +
-      '15. get_list: {"sprite_name":"Player","name":"items"}\n' +
-      '16. run_project: {} | stop_project: {}\n' +
-      '17. inspect_project_tree: {} -> Returns Stage + all sprites: props, top-level script IDs, variables, lists, costumes, sounds. Read-only.\n' +
-      '18. get_runtime_errors: { clear?: false } -> Returns captured runtime error ring buffer. Optionally clears. Read-only.\n' +
-      '19. capture_stage_snapshot: {} -> Captures stage screenshot thumbnail. Returns compact metadata (width, height, byteLength, note). Read-only.\n' +
-      '20. clear_runtime_errors: {} -> Clears runtime error ring buffer. Debug/mutating.\n' +
-      '21. test_project: { duration_ms?, watch_sprites[], watch_vars[] } -> Clamps duration_ms to 200..10000, captures before/after state, runs green flag, stops all in finally, returns compact JSON report. Debug/mutating.\n\n' +
-      'AUTONOMOUS MODE:\n' +
-      'When asked for a <plan>, output:\n' +
-      '<plan>[{"step":1,"tool":"tool_name","args":{...},"description":"..."}]</plan>\n' +
-      'After each step result, output:\n' +
+      'AUTONOMOUS DECISIONS:\n' +
       '<decision>{"action":"continue|replan|finish","reason":"..."}</decision>\n\n' +
       'KNOWN EXTENSIONS:\n' + extList;
   }
@@ -1661,29 +1759,124 @@
     });
   }
 
+  function normalizeRawXml(rawXml) {
+    var s = String(rawXml || '').trim();
+    s = s.replace(/^\x60\x60\x60(?:xml|html)?\s*/i, '').replace(/\s*\x60\x60\x60$/i, '').trim();
+    s = s.replace(/^<\?xml[^>]*\?>\s*/i, '').replace(/^<!DOCTYPE[^>]*>\s*/i, '').trim();
+    if (s.indexOf('\\"') !== -1 && /type=\\"/.test(s)) {
+      s = s.replace(/\\"/g, '"').replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+    }
+    if (s.indexOf("\\'") !== -1 && /type=\\'/.test(s)) {
+      s = s.replace(/\\'/g, "'");
+    }
+    s = s.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
+    if (/^<xml[\s>]/i.test(s) && /<\/xml>\s*$/i.test(s)) {
+      s = s.replace(/^<xml[^>]*>/i, '').replace(/<\/xml>\s*$/i, '').trim();
+    }
+    return s;
+  }
+
+  function formatXmlErrorSnippet(xmlText, lineNum, colNum) {
+    var lines = String(xmlText || '').split(/\r?\n/);
+    if (!lines.length) return '';
+    var targetIdx = Math.max(0, Math.min(lines.length - 1, (lineNum || 1) - 1));
+    var start = Math.max(0, targetIdx - 1);
+    var end = Math.min(lines.length - 1, targetIdx + 1);
+    var out = [];
+    for (var i = start; i <= end; i++) {
+      var prefix = (i === targetIdx ? '>>> ' : '    ') + (i + 1) + ' | ';
+      out.push(prefix + lines[i].slice(0, 180));
+      if (i === targetIdx && colNum && colNum > 0) {
+        var pad = ' '.repeat(Math.min(prefix.length + colNum - 1, prefix.length + 180));
+        out.push(pad + '^');
+      }
+    }
+    return out.join('\n');
+  }
+
+  function checkXmlTagBalance(innerXml) {
+    var stack = [];
+    var tagRe = /<(\/?)([a-zA-Z_][\w:-]*)(?:\s[^<>]*?)?(\/?)>/g;
+    var m;
+    while ((m = tagRe.exec(innerXml))) {
+      var isClose = m[1] === '/';
+      var tagName = m[2];
+      var isSelf = m[3] === '/';
+      var lineNum = innerXml.slice(0, m.index).split(/\r?\n/).length;
+      if (isSelf) continue;
+      if (!isClose) {
+        stack.push({ name: tagName, line: lineNum });
+      } else {
+        if (!stack.length) {
+          return 'Line ' + lineNum + ': Unexpected closing tag </' + tagName + '> with no matching opening tag.';
+        }
+        var top = stack.pop();
+        if (top.name !== tagName) {
+          return 'Line ' + lineNum + ': Mismatched closing tag </' + tagName + '> (expected </' + top.name + '> opened on line ' + top.line + ').';
+        }
+      }
+    }
+    if (stack.length) {
+      var unclosed = stack[stack.length - 1];
+      return 'Line ' + unclosed.line + ': Unclosed tag <' + unclosed.name + '> (missing </' + unclosed.name + '>).';
+    }
+    return '';
+  }
+
   function validateBlocksXml(rawXml, target) {
     var errors = [];
     var warnings = [];
+    var innerNormalized = normalizeRawXml(rawXml);
+    if (!innerNormalized) {
+      return { valid: false, errors: ['XML is empty after normalization.'], warnings: [], patchedXml: '', innerXml: '' };
+    }
+    var toParse = '<xml xmlns="http://www.w3.org/1999/xhtml">\n' + innerNormalized + '\n</xml>';
     var dom;
-    var trimmed = rawXml.trim();
-    var looksXml = /^<xml[\s>]/i.test(trimmed);
-    var toParse = looksXml ? trimmed : '<xml xmlns="http://www.w3.org/1999/xhtml">' + trimmed + '</xml>';
     try {
       dom = new DOMParser().parseFromString(toParse, 'application/xml');
     } catch (e) {
-      return { valid: false, errors: ['Failed to parse XML: ' + e.message], warnings: [], patchedXml: rawXml };
+      return { valid: false, errors: ['DOMParser exception: ' + e.message], warnings: [], patchedXml: rawXml, innerXml: innerNormalized };
     }
     var parserError = dom.querySelector('parsererror');
     if (parserError) {
-      return { valid: false, errors: ['Malformed XML: ' + String(parserError.textContent || '').slice(0, 200)], warnings: [], patchedXml: rawXml };
+      var errText = String(parserError.textContent || '').replace(/\s+/g, ' ').trim();
+      var lineMatch = errText.match(/line\s*(?:number\s*)?(\d+)/i);
+      var colMatch = errText.match(/column\s*(\d+)/i);
+      var rawLine = lineMatch ? parseInt(lineMatch[1], 10) : 1;
+      var lineNum = Math.max(1, rawLine - 1);
+      var colNum = colMatch ? parseInt(colMatch[1], 10) : 0;
+      var balanceHint = checkXmlTagBalance(innerNormalized);
+      var snippet = formatXmlErrorSnippet(innerNormalized, lineNum, colNum);
+      var detail = 'Malformed XML at line ' + lineNum + (colNum ? ', column ' + colNum : '') + ': ' + errText.slice(0, 180);
+      if (balanceHint) detail += '\nHint: ' + balanceHint;
+      if (snippet) detail += '\nSnippet:\n' + snippet;
+      return {
+        valid: false,
+        errors: [detail],
+        warnings: [],
+        patchedXml: rawXml,
+        innerXml: innerNormalized,
+        errorLine: lineNum,
+        errorColumn: colNum,
+        snippet: snippet
+      };
     }
     var sb = getScratchBlocks();
     var blocks = dom.querySelectorAll('block');
+    if (!blocks.length) {
+      return {
+        valid: false,
+        errors: ['No <block type="..."> element found in XML. Provide at least one Scratch 3.0 <block> element.'],
+        warnings: [],
+        patchedXml: rawXml,
+        innerXml: innerNormalized
+      };
+    }
     for (var b = 0; b < blocks.length; b++) {
       var block = blocks[b];
       var opcode = block.getAttribute('type');
       if (!opcode) {
-        warnings.push('Block without type attribute');
+        warnings.push('Block #' + (b + 1) + ' is missing a "type" attribute');
         continue;
       }
       if (sb && sb.Blocks && sb.Blocks[opcode] === undefined) {
@@ -1722,8 +1915,21 @@
         }
       }
     }
-    var patchedXml = new XMLSerializer().serializeToString(dom);
-    return { valid: errors.length === 0, errors: errors, warnings: warnings, patchedXml: patchedXml };
+    var serializer = new XMLSerializer();
+    var cleanParts = [];
+    var children = dom.documentElement.children || [];
+    for (var c = 0; c < children.length; c++) {
+      var part = serializer.serializeToString(children[c]).replace(/\s+xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, '');
+      cleanParts.push(part);
+    }
+    var innerClean = cleanParts.join('\n');
+    return {
+      valid: errors.length === 0,
+      errors: errors,
+      warnings: warnings,
+      patchedXml: '<xml xmlns="http://www.w3.org/1999/xhtml">' + innerClean + '</xml>',
+      innerXml: innerClean
+    };
   }
 
   var AGENT_ACTIONS = {
@@ -1764,7 +1970,12 @@
 
       var validation = validateBlocksXml(rawXml, res.target);
       if (!validation.valid) {
-        return Promise.resolve({ error: 'Invalid XML: ' + validation.errors.join('; ') });
+        return Promise.resolve({
+          error: 'Invalid XML:\n' + validation.errors.join('\n'),
+          line: validation.errorLine || null,
+          column: validation.errorColumn || null,
+          snippet: validation.snippet || ''
+        });
       }
 
       // Focus target sprite so user can watch and domToWorkspace targets the right sprite
@@ -1777,7 +1988,7 @@
           var ws = sb.getMainWorkspace();
           if (!ws) return { error: 'Main workspace not active. Open the Code tab.' };
 
-          var inner = validation.patchedXml.replace(/^<xml[^>]*>/i, '').replace(/<\/xml>$/i, '').trim();
+          var inner = (validation.innerXml || validation.patchedXml.replace(/^<xml[^>]*>/i, '').replace(/<\/xml>$/i, '')).trim();
           var wrapped = '<xml xmlns="http://www.w3.org/1999/xhtml">' + inner + '</xml>';
           var dom = sb.Xml.textToDom(wrapped);
 
@@ -2204,6 +2415,47 @@
     }
   };
 
+  AGENT_ACTIONS.present_plan = function (args) {
+    var title = String((args && args.title) || 'Execution Plan');
+    var steps = (args && Array.isArray(args.steps)) ? args.steps : [];
+    if (!steps.length) return { error: 'present_plan requires a non-empty "steps" array.' };
+    return {
+      success: true,
+      planPresented: true,
+      title: title,
+      steps: steps,
+      message: 'Plan presented for user review (' + steps.length + ' steps). Waiting for user approval to switch to Code mode.'
+    };
+  };
+
+  AGENT_ACTIONS.set_checklist = function (args) {
+    var title = String((args && args.title) || '');
+    var items = (args && Array.isArray(args.items)) ? args.items : [];
+    agentChecklist = {
+      title: title,
+      items: items.map(function (it, idx) {
+        return {
+          id: String((it && it.id) !== undefined ? it.id : (idx + 1)),
+          text: String((it && (it.text || it.title || it.description)) || ('Task ' + (idx + 1))),
+          status: (it && it.status) || 'pending'
+        };
+      })
+    };
+    if (beabeaWindow && beabeaWindow.getContentElement()) renderChat(beabeaWindow.getContentElement());
+    return { success: true, message: 'Checklist updated (' + agentChecklist.items.length + ' items)', checklist: agentChecklist };
+  };
+
+  AGENT_ACTIONS.update_checklist_item = function (args) {
+    var id = String((args && args.id) !== undefined ? args.id : '');
+    var status = String((args && args.status) || 'done');
+    var item = agentChecklist.items.find(function (it) { return it.id === id; });
+    if (!item) return { error: 'Checklist item not found: ' + id };
+    item.status = status;
+    if (args && args.text) item.text = String(args.text);
+    if (beabeaWindow && beabeaWindow.getContentElement()) renderChat(beabeaWindow.getContentElement());
+    return { success: true, message: 'Checklist item "' + item.text + '" -> ' + status, item: item };
+  };
+
   var READ_ONLY_ACTIONS = {
     list_sprites: true,
     get_sprite_data: true,
@@ -2211,7 +2463,10 @@
     get_list: true,
     inspect_project_tree: true,
     get_runtime_errors: true,
-    capture_stage_snapshot: true
+    capture_stage_snapshot: true,
+    present_plan: true,
+    set_checklist: true,
+    update_checklist_item: true
   };
 
   // ==========================================
@@ -3252,6 +3507,12 @@
                     chatHistory.push(toolResultMsg);
                     persistChatHistory();
                     renderChat(contentEl);
+                    if (action.type === 'present_plan' && result.success) {
+                      isProcessing = false;
+                      updateMiniHudStatus(t('statusReady'));
+                      renderChat(contentEl);
+                      return;
+                    }
                     var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(result).slice(0, 1800) +
                       '\nContinue if more steps are needed, or summarize what was done for the user.';
                     chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
@@ -3550,31 +3811,49 @@
   // 13. CSS SYSTEM
   // ==========================================
   var CSS_TEXT = '';
-  CSS_TEXT += '.bb-window{width:100%;height:100%;display:flex;flex-direction:column;background:var(--bb-win,#14151b);color:var(--bb-text,#f0f0f5);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}';
-  CSS_TEXT += '.theme-dark{--bb-win:#14151b;--bb-text:#f0f0f5;--bb-head:#191a22;--bb-line:rgba(255,255,255,.08);--bb-input:#181922;--bb-card:#1c1e28;--bb-code:#0c0d12;--bb-codetx:#60ec96;--bb-mut:#8b8e9d;--bb-bot:#1c1e28;--bb-accent:#d9383a}';
-  CSS_TEXT += '.theme-light{--bb-win:#ffffff;--bb-text:#1a1b21;--bb-head:#f5f6fa;--bb-line:rgba(0,0,0,.09);--bb-input:#ffffff;--bb-card:#f2f4f8;--bb-code:#f1f3f9;--bb-codetx:#15803d;--bb-mut:#676b7b;--bb-bot:#f1f3f9;--bb-accent:#d9383a}';
-  CSS_TEXT += '.bb-header{height:48px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
-  CSS_TEXT += '.bb-tabs{display:flex;padding:0 14px;gap:6px;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0;overflow-x:auto}';
-  CSS_TEXT += '.bb-tab-btn{padding:9px 12px;background:transparent;border:none;color:var(--bb-mut);cursor:pointer;font-size:12.5px;border-radius:6px;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}';
-  CSS_TEXT += '.bb-tab-btn:hover{background:var(--bb-line)}.bb-tab-btn.active{color:var(--bb-accent);font-weight:600;background:var(--bb-line)}';
-  CSS_TEXT += '.bb-content{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:var(--bb-win);min-height:0}';
-  CSS_TEXT += '.bb-content input,.bb-content select,.bb-content textarea{width:100%;background:var(--bb-input);border:1px solid var(--bb-line);border-radius:8px;padding:8px 11px;color:var(--bb-text);font-size:13px;box-sizing:border-box}';
-  CSS_TEXT += '.bb-content input:focus,.bb-content select:focus,.bb-content textarea:focus{outline:none;border-color:var(--bb-accent);box-shadow:0 0 0 2px rgba(217,56,58,.15)}';
-  CSS_TEXT += '.bb-btn{background:var(--bb-accent);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}';
-  CSS_TEXT += '.bb-btn:hover{filter:brightness(1.1)}.bb-btn:disabled{opacity:.5;cursor:not-allowed}';
+  CSS_TEXT += '.bb-window{width:100%;height:100%;display:flex;flex-direction:column;background:var(--bb-win);color:var(--bb-text);overflow:hidden;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}';
+  CSS_TEXT += '.theme-dark{--bb-win:#191918;--bb-text:#ecebe6;--bb-head:#1f1f1d;--bb-line:rgba(255,255,255,.09);--bb-input:#242422;--bb-card:#222220;--bb-code:#141413;--bb-codetx:#7ee787;--bb-mut:#9e9c95;--bb-bot:transparent;--bb-user:#2c2b28;--bb-accent:#d97757;--bb-accent-soft:rgba(217,119,87,.14)}';
+  CSS_TEXT += '.theme-light{--bb-win:#faf9f5;--bb-text:#1f1f1d;--bb-head:#f4f3ee;--bb-line:#e6e4dc;--bb-input:#ffffff;--bb-card:#ffffff;--bb-code:#f2f1ec;--bb-codetx:#166534;--bb-mut:#6f6d66;--bb-bot:transparent;--bb-user:#eeece4;--bb-accent:#c96442;--bb-accent-soft:rgba(201,100,66,.12)}';
+  CSS_TEXT += '.bb-header{height:48px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
+  CSS_TEXT += '.bb-tabs{display:flex;padding:6px 14px;gap:4px;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0;overflow-x:auto}';
+  CSS_TEXT += '.bb-tab-btn{padding:6px 12px;background:transparent;border:none;color:var(--bb-mut);cursor:pointer;font-size:12.5px;font-weight:500;border-radius:999px;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}';
+  CSS_TEXT += '.bb-tab-btn:hover{background:var(--bb-line);color:var(--bb-text)}.bb-tab-btn.active{color:var(--bb-text);font-weight:600;background:var(--bb-card);box-shadow:0 1px 2px rgba(0,0,0,.06)}';
+  CSS_TEXT += '.bb-content{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:var(--bb-win);min-height:0}';
+  CSS_TEXT += '.bb-content input,.bb-content select,.bb-content textarea{width:100%;background:var(--bb-input);border:1px solid var(--bb-line);border-radius:10px;padding:8px 11px;color:var(--bb-text);font-size:13px;box-sizing:border-box;transition:border-color .15s,box-shadow .15s}';
+  CSS_TEXT += '.bb-content input:focus,.bb-content select:focus,.bb-content textarea:focus{outline:none;border-color:var(--bb-accent);box-shadow:0 0 0 3px var(--bb-accent-soft)}';
+  CSS_TEXT += '.bb-btn{background:var(--bb-accent);color:#fff;border:none;border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}';
+  CSS_TEXT += '.bb-btn:hover{filter:brightness(1.06)}.bb-btn:disabled{opacity:.45;cursor:not-allowed}';
   CSS_TEXT += '.bb-btn-secondary{background:var(--bb-card);color:var(--bb-text);border:1px solid var(--bb-line)}';
-  CSS_TEXT += '.bb-btn-secondary:hover{background:var(--bb-line)}';
+  CSS_TEXT += '.bb-btn-secondary:hover{border-color:var(--bb-mut)}';
   CSS_TEXT += '.bb-icon-btn{width:30px;height:30px;border-radius:8px;background:transparent;border:none;color:var(--bb-mut);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}';
   CSS_TEXT += '.bb-icon-btn:hover{background:var(--bb-line);color:var(--bb-text)}';
-  CSS_TEXT += '.bb-quick-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}';
-  CSS_TEXT += '.bb-chip{background:var(--bb-card);border:1px solid var(--bb-line);color:var(--bb-text);padding:4px 10px;border-radius:14px;font-size:11.5px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px}';
-  CSS_TEXT += '.bb-chip:hover{border-color:var(--bb-accent);color:var(--bb-accent)}';
-  CSS_TEXT += '.bb-chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0;padding-right:4px}';
-  CSS_TEXT += '.bb-chat-row{display:flex;gap:10px;max-width:95%;animation:bbFadeIn .2s ease-out}.bb-chat-row-user{align-self:flex-end}';
-  CSS_TEXT += '@keyframes bbFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}';
-  CSS_TEXT += '.bb-avatar{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bb-accent);flex-shrink:0;object-fit:cover}';
-  CSS_TEXT += '.bb-bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55;color:var(--bb-text);max-width:100%;word-wrap:break-word;box-shadow:0 1px 3px rgba(0,0,0,.08)}';
-  CSS_TEXT += '.bb-bubble-user{background:var(--bb-accent);color:#fff;border-bottom-right-radius:4px}.bb-bubble-bot{background:var(--bb-bot);border:1px solid var(--bb-line);border-bottom-left-radius:4px}';
+  CSS_TEXT += '.bb-quick-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}';
+  CSS_TEXT += '.bb-chip{background:var(--bb-card);border:1px solid var(--bb-line);color:var(--bb-text);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}';
+  CSS_TEXT += '.bb-chip:hover{border-color:var(--bb-accent);background:var(--bb-accent-soft);color:var(--bb-accent)}';
+  CSS_TEXT += '.bb-chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;min-height:0;padding:4px 6px 12px}';
+  CSS_TEXT += '.bb-empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;gap:10px}';
+  CSS_TEXT += '.bb-greeting{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:400;letter-spacing:-.02em;color:var(--bb-text);margin:0}';
+  CSS_TEXT += '.bb-chat-row{display:flex;gap:10px;max-width:100%;animation:bbFadeIn .18s ease-out}.bb-chat-row-user{align-self:flex-end;max-width:82%}';
+  CSS_TEXT += '@keyframes bbFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}';
+  CSS_TEXT += '.bb-avatar{width:28px;height:28px;border-radius:50%;border:1px solid var(--bb-line);flex-shrink:0;object-fit:cover;margin-top:2px}';
+  CSS_TEXT += '.bb-bubble{padding:6px 4px;border-radius:14px;font-size:13.5px;line-height:1.6;color:var(--bb-text);max-width:100%;word-wrap:break-word}';
+  CSS_TEXT += '.bb-bubble-user{background:var(--bb-user);color:var(--bb-text);padding:10px 14px;border-radius:16px;border:1px solid var(--bb-line)}.bb-bubble-bot{background:var(--bb-bot);flex:1;min-width:0}';
+  CSS_TEXT += '.bb-composer{background:var(--bb-input);border:1px solid var(--bb-line);border-radius:18px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:6px}';
+  CSS_TEXT += '.bb-composer:focus-within{border-color:var(--bb-accent);box-shadow:0 0 0 3px var(--bb-accent-soft),0 4px 16px rgba(0,0,0,.06)}';
+  CSS_TEXT += '.bb-composer input#chatInput{border:none!important;background:transparent!important;box-shadow:none!important;padding:4px 4px!important;font-size:13.5px}';
+  CSS_TEXT += '.bb-composer-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}';
+  CSS_TEXT += '.bb-mode-pill{width:auto!important;min-width:120px;padding:4px 10px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:500;background:var(--bb-head)!important}';
+  CSS_TEXT += '.bb-model-badge{font-size:11px;color:var(--bb-mut);padding:3px 8px;border-radius:999px;background:var(--bb-head);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  CSS_TEXT += '.bb-send-btn{width:32px;height:32px;border-radius:50%;padding:0!important;flex-shrink:0}';
+  CSS_TEXT += '.bb-reasoning-card{margin-bottom:8px;border:1px solid var(--bb-line);border-radius:10px;background:var(--bb-head);overflow:hidden}';
+  CSS_TEXT += '.bb-reasoning-card summary{cursor:pointer;padding:6px 10px;font-size:11.5px;font-weight:500;color:var(--bb-mut);user-select:none;list-style:none}';
+  CSS_TEXT += '.bb-reasoning-card summary::-webkit-details-marker{display:none}';
+  CSS_TEXT += '.bb-reasoning-card .bb-reasoning-body{padding:6px 10px 8px;font-size:11.5px;line-height:1.5;color:var(--bb-mut);white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;border-top:1px solid var(--bb-line);max-height:220px;overflow-y:auto}';
+  CSS_TEXT += '.bb-reasoning-card.streaming{border-color:var(--bb-accent)}';
+  CSS_TEXT += '.bb-checklist-card{background:var(--bb-card);border:1px solid var(--bb-line);border-radius:12px;padding:8px 12px;margin-top:6px;display:flex;flex-direction:column;gap:4px}';
+  CSS_TEXT += '.bb-checklist-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--bb-text)}';
+  CSS_TEXT += '.bb-checklist-item.done{color:var(--bb-mut);text-decoration:line-through}';
+  CSS_TEXT += '.bb-checklist-item.failed{color:#ef4444}';
   CSS_TEXT += '.bb-chat-code-block{background:var(--bb-code);color:var(--bb-codetx);padding:10px 12px;border-radius:0 0 8px 8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;overflow-x:auto;margin:0}';
   CSS_TEXT += '.bb-table-wrap{overflow-x:auto;margin:8px 0;border:1px solid var(--bb-line);border-radius:8px;background:var(--bb-card)}';
   CSS_TEXT += '.bb-chat-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--bb-text)}.bb-chat-table th{color:var(--bb-accent);padding:7px;text-align:left}.bb-chat-table td{padding:6px 8px;border-top:1px solid var(--bb-line)}';
@@ -3797,7 +4076,7 @@
       '    <button class="bb-tab-btn' + (activeTab === 'chat' ? ' active' : '') + '" data-tab="chat">' + ICONS.magic + ' ' + escHtml(t('tabChat')) + '</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'sprites' ? ' active' : '') + '" data-tab="sprites">' + ICONS.sprite + ' ' + escHtml(t('tabSprites')) + '</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'logs' ? ' active' : '') + '" data-tab="logs">' + ICONS.log + ' ' + escHtml(t('tabLogs')) + ' (' + agentLogs.length + ')</button>' +
-      '    <button class="bb-tab-btn' + (activeTab === 'checkpoints' ? ' active' : '') + '" data-tab="checkpoints">' + ICONS.forward + ' Checkpoints (' + checkpoints.length + ')</button>' +
+      '    <button class="bb-tab-btn' + (activeTab === 'checkpoints' ? ' active' : '') + '" data-tab="checkpoints">' + ICONS.forward + ' ' + escHtml(t('tabCheckpoints')) + ' (' + checkpoints.length + ')</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'settings' ? ' active' : '') + '" data-tab="settings">' + ICONS.settings + ' ' + escHtml(t('tabSettings')) + '</button>' +
       '  </div>' +
       '  <div class="bb-content" id="tabContent"></div>' +
@@ -3845,13 +4124,16 @@
       return '<div class="bb-chat-row"><img class="bb-avatar bb-avatar-pulse" src="' + BEABEA_AVATAR + '"><div class="bb-thinking-bubble"><span>' + escHtml(m.content) + '</span><span class="bb-thinking-dots"><span></span><span></span><span></span></span></div></div>';
     }
     var reasoningHtml = m.reasoning
-      ? '<div class="bb-reasoning-inline' + (m.streaming ? ' streaming' : '') + '">' + escHtml(m.reasoning) + '</div>'
+      ? '<details class="bb-reasoning-card' + (m.streaming ? ' streaming' : '') + '"' + (m.streaming ? ' open' : '') + '>' +
+          '<summary>' + (m.streaming ? '✦ ' + escHtml(t('thoughtStreaming')) : '✦ ' + escHtml(t('thoughtProcess'))) + '</summary>' +
+          '<div class="bb-reasoning-body">' + escHtml(m.reasoning) + '</div>' +
+        '</details>'
       : '';
     var action = extractAction(m.content);
     var actionHtml = '';
     var allActions = extractActions(m.content);
     if (allActions.length === 1 && action && !autoConfirmActions && !READ_ONLY_ACTIONS[action.type]) {
-      actionHtml = '<div class="bb-action-card" style="margin-top:8px;padding:10px;border:1px dashed var(--bb-accent);border-radius:8px;background:var(--bb-win)">' +
+      actionHtml = '<div class="bb-action-card bb-batch-card">' +
         '<div style="font-size:12px;color:var(--bb-accent);font-weight:600">' + escHtml(action.type) + '</div>' +
         '<div style="font-family:monospace;font-size:11px;white-space:pre-wrap;color:var(--bb-mut);margin-top:4px">' + escHtml(JSON.stringify(action.args || {}, null, 2).slice(0, 300)) + '</div>' +
         '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
@@ -3859,32 +4141,41 @@
         '<button class="bb-btn" data-action-exec="' + escHtml(encodeURIComponent(JSON.stringify(action))) + '">' + escHtml(t('actionAccept')) + '</button>' +
         '</div></div>';
     }
-    var planMatch = String(m.content || '').match(/<plan>([\s\S]*?)<\/plan>/);
-    var planHtml = '';
-    if (planMatch && currentMode === 'plan') {
-      try {
-        var planJson = planMatch[1].replace(/```json/gi, '').replace(/```/g, '').trim();
-        var planSteps = JSON.parse(planJson);
-        if (Array.isArray(planSteps) && planSteps.length) {
-          var stepsRows = planSteps.map(function (s, i) {
-            return '<tr><td style="padding:4px 6px;border-bottom:1px solid var(--bb-line)">' + (i + 1) + '</td>' +
-              '<td style="padding:4px 6px;border-bottom:1px solid var(--bb-line);font-family:monospace;font-size:11px;color:var(--bb-accent)">' + escHtml(s.tool || '') + '</td>' +
-              '<td style="padding:4px 6px;border-bottom:1px solid var(--bb-line);font-size:12px;color:var(--bb-text)">' + escHtml(s.description || '') + '</td></tr>';
-          }).join('');
-          var planStepsEncoded = escHtml(encodeURIComponent(JSON.stringify(planSteps)));
-          planHtml = '<div class="bb-plan-card" style="margin-top:8px;padding:10px;border:1px dashed var(--bb-accent);border-radius:8px;background:var(--bb-win)">' +
-            '<div style="font-size:12px;color:var(--bb-accent);font-weight:600;margin-bottom:6px">📋 Kế hoạch (' + planSteps.length + ' bước)</div>' +
-            '<table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr>' +
-            '<th style="text-align:left;padding:4px 6px">#</th>' +
-            '<th style="text-align:left;padding:4px 6px">Công cụ</th>' +
-            '<th style="text-align:left;padding:4px 6px">Mô tả</th>' +
-            '</tr></thead><tbody>' + stepsRows + '</tbody></table>' +
-            '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
-            '<button class="bb-btn bb-btn-secondary" data-plan-revise="1">' + escHtml(t('actionRevise')) + '</button>' +
-            '<button class="bb-btn" data-plan-approve="' + planStepsEncoded + '">' + escHtml(t('actionAccept')) + ' & Chuyển sang Code</button>' +
-            '</div></div>';
+    var planStepsToRender = null;
+    var planTitleToRender = '';
+    var planAction = allActions.find(function (a) { return a && a.type === 'present_plan' && a.args && Array.isArray(a.args.steps); });
+    if (planAction) {
+      planStepsToRender = planAction.args.steps;
+      planTitleToRender = planAction.args.title || '';
+    } else {
+      var planMatch = String(m.content || '').match(/<plan>([\s\S]*?)<\/plan>/);
+      if (planMatch) {
+        try {
+          var planJson = planMatch[1].replace(/\x60\x60\x60json/gi, '').replace(/\x60\x60\x60/g, '').trim();
+          var parsedPlan = JSON.parse(planJson);
+          if (Array.isArray(parsedPlan) && parsedPlan.length) planStepsToRender = parsedPlan;
+        } catch (e) {}
+      }
     }
-  } catch (e) {}
+    var planHtml = '';
+    if (planStepsToRender && planStepsToRender.length) {
+      var stepsRows = planStepsToRender.map(function (s, i) {
+        return '<tr><td style="padding:5px 6px;border-bottom:1px solid var(--bb-line)">' + (i + 1) + '</td>' +
+          '<td style="padding:5px 6px;border-bottom:1px solid var(--bb-line);font-family:monospace;font-size:11px;color:var(--bb-accent)">' + escHtml(s.tool || '') + '</td>' +
+          '<td style="padding:5px 6px;border-bottom:1px solid var(--bb-line);font-size:12px;color:var(--bb-text)">' + escHtml(s.description || '') + '</td></tr>';
+      }).join('');
+      var planStepsEncoded = escHtml(encodeURIComponent(JSON.stringify(planStepsToRender)));
+      planHtml = '<div class="bb-plan-card">' +
+        '<div style="font-size:12.5px;color:var(--bb-accent);font-weight:600;margin-bottom:6px">📋 ' + escHtml(planTitleToRender || t('planCardTitle', planStepsToRender.length)) + '</div>' +
+        '<table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr>' +
+        '<th style="text-align:left;padding:4px 6px">#</th>' +
+        '<th style="text-align:left;padding:4px 6px">' + escHtml(t('planColTool')) + '</th>' +
+        '<th style="text-align:left;padding:4px 6px">' + escHtml(t('planColDesc')) + '</th>' +
+        '</tr></thead><tbody>' + stepsRows + '</tbody></table>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">' +
+        '<button class="bb-btn bb-btn-secondary" data-plan-revise="1">' + escHtml(t('actionRevise')) + '</button>' +
+        '<button class="bb-btn" data-plan-approve="' + planStepsEncoded + '">' + escHtml(t('planApproveBtn')) + '</button>' +
+        '</div></div>';
     }
 
     var visibleContent = String(m.content || '')
@@ -3899,50 +4190,60 @@
     return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + reasoningHtml + renderMarkdown(visibleContent) + planHtml + thumbnailHtml + actionHtml + '</div></div>';
   }
 
+  function buildEmptyStateHTML() {
+    return '<div class="bb-empty-state">' +
+      '  <img src="' + BEABEA_AVATAR + '" style="width:44px;height:44px;border-radius:50%;border:1px solid var(--bb-line);object-fit:cover">' +
+      '  <h2 class="bb-greeting">' + escHtml(t('greetingTitle')) + '</h2>' +
+      '  <div class="bb-quick-chips">' +
+      '    <button class="bb-chip" data-quick="' + escHtml(t('chipScanPrompt')) + '">' + ICONS.scan + ' ' + escHtml(t('chipScan')) + '</button>' +
+      '    <button class="bb-chip" data-quick="' + escHtml(t('chipMovePrompt')) + '">' + ICONS.code + ' ' + escHtml(t('chipMove')) + '</button>' +
+      '    <button class="bb-chip" data-quick="' + escHtml(t('chipCostumePrompt')) + '">' + ICONS.brush + ' ' + escHtml(t('chipCostume')) + '</button>' +
+      '    <button class="bb-chip" data-quick="' + escHtml(t('chipDebugPrompt')) + '">' + ICONS.debug + ' ' + escHtml(t('chipDebug')) + '</button>' +
+      '  </div>' +
+      '</div>';
+  }
+
   function renderChatTab(content) {
     var chatHtml = chatHistory.length === 0
-      ? '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + renderMarkdown(t('welcomeMsg')) + '</div></div>'
+      ? buildEmptyStateHTML()
       : chatHistory.map(chatRowHTML).join('');
 
     var statusHtml = isProcessing
       ? '<div class="bb-status-indicator processing">' + ICONS.magic + ' ' + escHtml(t('aiThinking')) + '</div>'
       : isAutonomousMode
         ? '<div class="bb-status-indicator acting">' + ICONS.auto + ' ' + escHtml(t('autoModeOn')) + ' (' + autoStepCount + '/' + maxAutoSteps + ')</div>'
-        : '<div class="bb-status-indicator idle">' + ICONS.check + ' Sẵn sàng</div>';
+        : '<div class="bb-status-indicator idle">' + ICONS.check + ' ' + escHtml(t('statusReady')) + '</div>';
 
     content.innerHTML =
       '<div class="bb-split">' +
       '  <div class="bb-chat-pane">' +
-      '    <div class="bb-quick-chips">' +
-      '      <button class="bb-chip" data-quick="Quét và tóm tắt toàn bộ các sprite và code hiện có trong dự án">' + ICONS.scan + ' Quét dự án</button>' +
-      '      <button class="bb-chip" data-quick="Hãy viết script di chuyển bằng phím mũi tên cho sprite đang chọn">' + ICONS.code + ' Thêm code di chuyển</button>' +
-      '      <button class="bb-chip" data-quick="Hãy vẽ một costume SVG thật dễ thương cho sprite đang chọn">' + ICONS.brush + ' Vẽ Costume</button>' +
-      '      <button class="bb-chip" data-quick="Kiểm tra và sửa lỗi cho sprite đang chọn">' + ICONS.debug + ' Sửa lỗi</button>' +
-      '    </div>' +
       '    <div class="bb-chat-messages" id="chatBox">' + chatHtml + '</div>' +
       '    <div class="bb-task-panel-slot" id="taskPanelSlot"></div>' +
-      '    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">' +
-      '      ' + statusHtml +
-      '      <div style="display:flex;gap:6px">' +
-      '<button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>' +
-      '<button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px;display:' + ((isProcessing || isAutonomousMode) ? 'none' : 'inline-flex') + '">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>' +
+      '    <div class="bb-composer">' +
+      '      <input id="chatInput" type="text" placeholder="' + escHtml(t('promptPlaceholder')) + '" autocomplete="off">' +
+      '      <div class="bb-composer-bar">' +
+      '        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+      '          <select id="modeSelect" class="bb-mode-pill">' +
+      '            <option value="code"' + (currentMode === 'code' ? ' selected' : '') + '>' + escHtml(t('modeCode')) + '</option>' +
+      '            <option value="ask"' + (currentMode === 'ask' ? ' selected' : '') + '>' + escHtml(t('modeAsk')) + '</option>' +
+      '            <option value="debug"' + (currentMode === 'debug' ? ' selected' : '') + '>' + escHtml(t('modeDebug')) + '</option>' +
+      '            <option value="plan"' + (currentMode === 'plan' ? ' selected' : '') + '>' + escHtml(t('modePlan')) + '</option>' +
+      '          </select>' +
+      '          ' + statusHtml +
+      '        </div>' +
+      '        <div style="display:flex;gap:6px;align-items:center">' +
+      '          <span class="bb-model-badge" title="' + escHtml(t('modelBadgeTooltip')) + '">' + escHtml(getActiveModel(currentProvider)) + '</span>' +
+      '          <button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>' +
+      '          <button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px;border-radius:999px;display:' + ((isProcessing || isAutonomousMode) ? 'none' : 'inline-flex') + '">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>' +
+      '          <button class="bb-btn bb-send-btn" id="sendBtn" ' + (isProcessing ? 'disabled' : '') + '>' + ICONS.send + '</button>' +
+      '        </div>' +
       '      </div>' +
-      '    </div>' +
-      '    <div style="display:flex;gap:8px;margin-top:8px;flex-shrink:0;align-items:center">' +
-      '      <select id="modeSelect" style="width:auto;min-width:130px;padding:7px 10px;font-size:12px">' +
-      '        <option value="code"' + (currentMode === 'code' ? ' selected' : '') + '>' + escHtml(t('modeCode')) + '</option>' +
-      '        <option value="ask"' + (currentMode === 'ask' ? ' selected' : '') + '>' + escHtml(t('modeAsk')) + '</option>' +
-      '        <option value="debug"' + (currentMode === 'debug' ? ' selected' : '') + '>' + escHtml(t('modeDebug')) + '</option>' +
-      '        <option value="plan"' + (currentMode === 'plan' ? ' selected' : '') + '>' + escHtml(t('modePlan')) + '</option>' +
-      '      </select>' +
-      '      <input id="chatInput" type="text" placeholder="' + escHtml(t('promptPlaceholder')) + '" style="flex:1" autocomplete="off">' +
-      '      <button class="bb-btn" id="sendBtn" ' + (isProcessing ? 'disabled' : '') + '>' + ICONS.send + '</button>' +
       '    </div>' +
       '  </div>' +
       '  <div class="bb-context-pane">' +
       '    <div class="bb-context-header">' +
-      '      <span style="font-size:12px;font-weight:600;color:var(--bb-accent)">' + ICONS.sprite + ' Context</span>' +
-      '      <button class="bb-icon-btn" id="multiSelectBtn" title="Chọn nhiều sprite">' + ICONS.multiSelect + '</button>' +
+      '      <span style="font-size:12px;font-weight:600;color:var(--bb-text)">' + ICONS.sprite + ' ' + escHtml(t('contextTitle')) + '</span>' +
+      '      <button class="bb-icon-btn" id="multiSelectBtn" title="' + escHtml(t('selectMultiSprites')) + '">' + ICONS.multiSelect + '</button>' +
       '    </div>' +
       '    <div class="bb-context-content" id="contextContent"></div>' +
       '  </div>' +
@@ -4054,7 +4355,7 @@
         };
       }
     } else {
-      contextContent.innerHTML = '<div style="color:var(--bb-mut);font-size:12px;padding:10px;text-align:center">Gõ <b>@tên_sprite</b> hoặc nhấn nút ⊞ ở trên để chọn sprite mục tiêu.</div>';
+      contextContent.innerHTML = '<div style="color:var(--bb-mut);font-size:12px;padding:10px;text-align:center">' + escHtml(t('contextEmpty')) + '</div>';
     }
   }
 
@@ -4064,26 +4365,46 @@
     var box = tabContent.querySelector('#chatBox');
     if (box) {
       box.innerHTML = chatHistory.length === 0
-        ? '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + renderMarkdown(t('welcomeMsg')) + '</div></div>'
+        ? buildEmptyStateHTML()
         : chatHistory.map(chatRowHTML).join('');
       box.scrollTop = box.scrollHeight;
+      var dynChips = box.querySelectorAll('[data-quick]');
+      for (var dc = 0; dc < dynChips.length; dc++) {
+        dynChips[dc].onclick = function () {
+          var inp = tabContent.querySelector('#chatInput');
+          if (inp) { inp.value = this.getAttribute('data-quick'); inp.focus(); }
+        };
+      }
     }
     var sendBtn = tabContent.querySelector('#sendBtn');
     if (sendBtn) sendBtn.disabled = isProcessing;
     var slot = tabContent.querySelector('#taskPanelSlot');
     if (slot) {
+      var slotHtml = '';
+      if (agentChecklist && Array.isArray(agentChecklist.items) && agentChecklist.items.length) {
+        var doneCnt = agentChecklist.items.filter(function (it) { return it.status === 'done'; }).length;
+        slotHtml += '<div class="bb-checklist-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:var(--bb-text);margin-bottom:2px">' +
+          '  <span>✓ ' + escHtml(agentChecklist.title || t('checklistTitle')) + '</span>' +
+          '  <span style="color:var(--bb-mut)">' + doneCnt + '/' + agentChecklist.items.length + '</span>' +
+          '</div>' +
+          agentChecklist.items.map(function (it) {
+            var icon = it.status === 'done' ? '☑' : (it.status === 'in_progress' ? '◐' : (it.status === 'failed' ? '✖' : '☐'));
+            return '<div class="bb-checklist-item ' + escHtml(it.status) + '"><span>' + icon + '</span><span>' + escHtml(it.text) + '</span></div>';
+          }).join('') +
+          '</div>';
+      }
       if (currentTask) {
         var progress = currentTask.plan.length > 0 ? Math.round((currentTask.currentStep / currentTask.plan.length) * 100) : 0;
-        slot.innerHTML =
-          '<div style="background:var(--bb-card);border:1px solid var(--bb-line);border-radius:8px;padding:8px 10px;margin-top:6px">' +
+        slotHtml +=
+          '<div style="background:var(--bb-card);border:1px solid var(--bb-line);border-radius:10px;padding:8px 12px;margin-top:6px">' +
           '  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--bb-accent)">' +
           '    <span>' + escHtml(t('taskGoal')) + ': ' + escHtml(currentTask.goal.slice(0, 60)) + '</span>' +
           '    <span>' + currentTask.currentStep + '/' + currentTask.plan.length + ' (' + progress + '%)</span>' +
           '  </div>' +
           '</div>';
-      } else {
-        slot.innerHTML = '';
       }
+      slot.innerHTML = slotHtml;
     }
     bindActionButtons(tabContent);
     updateContextPane(tabContent);
@@ -4096,7 +4417,7 @@
     var autoBtn = tabContent.querySelector('#autoModeBtn');
     if (indicator) {
       indicator.className = 'bb-status-indicator ' + (isProcessing ? 'processing' : isAutonomousMode ? 'acting' : 'idle');
-      var label = isProcessing ? t('aiThinking') : (isAutonomousMode ? t('autoModeOn') + ' (' + autoStepCount + '/' + maxAutoSteps + ')' : 'Sẵn sàng');
+      var label = isProcessing ? t('aiThinking') : (isAutonomousMode ? t('autoModeOn') + ' (' + autoStepCount + '/' + maxAutoSteps + ')' : t('statusReady'));
       var icon = isProcessing ? ICONS.magic : (isAutonomousMode ? ICONS.auto : ICONS.check);
       indicator.innerHTML = icon + ' ' + escHtml(label);
     }
@@ -4244,16 +4565,16 @@
         '  <div style="font-size:11px;color:var(--bb-mut);margin-top:2px">' + escHtml(timeStr) + ' • ' + escHtml(c.mode || '-') + ' • ' + escHtml(c.kind.toUpperCase()) + ' • ' + escHtml(formatCheckpointBytes(c.sizeBytes)) + '</div>' +
         '</div>' +
         '<div style="display:flex;gap:6px;flex-shrink:0">' +
-        '  <button class="bb-btn bb-btn-secondary bb-cp-revert" data-cp-id="' + escHtml(c.id) + '" style="padding:5px 10px;font-size:11.5px">Revert</button>' +
-        '  <button class="bb-btn bb-btn-secondary bb-cp-delete" data-cp-id="' + escHtml(c.id) + '" style="padding:5px 10px;font-size:11.5px">Delete</button>' +
+        '  <button class="bb-btn bb-btn-secondary bb-cp-revert" data-cp-id="' + escHtml(c.id) + '" style="padding:5px 10px;font-size:11.5px">' + escHtml(t('cpRevert')) + '</button>' +
+        '  <button class="bb-btn bb-btn-secondary bb-cp-delete" data-cp-id="' + escHtml(c.id) + '" style="padding:5px 10px;font-size:11.5px">' + escHtml(t('cpDelete')) + '</button>' +
         '</div>' +
         '</div>';
-    }).join('') : '<div style="color:var(--bb-mut);text-align:center;padding:24px;font-size:13px">Chưa có checkpoint nào. Nhấn nút bên trên để tạo bản lưu tạm thời.</div>';
+    }).join('') : '<div style="color:var(--bb-mut);text-align:center;padding:24px;font-size:13px">' + escHtml(t('cpEmpty')) + '</div>';
 
     content.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-      '  <div style="font-size:11.5px;color:var(--bb-mut)">Chỉ lưu trong bộ nhớ (in-memory only — cleared on refresh). Tối đa ' + MAX_CHECKPOINTS + ' bản / 150 MB. Đang dùng: ' + escHtml(formatCheckpointBytes(totalBytes)) + '</div>' +
-      '  <button class="bb-btn" id="createCheckpointBtn">' + ICONS.plus + ' Create Checkpoint</button>' +
+      '  <div style="font-size:11.5px;color:var(--bb-mut)">' + escHtml(t('cpNote', MAX_CHECKPOINTS, formatCheckpointBytes(totalBytes))) + '</div>' +
+      '  <button class="bb-btn" id="createCheckpointBtn">' + ICONS.plus + ' ' + escHtml(t('cpCreateBtn')) + '</button>' +
       '</div>' +
       '<div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0">' + rowsHtml + '</div>';
 
