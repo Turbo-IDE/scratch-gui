@@ -1794,7 +1794,9 @@
       '   <action>{"type":"tool_name","args":{...}}</action>\n' +
       '4. If a tool returns an error (especially XML line/column diagnostics and snippet), carefully read the exact line, column, Hint, and Snippet, fix the faulty part, and retry.\n' +
       '5. In PLAN mode, call present_plan when ready so the user can review and accept the plan to switch to CODE mode.\n' +
-      '6. In CODE/DEBUG mode, for tasks with 2+ steps, create a live checklist with set_checklist and mark each item done with update_checklist_item.\n\n' +
+      '6. In CODE/DEBUG mode, for tasks with 2+ steps, create a live checklist with set_checklist and mark each item done with update_checklist_item.\n' +
+      '7. Never just describe edits you intend to make — emit the <action> tool call in the same turn (or next step) until the task is complete.\n' +
+      '8. When removing or replacing scripts: call get_sprite_data / inspect_project_tree first to obtain exact top-level block IDs, then use delete_block({"sprite_name":"...","block_id":"..."}) for targeted removal (or clear_sprite_scripts ONLY when intentionally wiping all scripts on that sprite).\n\n' +
       'STRICT SCRATCH 3.0 XML RULES FOR add_blocks_xml:\n' +
       '- Provide clean XML starting with <block ...> (or <xml>...</xml>). NO markdown fences, NO <?xml?> header.\n' +
       '- Escape double quotes ONLY ONCE for JSON (valid JSON string — never double-escape inside the XML itself).\n' +
@@ -1816,7 +1818,7 @@
       '- get_runtime_errors: {"clear":false}\n' +
       '- get_agent_logs: {"limit":20,"level":"error|warn|success|info"} -> Reads recent agent action logs.\n' +
       '- capture_stage_snapshot: {} -> Compact metadata + thumbnail preview.\n' +
-      '- present_plan: {"title":"Plan title","steps":[{"step":1,"tool":"add_blocks_xml","args":{...},"description":"..."}]} -> Interactive Plan Review card.\n' +
+      '- present_plan: {"title":"Plan title","steps":[{"step":1,"tool":"add_blocks_dsl","args":{...},"description":"..."}]} -> Interactive Plan Review card.\n' +
       '- set_checklist: {"title":"Task title","items":[{"id":"1","text":"Step 1","status":"pending"}]} -> Creates/replaces live checklist.\n' +
       '- update_checklist_item: {"id":"1","status":"in_progress|done|failed|pending","text":"optional"} -> Updates a checklist item.\n\n' +
       'MUTATING / DEBUG TOOLS (Code & Debug modes only):\n' +
@@ -1825,10 +1827,18 @@
       '- rename_sprite: {"sprite_name":"Sprite1","new_name":"Player"}\n' +
       '- select_sprite: {"sprite_name":"Player"}\n' +
       '- add_blocks_dsl (PREFERRED — much shorter & safer than raw XML!): {"sprite_name":"Player","dsl":"when flag at 40,40 {\n  set var \"score\" = 0;\n  forever {\n    if key \"space\" pressed {\n      change y by 10;\n    }\n  }\n}"}\n' +
-      '  DSL syntax: when flag | when key "space" | when clicked | when receive "msg" | when clone starts (optional "at x, y") | forever { } | repeat 10 { } | every 1 seconds { } | if <cond> { } [else { }] | wait 1 | wait until <cond> | stop all | create clone | delete this clone | move 10 | turn right 15 | turn left 15 | go to x, y | change x by 5 | change y by 5 | set x 0 | set y 0 | point 90 | bounce | say "hi" [for 2] | think "hmm" [for 2] | switch costume "name" | next costume | show | hide | set size 100 | set var "score" = 0 | change var "score" by 1 | broadcast "msg" [and wait]. Expressions: +, -, *, /, <, >, =, and, or, not, key "space" pressed, touching "Pipe", mouse down, random 1 to 10, var "score".\n' +
+      '  DSL syntax:\n' +
+      '  * Headers (optional "at x, y" or "@at x, y" line): when flag | when key "space" | when clicked | when receive "msg" | when broadcast "msg" | when clone starts\n' +
+      '  * Control: forever { } | repeat N { } | every N seconds { } | if <cond> { } [else if <cond> { }] [else { }] | wait N | wait until <cond> | stop all | stop this script | stop other scripts | create clone | delete this clone\n' +
+      '    (Do NOT place statements after cap blocks: forever, stop all, stop this script, delete this clone.)\n' +
+      '  * Motion: move N | turn right N | turn left N | go to x, y | change x by N | change y by N | set x [=] N | set y [=] N | point [=] N | bounce\n' +
+      '  * Looks: say "hi" [for N] | think "hmm" [for N] | switch costume "name" | next costume | show | hide | set size [=] N | change size by N\n' +
+      '  * Vars / Lists / Events: set var "score" = val | change var "score" by N | show var "score" | hide var "score" | add val to list "items" | delete N of list "items" | delete all of list "items" | broadcast "msg" [and wait]\n' +
+      '  * Expressions & Conditions: +, -, *, /, mod/% (unary minus supported, e.g. velocity * -1), round N, abs N, join "a" "b", random A to B, length of list "items", item N of list "items", var "score", x pos, y pos, direction, size, timer, mouse x, mouse y | =, ==, !=, <, <=, >, >=, and, or, not, key "space" pressed, touching "Pipe"|"edge"|"mouse", mouse down\n' +
+      '  * Comments: // note (safe inside quotes like "https://...")\n' +
       '- add_blocks_xml (fallback for rare/extension blocks): {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40}\n' +
-      '- delete_block: {"sprite_name":"Player","block_id":"..."}\n' +
-      '- clear_sprite_scripts: {"sprite_name":"Player"}\n' +
+      '- delete_block: {"sprite_name":"Player","block_id":"..."} -> Deletes a block/stack by exact block_id (get IDs via get_sprite_data or inspect_project_tree first).\n' +
+      '- clear_sprite_scripts: {"sprite_name":"Player"} -> Removes ALL scripts on that sprite (use only when intentionally rebuilding/wiping the whole sprite).\n' +
       '- draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\">...</svg>"} (or "commands":[...])\n' +
       '- switch_costume: {"sprite_name":"Player","costume":"Hero"}\n' +
       '- set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}\n' +
@@ -2677,22 +2687,27 @@
         Scratch.vm.setEditingTarget(res.target.id);
       }
 
+      var existsInTarget = Boolean(res.target.blocks && res.target.blocks._blocks && res.target.blocks._blocks[blockId]);
+      if (!existsInTarget) {
+        return { error: 'Block not found on ' + res.spriteName + ': ' + blockId + '. Call get_sprite_data to list valid block IDs.' };
+      }
+
       var sb = getScratchBlocks();
       var ws = sb && sb.getMainWorkspace ? sb.getMainWorkspace() : null;
-      if (ws) {
+      var sameEditingTarget = Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.id === res.target.id;
+      if (ws && sameEditingTarget) {
         var b = ws.getBlockById(blockId);
         if (b) {
           b.dispose(false, true);
+          if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
           showActionToast('🗑 Đã xóa khối lệnh', res.spriteName + ' (' + blockId + ')', 'info');
           return { success: true, message: 'Deleted block ' + blockId + ' from ' + res.spriteName };
         }
       }
-      if (res.target.blocks && res.target.blocks._blocks && res.target.blocks._blocks[blockId]) {
-        res.target.blocks.deleteBlock(blockId);
-        if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
-        return { success: true, message: 'Deleted block ' + blockId + ' from ' + res.spriteName };
-      }
-      return { error: 'Block not found: ' + blockId };
+      res.target.blocks.deleteBlock(blockId);
+      if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+      showActionToast('🗑 Đã xóa khối lệnh', res.spriteName + ' (' + blockId + ')', 'info');
+      return { success: true, message: 'Deleted block ' + blockId + ' from ' + res.spriteName };
     },
 
     clear_sprite_scripts: function (args) {
