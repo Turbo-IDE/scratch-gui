@@ -193,7 +193,27 @@
       revisePrefix: 'BeaBea ơi, mình muốn điều chỉnh lại: ',
       revisePlanPrefix: 'BeaBea ơi, mình muốn điều chỉnh lại kế hoạch: ',
       blockedModeToast: 'Đã chặn ở chế độ $1',
-      modelBadgeTooltip: 'Model đang dùng (đổi trong Cài đặt)'
+      modelBadgeTooltip: 'Model đang dùng (đổi trong Cài đặt)',
+      newTask: 'Task mới',
+      tasksSidebar: 'Danh sách Task',
+      untitledTask: 'Task mới',
+      renameTask: 'Đổi tên',
+      renamePrompt: 'Nhập tên mới cho task:',
+      deleteTask: 'Xóa task',
+      confirmDeleteTask: 'Bạn có chắc muốn xóa task "$1"?',
+      toggleSidebar: 'Ẩn/hiện sidebar task',
+      noTasksYet: 'Chưa có task nào',
+      vmBusyWarning: 'Scratch VM đang bận thực thi một task khác ("$1"). Vui lòng chờ xong hoặc dừng task đó trước khi chỉnh sửa dự án.',
+      stopBeforeSwitch: 'Task hiện tại đang chạy. Hãy dừng task trước khi chuyển sang task khác.',
+      searchModelsPlaceholder: 'Tìm kiếm model...',
+      noMatchingModels: 'Không tìm thấy model phù hợp',
+      oauthTokenLabel: 'OAuth Access Token (Kilo Code — tùy chọn)',
+      oauthTokenPlaceholder: 'Dán OAuth Access Token (hoặc để trống dùng free)',
+      kiloLoginTitle: 'Đăng nhập Kilo Code (OAuth Access Token)',
+      kiloLoginDesc: 'Bạn chưa cấu hình nhà cung cấp AI nào. Hãy dán OAuth Access Token của Kilo Code để bắt đầu, hoặc mở Cài đặt để chọn provider khác.',
+      kiloLoginSaveSend: 'Lưu & Gửi ngay',
+      kiloLoginOpenSettings: 'Mở Cài đặt',
+      kiloLoginSkipFree: 'Bỏ qua (dùng miễn phí)'
     },
     en: {
       title: 'BeaBea Coding Agent',
@@ -336,7 +356,27 @@
       revisePrefix: 'Please revise this action: ',
       revisePlanPrefix: 'Please revise the plan: ',
       blockedModeToast: 'Blocked in $1 mode',
-      modelBadgeTooltip: 'Active model (change in Settings)'
+      modelBadgeTooltip: 'Active model (change in Settings)',
+      newTask: 'New task',
+      tasksSidebar: 'Tasks',
+      untitledTask: 'New task',
+      renameTask: 'Rename',
+      renamePrompt: 'Enter a new title for this task:',
+      deleteTask: 'Delete task',
+      confirmDeleteTask: 'Delete task "$1"?',
+      toggleSidebar: 'Toggle task sidebar',
+      noTasksYet: 'No tasks yet',
+      vmBusyWarning: 'Scratch VM is currently busy with another task ("$1"). Wait for it to finish or stop it before mutating the project.',
+      stopBeforeSwitch: 'The current task is still running. Please stop it before switching tasks.',
+      searchModelsPlaceholder: 'Search models...',
+      noMatchingModels: 'No matching models',
+      oauthTokenLabel: 'OAuth Access Token (Kilo Code — optional)',
+      oauthTokenPlaceholder: 'Paste OAuth Access Token (or leave empty for free)',
+      kiloLoginTitle: 'Sign in to Kilo Code (OAuth Access Token)',
+      kiloLoginDesc: 'No AI provider is configured yet. Paste your Kilo Code OAuth Access Token to continue, or open Settings to choose another provider.',
+      kiloLoginSaveSend: 'Save & Send',
+      kiloLoginOpenSettings: 'Open Settings',
+      kiloLoginSkipFree: 'Skip (use free tier)'
     }
   };
 
@@ -401,19 +441,11 @@
 
   function persistChatHistory() {
     try {
-      var clean = chatHistory
-        .filter(function (m) { return m && !m.isThinking && !m.streaming && !m.hiddenInUI; })
-        .map(function (m) {
-          var c = Object.assign({}, m);
-          delete c.snapshotDataUrl;
-          delete c.thumbnail;
-          if (c && typeof c.content === 'string') {
-            c.content = c.content.replace(/data:image\/[^;]+;base64,[A-Za-z0-9+\/=]+/g, '');
-          }
-          return c;
-        })
-        .slice(-80);
+      var clean = cleanMessagesForStorage(chatHistory);
       localStorage.setItem('beabea_chat_history', JSON.stringify(clean));
+      if (typeof saveActiveSessionSnapshot === 'function') {
+        saveActiveSessionSnapshot();
+      }
     } catch (e) {}
   }
 
@@ -560,9 +592,19 @@
     },
     kilogateway: {
       id: 'kilogateway',
-      name: 'Kilo Gateway',
+      name: 'Kilo Code (OAuth Access Token)',
       format: 'openai',
       requiresKey: false,
+      isOAuth: true,
+      endpoint: 'https://ai-gateway.kilo.ai/api/v1/chat/completions',
+      modelsEndpoint: 'https://ai-gateway.kilo.ai/api/v1/models',
+      models: ['kilo-auto/free', 'kilo-auto/balanced', 'kilo-auto/efficient', 'kilo-auto/frontier', 'anthropic/claude-sonnet-4.6', 'openai/gpt-5.4-mini', 'google/gemini-2.5-flash', 'deepseek/deepseek-v3.2']
+    },
+    kilogateway_apikey: {
+      id: 'kilogateway_apikey',
+      name: 'Kilo Code (API Key)',
+      format: 'openai',
+      requiresKey: true,
       endpoint: 'https://ai-gateway.kilo.ai/api/v1/chat/completions',
       modelsEndpoint: 'https://ai-gateway.kilo.ai/api/v1/models',
       models: ['kilo-auto/free', 'kilo-auto/balanced', 'kilo-auto/efficient', 'kilo-auto/frontier', 'anthropic/claude-sonnet-4.6', 'openai/gpt-5.4-mini', 'google/gemini-2.5-flash', 'deepseek/deepseek-v3.2']
@@ -577,9 +619,9 @@
     }
   };
 
-  var currentProvider = safeGet('beabea_provider', 'pollinations');
-  if (!PROVIDERS[currentProvider]) currentProvider = 'pollinations';
-  var currentModel = safeGet('beabea_model', 'openai');
+  var currentProvider = safeGet('beabea_provider', 'kilogateway');
+  if (!PROVIDERS[currentProvider]) currentProvider = 'kilogateway';
+  var currentModel = safeGet('beabea_model', 'kilo-auto/free');
   if (currentModel === 'openai-reasoning') currentModel = 'openai';
 
   var providerApiKeys = {};
@@ -606,6 +648,391 @@
   var runtimeErrors = [];
   var checkpoints = [];
   var agentChecklist = { title: '', items: [] };
+  var MAX_SESSIONS = 30;
+  var sessions = [];
+  var activeSessionId = null;
+  var sidebarOpen = safeGet('beabea_sidebar_open', 'true') !== 'false';
+  var vmBusyBySessionId = null;
+  var kiloOAuthPromptDismissed = false;
+
+  function hasAnyConfiguredProvider() {
+    // Local / browser-only providers explicitly selected count as ready
+    if (currentProvider === 'ondevice' || currentProvider === 'lmstudio' || currentProvider === 'pollinations') {
+      return true;
+    }
+    if (getProviderKey(currentProvider)) return true;
+    var keys = Object.keys(providerApiKeys || {});
+    for (var i = 0; i < keys.length; i++) {
+      if (String(providerApiKeys[keys[i]] || '').trim()) return true;
+    }
+    return false;
+  }
+
+  function showKiloOAuthPromptModal(onProceed) {
+    var existing = document.getElementById('bbKiloOAuthModal');
+    if (existing) existing.remove();
+
+    var overlay = document.createElement('div');
+    overlay.id = 'bbKiloOAuthModal';
+    overlay.className = 'bb-modal-overlay';
+    overlay.innerHTML =
+      '<div class="bb-modal-card">' +
+      '  <div style="font-size:15px;font-weight:600;color:var(--bb-text,#1f1f1d);margin-bottom:6px">' + escHtml(t('kiloLoginTitle')) + '</div>' +
+      '  <div style="font-size:12.5px;color:var(--bb-mut,#6f6d66);line-height:1.5;margin-bottom:12px">' + escHtml(t('kiloLoginDesc')) + '</div>' +
+      '  <input id="kiloOAuthModalInput" type="password" placeholder="' + escHtml(t('oauthTokenPlaceholder')) + '" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--bb-line,#e6e4dc);background:var(--bb-input,#fff);color:var(--bb-text,#1f1f1d);font-size:13px;box-sizing:border-box;margin-bottom:12px" autocomplete="off">' +
+      '  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">' +
+      '    <button class="bb-btn bb-btn-secondary" id="kiloModalSkipBtn">' + escHtml(t('kiloLoginSkipFree')) + '</button>' +
+      '    <button class="bb-btn bb-btn-secondary" id="kiloModalSettingsBtn">' + escHtml(t('kiloLoginOpenSettings')) + '</button>' +
+      '    <button class="bb-btn" id="kiloModalSaveBtn">' + escHtml(t('kiloLoginSaveSend')) + '</button>' +
+      '  </div>' +
+      '</div>';
+
+    var host = (beabeaWindow && beabeaWindow.element) ? beabeaWindow.element : document.body;
+    host.appendChild(overlay);
+
+    var inp = overlay.querySelector('#kiloOAuthModalInput');
+    if (inp) setTimeout(function () { inp.focus(); }, 20);
+
+    overlay.querySelector('#kiloModalSkipBtn').onclick = function () {
+      kiloOAuthPromptDismissed = true;
+      overlay.remove();
+      if (typeof onProceed === 'function') onProceed();
+    };
+    overlay.querySelector('#kiloModalSettingsBtn').onclick = function () {
+      overlay.remove();
+      activeTab = 'settings';
+      renderWindowContent();
+    };
+    var doSave = function () {
+      var token = inp ? inp.value.trim() : '';
+      if (!token) {
+        if (inp) inp.focus();
+        return;
+      }
+      currentProvider = 'kilogateway';
+      safeSet('beabea_provider', 'kilogateway');
+      setProviderKey('kilogateway', token);
+      kiloOAuthPromptDismissed = true;
+      overlay.remove();
+      showActionToast('✅ Kilo Code', t('settingsSaved'), 'success');
+      if (typeof onProceed === 'function') onProceed();
+    };
+    overlay.querySelector('#kiloModalSaveBtn').onclick = doSave;
+    if (inp) {
+      inp.onkeydown = function (ev) {
+        if (ev.key === 'Enter') doSave();
+        if (ev.key === 'Escape') overlay.remove();
+      };
+    }
+  }
+
+  function cleanMessagesForStorage(msgs) {
+    return (Array.isArray(msgs) ? msgs : [])
+      .filter(function (m) { return m && !m.isThinking && !m.streaming && !m.hiddenInUI; })
+      .map(function (m) {
+        var c = Object.assign({}, m);
+        delete c.snapshotDataUrl;
+        delete c.thumbnail;
+        if (c && typeof c.content === 'string') {
+          c.content = c.content.replace(/data:image\/[^;]+;base64,[A-Za-z0-9+\/=]+/g, '');
+        }
+        return c;
+      })
+      .slice(-80);
+  }
+
+  function createSessionObj(title) {
+    var now = Date.now();
+    return {
+      id: 'task-' + now.toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      title: String(title || '').trim() || t('untitledTask'),
+      autoTitled: !title,
+      createdAt: now,
+      updatedAt: now,
+      messages: [],
+      mode: currentMode || 'code',
+      checklist: { title: '', items: [] },
+      selectedSpriteName: null,
+      selectedSpriteNames: [],
+      draftInput: '',
+      status: 'idle'
+    };
+  }
+
+  function getActiveSession() {
+    var s = sessions.find(function (item) { return item && item.id === activeSessionId; });
+    if (!s && sessions.length) {
+      s = sessions[0];
+      activeSessionId = s.id;
+    }
+    return s || null;
+  }
+
+  function persistSessions() {
+    try {
+      var trimmed = sessions.slice(0, MAX_SESSIONS).map(function (s) {
+        return {
+          id: s.id,
+          title: s.title,
+          autoTitled: !!s.autoTitled,
+          createdAt: s.createdAt,
+          updatedAt: s.updatedAt,
+          messages: cleanMessagesForStorage(s.messages),
+          mode: s.mode || 'code',
+          checklist: s.checklist || { title: '', items: [] },
+          selectedSpriteName: s.selectedSpriteName || null,
+          selectedSpriteNames: Array.isArray(s.selectedSpriteNames) ? s.selectedSpriteNames : [],
+          draftInput: s.draftInput || '',
+          status: s.status === 'running' ? 'idle' : (s.status || 'idle')
+        };
+      });
+      safeSet('beabea_sessions', JSON.stringify(trimmed));
+      if (activeSessionId) safeSet('beabea_active_session_id', activeSessionId);
+    } catch (e) {}
+  }
+
+  function autoTitleSession(s) {
+    if (!s || !s.autoTitled) return;
+    var firstUser = (s.messages || []).find(function (m) { return m && m.role === 'user' && !m.hiddenInUI && String(m.content || '').trim(); });
+    if (firstUser) {
+      var raw = String(firstUser.content).trim().replace(/\s+/g, ' ');
+      s.title = raw.length > 42 ? raw.slice(0, 42) + '…' : raw;
+      s.autoTitled = false;
+    }
+  }
+
+  function saveActiveSessionSnapshot(draftOverride) {
+    var s = getActiveSession();
+    if (!s) return;
+    s.messages = chatHistory;
+    s.mode = currentMode;
+    s.checklist = agentChecklist;
+    s.selectedSpriteName = selectedSpriteName;
+    s.selectedSpriteNames = Array.isArray(selectedSpriteNames) ? selectedSpriteNames.slice() : [];
+    s.updatedAt = Date.now();
+    if (typeof draftOverride === 'string') {
+      s.draftInput = draftOverride;
+    } else if (beabeaWindow && beabeaWindow.getContentElement) {
+      var ce = beabeaWindow.getContentElement();
+      var inp = ce && ce.querySelector('#chatInput');
+      if (inp) s.draftInput = inp.value;
+    }
+    s.status = isProcessing ? 'running' : (s.status === 'running' ? 'idle' : (s.status || 'idle'));
+    autoTitleSession(s);
+    persistSessions();
+  }
+
+  function loadSessionGlobals(s) {
+    if (!s) return;
+    chatHistory = Array.isArray(s.messages) ? s.messages : [];
+    currentMode = s.mode || 'code';
+    agentChecklist = (s.checklist && Array.isArray(s.checklist.items)) ? s.checklist : { title: '', items: [] };
+    selectedSpriteName = s.selectedSpriteName || null;
+    selectedSpriteNames = Array.isArray(s.selectedSpriteNames) ? s.selectedSpriteNames.slice() : [];
+  }
+
+  function initSessions() {
+    try {
+      var saved = JSON.parse(safeGet('beabea_sessions', '[]'));
+      if (Array.isArray(saved) && saved.length) {
+        sessions = saved.filter(function (s) { return s && s.id; }).slice(0, MAX_SESSIONS);
+      }
+    } catch (e) { sessions = []; }
+
+    if (!sessions.length) {
+      var initial = createSessionObj('');
+      initial.messages = Array.isArray(chatHistory) ? chatHistory.slice() : [];
+      autoTitleSession(initial);
+      sessions = [initial];
+      activeSessionId = initial.id;
+      persistSessions();
+    } else {
+      var savedActiveId = safeGet('beabea_active_session_id', '');
+      var found = sessions.find(function (s) { return s.id === savedActiveId; });
+      activeSessionId = found ? found.id : sessions[0].id;
+    }
+    loadSessionGlobals(getActiveSession());
+  }
+
+  function createNewTask() {
+    if (isProcessing || isAutonomousMode) {
+      showActionToast('⚠️', t('stopBeforeSwitch'), 'info');
+      return;
+    }
+    saveActiveSessionSnapshot();
+    var newSess = createSessionObj('');
+    sessions.unshift(newSess);
+    if (sessions.length > MAX_SESSIONS) sessions = sessions.slice(0, MAX_SESSIONS);
+    activeSessionId = newSess.id;
+    loadSessionGlobals(newSess);
+    persistSessions();
+    if (beabeaWindow && beabeaWindow.getContentElement()) {
+      renderChatTab(beabeaWindow.getContentElement().querySelector('#tabContent'));
+      var inp = beabeaWindow.getContentElement().querySelector('#chatInput');
+      if (inp) inp.focus();
+    }
+  }
+
+  function switchTask(id) {
+    if (!id || id === activeSessionId) return;
+    if (isProcessing || isAutonomousMode) {
+      showActionToast('⚠️', t('stopBeforeSwitch'), 'info');
+      return;
+    }
+    var target = sessions.find(function (s) { return s.id === id; });
+    if (!target) return;
+    saveActiveSessionSnapshot();
+    activeSessionId = target.id;
+    loadSessionGlobals(target);
+    persistSessions();
+    if (beabeaWindow && beabeaWindow.getContentElement()) {
+      var tc = beabeaWindow.getContentElement().querySelector('#tabContent');
+      if (tc) {
+        renderChatTab(tc);
+        var inp = tc.querySelector('#chatInput');
+        if (inp) inp.value = target.draftInput || '';
+      }
+    }
+  }
+
+  function renameTask(id) {
+    var target = sessions.find(function (s) { return s.id === id; });
+    if (!target) return;
+    var nextTitle = prompt(t('renamePrompt'), target.title || '');
+    if (nextTitle === null) return;
+    nextTitle = nextTitle.trim();
+    if (!nextTitle) return;
+    target.title = nextTitle.slice(0, 80);
+    target.autoTitled = false;
+    target.updatedAt = Date.now();
+    persistSessions();
+    if (beabeaWindow && beabeaWindow.getContentElement()) {
+      refreshTaskSidebar(beabeaWindow.getContentElement().querySelector('#tabContent'));
+    }
+  }
+
+  function deleteTask(id) {
+    var idx = sessions.findIndex(function (s) { return s.id === id; });
+    if (idx === -1) return;
+    var target = sessions[idx];
+    if (target.id === activeSessionId && (isProcessing || isAutonomousMode)) {
+      stopAllAgentWork();
+    }
+    if (!confirm(t('confirmDeleteTask', target.title || t('untitledTask')))) return;
+    sessions.splice(idx, 1);
+    if (!sessions.length) {
+      var fresh = createSessionObj('');
+      sessions = [fresh];
+      activeSessionId = fresh.id;
+      loadSessionGlobals(fresh);
+    } else if (target.id === activeSessionId) {
+      var nextSess = sessions[Math.min(idx, sessions.length - 1)];
+      activeSessionId = nextSess.id;
+      loadSessionGlobals(nextSess);
+    }
+    persistSessions();
+    if (beabeaWindow && beabeaWindow.getContentElement()) {
+      var tc = beabeaWindow.getContentElement().querySelector('#tabContent');
+      if (tc) {
+        renderChatTab(tc);
+        var active = getActiveSession();
+        var inp = tc.querySelector('#chatInput');
+        if (inp && active) inp.value = active.draftInput || '';
+      }
+    }
+  }
+
+  function buildSidebarListHTML() {
+    if (!sessions.length) {
+      return '<div style="font-size:11.5px;color:var(--bb-mut);padding:10px;text-align:center">' + escHtml(t('noTasksYet')) + '</div>';
+    }
+    return sessions.map(function (s) {
+      var isActive = s.id === activeSessionId;
+      var dotCls = (isActive && isProcessing) ? 'running' : (s.status || 'idle');
+      return '<div class="bb-task-item' + (isActive ? ' active' : '') + '" data-task-id="' + escHtml(s.id) + '" title="' + escHtml(s.title || t('untitledTask')) + '">' +
+        '<span class="bb-task-dot ' + escHtml(dotCls) + '"></span>' +
+        '<span class="bb-task-title">' + escHtml(s.title || t('untitledTask')) + '</span>' +
+        '<span class="bb-task-actions">' +
+        '  <button class="bb-task-act-btn" data-task-rename="' + escHtml(s.id) + '" title="' + escHtml(t('renameTask')) + '">✎</button>' +
+        '  <button class="bb-task-act-btn danger" data-task-delete="' + escHtml(s.id) + '" title="' + escHtml(t('deleteTask')) + '">×</button>' +
+        '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function buildSidebarHTML() {
+    return '<aside class="bb-sidebar' + (sidebarOpen ? '' : ' collapsed') + '" id="bbTaskSidebar">' +
+      '  <div class="bb-sidebar-head">' +
+      '    <button class="bb-sidebar-new" id="newTaskBtn">' + ICONS.plus + ' <span>' + escHtml(t('newTask')) + '</span></button>' +
+      '    <button class="bb-icon-btn" id="toggleSidebarBtn" title="' + escHtml(t('toggleSidebar')) + '">◧</button>' +
+      '  </div>' +
+      '  <div class="bb-sidebar-label">' + escHtml(t('tasksSidebar')) + ' (' + sessions.length + ')</div>' +
+      '  <div class="bb-sidebar-list" id="bbTaskList">' + buildSidebarListHTML() + '</div>' +
+      '</aside>';
+  }
+
+  function bindSidebarHandlers(tabContent) {
+    if (!tabContent) return;
+    var newBtn = tabContent.querySelector('#newTaskBtn');
+    if (newBtn) newBtn.onclick = function () { createNewTask(); };
+
+    var toggleBtn = tabContent.querySelector('#toggleSidebarBtn');
+    if (toggleBtn) {
+      toggleBtn.onclick = function () {
+        sidebarOpen = !sidebarOpen;
+        safeSet('beabea_sidebar_open', String(sidebarOpen));
+        var sb = tabContent.querySelector('#bbTaskSidebar');
+        if (sb) sb.classList.toggle('collapsed', !sidebarOpen);
+        var openBtn = tabContent.querySelector('#openSidebarBtn');
+        if (openBtn) openBtn.style.display = sidebarOpen ? 'none' : 'inline-flex';
+      };
+    }
+
+    var openBtn = tabContent.querySelector('#openSidebarBtn');
+    if (openBtn) {
+      openBtn.onclick = function () {
+        sidebarOpen = true;
+        safeSet('beabea_sidebar_open', 'true');
+        var sb = tabContent.querySelector('#bbTaskSidebar');
+        if (sb) sb.classList.remove('collapsed');
+        openBtn.style.display = 'none';
+      };
+    }
+
+    var items = tabContent.querySelectorAll('.bb-task-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].onclick = function (e) {
+        if (e.target.closest('.bb-task-act-btn')) return;
+        switchTask(this.getAttribute('data-task-id'));
+      };
+    }
+
+    var renBtns = tabContent.querySelectorAll('[data-task-rename]');
+    for (var r = 0; r < renBtns.length; r++) {
+      renBtns[r].onclick = function (e) {
+        e.stopPropagation();
+        renameTask(this.getAttribute('data-task-rename'));
+      };
+    }
+
+    var delBtns = tabContent.querySelectorAll('[data-task-delete]');
+    for (var d = 0; d < delBtns.length; d++) {
+      delBtns[d].onclick = function (e) {
+        e.stopPropagation();
+        deleteTask(this.getAttribute('data-task-delete'));
+      };
+    }
+  }
+
+  function refreshTaskSidebar(tabContent) {
+    if (!tabContent) return;
+    var listEl = tabContent.querySelector('#bbTaskList');
+    if (listEl) listEl.innerHTML = buildSidebarListHTML();
+    var labelEl = tabContent.querySelector('.bb-sidebar-label');
+    if (labelEl) labelEl.textContent = t('tasksSidebar') + ' (' + sessions.length + ')';
+    bindSidebarHandlers(tabContent);
+  }
+
   var consoleErrorHooked = false;
   var isCapturingError = false;
   var origConsoleError = null;
@@ -869,6 +1296,8 @@
   var maxAutoSteps = isNaN(savedMaxAutoSteps) || savedMaxAutoSteps < 1 || savedMaxAutoSteps > 50 ? 10 : savedMaxAutoSteps;
 
   var currentMode = safeGet('beabea_mode', 'code'); // 'code' | 'ask' | 'debug' | 'plan'
+  // Initialize multi-task sessions (migrates legacy single chatHistory automatically)
+  initSessions();
   var currentStatusText = '';
 
   // Autocomplete state
@@ -2893,10 +3322,22 @@
         return mcpErr;
       });
     }
+    var isMutating = !READ_ONLY_ACTIONS[actionType];
+    if (isMutating && vmBusyBySessionId && vmBusyBySessionId !== activeSessionId) {
+      var busySess = sessions.find(function (s) { return s.id === vmBusyBySessionId; });
+      var busyMsg = t('vmBusyWarning', (busySess && busySess.title) || vmBusyBySessionId);
+      addAgentLog('warn', actionType, '-', busyMsg);
+      return Promise.resolve({ error: busyMsg });
+    }
+    if (isMutating) vmBusyBySessionId = activeSessionId;
+    var releaseVmLock = function () {
+      if (isMutating && vmBusyBySessionId === activeSessionId) vmBusyBySessionId = null;
+    };
     var spriteLabel = (action.args && action.args.sprite_name) || selectedSpriteName || '-';
     updateMiniHudStatus('Đang thực hiện: ' + action.type + ' (' + spriteLabel + ')');
     try {
       return Promise.resolve(handler(action.args || {})).then(function (result) {
+        releaseVmLock();
         actionHistory.push({ action: action, result: result, timestamp: Date.now() });
         persistActionHistory();
         addAgentLog(
@@ -2908,6 +3349,7 @@
         );
         return result;
       }).catch(function (e) {
+        releaseVmLock();
         var err = { error: e.message || String(e) };
         actionHistory.push({ action: action, result: err, timestamp: Date.now() });
         persistActionHistory();
@@ -2915,6 +3357,7 @@
         return err;
       });
     } catch (e) {
+      releaseVmLock();
       var syncErr = { error: e.message || String(e) };
       actionHistory.push({ action: action, result: syncErr, timestamp: Date.now() });
       persistActionHistory();
@@ -3854,6 +4297,25 @@
   CSS_TEXT += '.bb-checklist-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--bb-text)}';
   CSS_TEXT += '.bb-checklist-item.done{color:var(--bb-mut);text-decoration:line-through}';
   CSS_TEXT += '.bb-checklist-item.failed{color:#ef4444}';
+  CSS_TEXT += '.bb-sidebar{width:205px;min-width:185px;max-width:225px;background:var(--bb-head);border-right:1px solid var(--bb-line);display:flex;flex-direction:column;gap:8px;padding:10px 8px;flex-shrink:0;overflow:hidden;border-radius:10px;transition:width .18s ease,padding .18s ease}';
+  CSS_TEXT += '.bb-sidebar.collapsed{width:0!important;min-width:0!important;padding:0!important;border:none!important;opacity:0;pointer-events:none}';
+  CSS_TEXT += '.bb-sidebar-head{display:flex;align-items:center;gap:6px}';
+  CSS_TEXT += '.bb-sidebar-new{flex:1;background:var(--bb-card);color:var(--bb-text);border:1px solid var(--bb-line);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap}';
+  CSS_TEXT += '.bb-sidebar-new:hover{border-color:var(--bb-accent);color:var(--bb-accent);background:var(--bb-accent-soft)}';
+  CSS_TEXT += '.bb-sidebar-label{font-size:10.5px;font-weight:600;color:var(--bb-mut);text-transform:uppercase;letter-spacing:.04em;padding:2px 6px 0}';
+  CSS_TEXT += '.bb-sidebar-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;min-height:0}';
+  CSS_TEXT += '.bb-task-item{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12px;color:var(--bb-text);transition:background .12s;position:relative}';
+  CSS_TEXT += '.bb-task-item:hover{background:var(--bb-line)}.bb-task-item.active{background:var(--bb-card);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.05)}';
+  CSS_TEXT += '.bb-task-dot{width:6px;height:6px;border-radius:50%;background:var(--bb-mut);flex-shrink:0;opacity:.6}';
+  CSS_TEXT += '.bb-task-dot.running{background:var(--bb-accent);opacity:1;animation:bbPulse 1.2s infinite}';
+  CSS_TEXT += '.bb-task-dot.done{background:#22c55e;opacity:1}.bb-task-dot.error{background:#ef4444;opacity:1}';
+  CSS_TEXT += '.bb-task-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  CSS_TEXT += '.bb-task-actions{display:none;align-items:center;gap:2px;flex-shrink:0}';
+  CSS_TEXT += '.bb-task-item:hover .bb-task-actions,.bb-task-item.active .bb-task-actions{display:inline-flex}';
+  CSS_TEXT += '.bb-task-act-btn{width:20px;height:20px;border:none;border-radius:5px;background:transparent;color:var(--bb-mut);cursor:pointer;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}';
+  CSS_TEXT += '.bb-task-act-btn:hover{background:var(--bb-line);color:var(--bb-text)}.bb-task-act-btn.danger:hover{color:#ef4444;background:rgba(239,68,68,.12)}';
+  CSS_TEXT += '.bb-modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:100005;padding:16px}';
+  CSS_TEXT += '.bb-modal-card{width:100%;max-width:440px;background:var(--bb-card,#fff);border:1px solid var(--bb-line,#e6e4dc);border-radius:16px;padding:18px 20px;box-shadow:0 16px 40px rgba(0,0,0,.22)}';
   CSS_TEXT += '.bb-chat-code-block{background:var(--bb-code);color:var(--bb-codetx);padding:10px 12px;border-radius:0 0 8px 8px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;overflow-x:auto;margin:0}';
   CSS_TEXT += '.bb-table-wrap{overflow-x:auto;margin:8px 0;border:1px solid var(--bb-line);border-radius:8px;background:var(--bb-card)}';
   CSS_TEXT += '.bb-chat-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--bb-text)}.bb-chat-table th{color:var(--bb-accent);padding:7px;text-align:left}.bb-chat-table td{padding:6px 8px;border-top:1px solid var(--bb-line)}';
@@ -3935,43 +4397,64 @@
     }
   }
 
+  var savedWindowState = null;
+
   function minimizeToMiniBar() {
-    if (!beabeaWindow || isMinimizedHUD) return;
+    if (!beabeaWindow || (typeof beabeaWindow.isClosed === 'function' && beabeaWindow.isClosed()) || !beabeaWindow.element) return;
+    if (isMinimizedHUD && miniHudEl && document.body.contains(miniHudEl)) return;
+    cleanupMentionDropdown();
+
+    var el = beabeaWindow.element;
+    // Save previous display & geometry so restore/maximize never gets stuck
+    savedWindowState = {
+      display: el.style.display && el.style.display !== 'none' ? el.style.display : (getComputedStyle(el).display !== 'none' ? getComputedStyle(el).display : 'flex'),
+      left: el.style.left,
+      top: el.style.top,
+      width: el.style.width,
+      height: el.style.height,
+      visibility: el.style.visibility
+    };
+
     isMinimizedHUD = true;
-    beabeaWindow.element.style.display = 'none';
-    if (miniHudEl) miniHudEl.remove();
+    el.style.display = 'none';
+    if (miniHudEl) { miniHudEl.remove(); miniHudEl = null; }
 
     miniHudEl = document.createElement('div');
     miniHudEl.className = 'bb-mini-hud';
     miniHudEl.innerHTML =
       '<img src="' + BEABEA_AVATAR + '" class="bb-avatar' + ((isProcessing || isAutonomousMode) ? ' bb-avatar-pulse' : '') + '">' +
-      '<div class="bb-mini-hud-status">' + escHtml(currentStatusText || 'BeaBea đang chờ') + '</div>' +
+      '<div class="bb-mini-hud-status">' + escHtml(currentStatusText || t('statusReady')) + '</div>' +
       '<button class="bb-btn bb-btn-secondary" id="miniStopBtn" style="padding:4px 8px;font-size:11px;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + '</button>' +
       '<button class="bb-btn" id="miniRestoreBtn" style="padding:4px 10px;font-size:11px">' + ICONS.restore + ' ' + escHtml(t('restoreWindow')) + '</button>';
 
     document.body.appendChild(miniHudEl);
 
-    // Make draggable
+    // Clean up any previous drag listeners before attaching new ones
+    if (miniHudMoveListener) { document.removeEventListener('mousemove', miniHudMoveListener); miniHudMoveListener = null; }
+    if (miniHudUpListener) { document.removeEventListener('mouseup', miniHudUpListener); miniHudUpListener = null; }
+
     var dragging = false, offX = 0, offY = 0;
-    document.removeEventListener('mousemove', miniHudMoveListener);
-    document.removeEventListener('mouseup', miniHudUpListener);
-    miniHudMoveListener = null;
-    miniHudUpListener = null;
-    miniHudEl.addEventListener('mousedown', function (e) {
-      if (e.target.closest('button')) return;
+    miniHudEl.addEventListener('mousedown', function (ev) {
+      if (ev.target.closest('button')) return;
       dragging = true;
       var r = miniHudEl.getBoundingClientRect();
-      offX = e.clientX - r.left;
-      offY = e.clientY - r.top;
+      offX = ev.clientX - r.left;
+      offY = ev.clientY - r.top;
     });
-    document.addEventListener('mousemove', miniHudMoveListener = function (e) {
+    miniHudMoveListener = function (ev) {
       if (!dragging || !miniHudEl) return;
-      miniHudEl.style.left = Math.max(8, Math.min(window.innerWidth - 220, e.clientX - offX)) + 'px';
-      miniHudEl.style.top = Math.max(8, Math.min(window.innerHeight - 54, e.clientY - offY)) + 'px';
+      // Guard against missed mouseup (e.g. released outside browser window)
+      if (typeof ev.buttons === 'number' && ev.buttons === 0) { dragging = false; return; }
+      var maxL = Math.max(8, window.innerWidth - (miniHudEl.offsetWidth || 220) - 8);
+      var maxT = Math.max(8, window.innerHeight - (miniHudEl.offsetHeight || 54) - 8);
+      miniHudEl.style.left = Math.max(8, Math.min(maxL, ev.clientX - offX)) + 'px';
+      miniHudEl.style.top = Math.max(8, Math.min(maxT, ev.clientY - offY)) + 'px';
       miniHudEl.style.right = 'auto';
       miniHudEl.style.bottom = 'auto';
-    });
-    document.addEventListener('mouseup', miniHudUpListener = function () { dragging = false; });
+    };
+    miniHudUpListener = function () { dragging = false; };
+    document.addEventListener('mousemove', miniHudMoveListener);
+    document.addEventListener('mouseup', miniHudUpListener);
 
     var stopBtn = miniHudEl.querySelector('#miniStopBtn');
     if (stopBtn) stopBtn.onclick = function () { stopAllAgentWork(); };
@@ -3993,10 +4476,52 @@
       document.removeEventListener('mouseup', miniHudUpListener);
       miniHudUpListener = null;
     }
-    if (beabeaWindow && !beabeaWindow.isClosed()) {
-      beabeaWindow.element.style.display = '';
-      beabeaWindow.bringToFront();
+    if (!beabeaWindow || (typeof beabeaWindow.isClosed === 'function' && beabeaWindow.isClosed())) {
+      beabeaWindow = null;
+      savedWindowState = null;
+      return;
     }
+
+    var el = beabeaWindow.element;
+    // Sync WindowManager internal state if available
+    try { if (typeof beabeaWindow.restore === 'function') beabeaWindow.restore(); } catch (err) {}
+    try { if (typeof beabeaWindow.show === 'function') beabeaWindow.show(); } catch (err) {}
+
+    if (el) {
+      var prevDisplay = (savedWindowState && savedWindowState.display) || 'flex';
+      el.style.display = prevDisplay;
+      if (getComputedStyle(el).display === 'none') {
+        el.style.display = 'flex';
+      }
+      el.style.visibility = (savedWindowState && savedWindowState.visibility) || 'visible';
+      el.style.opacity = '1';
+      el.style.pointerEvents = 'auto';
+
+      // Clamp back inside viewport if the browser window was resized while minimized
+      try {
+        var rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && rect.width < window.innerWidth) {
+          if (rect.left > window.innerWidth - 60 || rect.right < 60) {
+            el.style.left = Math.max(12, Math.round((window.innerWidth - rect.width) / 2)) + 'px';
+          }
+          if (rect.top > window.innerHeight - 40 || rect.top < 0) {
+            el.style.top = Math.max(12, Math.round((window.innerHeight - rect.height) / 2)) + 'px';
+          }
+        }
+      } catch (err) {}
+    }
+    savedWindowState = null;
+
+    try { if (typeof beabeaWindow.bringToFront === 'function') beabeaWindow.bringToFront(); } catch (err) {}
+    // Re-sync layout and chat scroll on next frame
+    requestAnimationFrame(function () {
+      try {
+        if (!beabeaWindow || !beabeaWindow.getContentElement) return;
+        var ce = beabeaWindow.getContentElement();
+        var box = ce && ce.querySelector('#chatBox');
+        if (box) box.scrollTop = box.scrollHeight;
+      } catch (err) {}
+    });
   }
 
   // ==========================================
@@ -4216,7 +4741,9 @@
 
     content.innerHTML =
       '<div class="bb-split">' +
+      buildSidebarHTML() +
       '  <div class="bb-chat-pane">' +
+      '    <button class="bb-icon-btn" id="openSidebarBtn" title="' + escHtml(t('toggleSidebar')) + '" style="position:absolute;z-index:2;margin:2px;display:' + (sidebarOpen ? 'none' : 'inline-flex') + '">◧</button>' +
       '    <div class="bb-chat-messages" id="chatBox">' + chatHtml + '</div>' +
       '    <div class="bb-task-panel-slot" id="taskPanelSlot"></div>' +
       '    <div class="bb-composer">' +
@@ -4263,11 +4790,9 @@
       };
     }
 
-    function handleUserSend() {
+    function dispatchUserPrompt(txt) {
       var inp = content.querySelector('#chatInput');
-      var txt = inp ? inp.value.trim() : '';
-      if (!txt || isProcessing) return;
-      inp.value = '';
+      if (inp) inp.value = '';
       chatHistory.push({ role: 'user', content: txt });
       persistChatHistory();
       renderChat(content);
@@ -4276,6 +4801,17 @@
         return;
       }
       doSend(txt, content, 0);
+    }
+
+    function handleUserSend() {
+      var inp = content.querySelector('#chatInput');
+      var txt = inp ? inp.value.trim() : '';
+      if (!txt || isProcessing) return;
+      if (!hasAnyConfiguredProvider() && !kiloOAuthPromptDismissed) {
+        showKiloOAuthPromptModal(function () { dispatchUserPrompt(txt); });
+        return;
+      }
+      dispatchUserPrompt(txt);
     }
 
     var sendBtn = content.querySelector('#sendBtn');
@@ -4319,6 +4855,7 @@
       };
     }
 
+    bindSidebarHandlers(content);
     bindActionButtons(content);
     updateContextPane(content);
   }
@@ -4406,6 +4943,7 @@
       }
       slot.innerHTML = slotHtml;
     }
+    refreshTaskSidebar(tabContent);
     bindActionButtons(tabContent);
     updateContextPane(tabContent);
     renderStatusBar(tabContent);
@@ -4637,9 +5175,10 @@
       '    <select id="themeSelect"><option value="dark"' + (currentTheme === 'dark' ? ' selected' : '') + '>' + escHtml(t('darkTheme')) + '</option><option value="light"' + (currentTheme === 'light' ? ' selected' : '') + '>' + escHtml(t('lightTheme')) + '</option></select></div>' +
       '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('aiProvider')) + '</label>' +
       '    <select id="provSelect">' + provHtml + '</select></div>' +
-      '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('aiModel')) + '</label>' +
+      '  <div><label style="font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span>' + escHtml(t('aiModel')) + '</span><span id="modelMatchCount" style="font-weight:400;font-size:11px;color:var(--bb-mut)">' + discoveredModels.length + '</span></label>' +
+      '    <input id="modelSearchInput" type="search" placeholder="' + escHtml(t('searchModelsPlaceholder')) + '" style="margin-bottom:6px;padding:6px 10px;font-size:12px" autocomplete="off">' +
       '    <select id="modelSelect"' + (!discoveredModels.length ? ' disabled' : '') + '>' + modelHtml + '</select></div>' +
-      (prov.id === 'kilogateway'
+      ((prov.id === 'kilogateway' || prov.id === 'kilogateway_apikey')
         ? '  <div><button class="bb-btn bb-btn-secondary" id="refreshModelsBtn" style="margin-top:22px;font-size:11.5px;padding:6px 10px">' + escHtml(t('refreshModels')) + '</button><div id="refreshModelsStatus" style="font-size:11px;color:var(--bb-mut);margin-top:4px">' + escHtml((function () { var d = providerDiscoveredModels[prov.id]; if (!d) return ''; if (d.error) return 'Lỗi: ' + d.error; if (d.models && d.models.length) return 'Đã tải ' + d.models.length + ' models.'; return ''; })()) + '</div></div>'
         : '') +
       '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Max Auto Steps</label>' +
@@ -4657,8 +5196,8 @@
           '</div>'
         : '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customModelPlaceholder')) + '</label>' +
           '  <input id="customModelInput" type="text" value="' + escHtml(customModelVal) + '" placeholder="' + escHtml(models[0] || 'gpt-4o-mini / llama3.2 / ...') + '"></div>' +
-          '<div style="position:relative"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(prov.requiresKey ? t('apiKey', prov.name) : t('apiKeyOptional')) + '</label>' +
-          '  <input id="apiKeyInput" type="password" value="' + escHtml(currentKey) + '" placeholder="' + (prov.requiresKey ? 'sk-... (bắt buộc)' : 'Không bắt buộc') + '" style="padding-right:38px">' +
+          '<div style="position:relative"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(prov.isOAuth ? t('oauthTokenLabel') : (prov.requiresKey ? t('apiKey', prov.name) : t('apiKeyOptional'))) + '</label>' +
+          '  <input id="apiKeyInput" type="password" value="' + escHtml(currentKey) + '" placeholder="' + escHtml(prov.isOAuth ? t('oauthTokenPlaceholder') : (prov.requiresKey ? t('keyRequiredPlaceholder') : t('keyOptionalPlaceholder'))) + '" style="padding-right:38px">' +
           '  <button class="bb-icon-btn bb-key-toggle" id="toggleKeyBtn" type="button" title="' + escHtml(t('toggleKey')) + '">👁</button></div>' +
           '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customEndpoint', prov.name)) + '</label>' +
           '  <input id="endpointInput" type="text" value="' + escHtml(currentEp) + '" placeholder="' + escHtml(prov.endpoint || 'https://api.example.com/v1/chat/completions') + '"></div>') +
@@ -4745,6 +5284,33 @@
           }).finally(function () {
             btn.disabled = false;
           });
+      };
+    }
+    var modelSearchInp = content.querySelector('#modelSearchInput');
+    if (modelSearchInp) {
+      modelSearchInp.oninput = function () {
+        var q = String(this.value || '').trim().toLowerCase();
+        var sel = content.querySelector('#modelSelect');
+        var cnt = content.querySelector('#modelMatchCount');
+        if (!sel) return;
+        var curVal = sel.value || selectedModel;
+        var filtered = discoveredModels.filter(function (m) {
+          var mid = String(m.id || m).toLowerCase();
+          return !q || mid.indexOf(q) !== -1;
+        });
+        if (cnt) cnt.textContent = q ? (filtered.length + '/' + discoveredModels.length) : String(discoveredModels.length);
+        if (!filtered.length) {
+          sel.innerHTML = '<option value="" disabled selected>' + escHtml(t('noMatchingModels')) + '</option>';
+          sel.disabled = true;
+          return;
+        }
+        sel.disabled = false;
+        sel.innerHTML = filtered.map(function (m) {
+          var mid = String(m.id || m);
+          var isFree = m.isFree || m.is_free || mid.indexOf(':free') !== -1;
+          var label = mid + (isFree ? ' ' + t('freeBadge') : '');
+          return '<option value="' + escHtml(mid) + '"' + (curVal === mid ? ' selected' : '') + '>' + escHtml(label) + '</option>';
+        }).join('');
       };
     }
     content.querySelector('#modelSelect').onchange = function (e) {
