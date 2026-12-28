@@ -652,6 +652,9 @@
   var sessions = [];
   var activeSessionId = null;
   var sidebarOpen = safeGet('beabea_sidebar_open', 'true') !== 'false';
+  var contextOpen = safeGet('beabea_context_open', 'true') !== 'false';
+  var contextWidth = Math.max(170, Math.min(440, parseInt(safeGet('beabea_context_width', '240'), 10) || 240));
+  var checklistExpanded = false;
   var vmBusyBySessionId = null;
   var kiloOAuthPromptDismissed = false;
 
@@ -4410,7 +4413,7 @@
   CSS_TEXT += '.bb-quick-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}';
   CSS_TEXT += '.bb-chip{background:var(--bb-card);border:1px solid var(--bb-line);color:var(--bb-text);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}';
   CSS_TEXT += '.bb-chip:hover{border-color:var(--bb-accent);background:var(--bb-accent-soft);color:var(--bb-accent)}';
-  CSS_TEXT += '.bb-chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;min-height:0;padding:4px 6px 12px}';
+  CSS_TEXT += '.bb-chat-messages{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:14px;min-height:110px;padding:4px 6px 12px}';
   CSS_TEXT += '.bb-empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;gap:10px}';
   CSS_TEXT += '.bb-greeting{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:400;letter-spacing:-.02em;color:var(--bb-text);margin:0}';
   CSS_TEXT += '.bb-chat-row{display:flex;gap:10px;max-width:100%;animation:bbFadeIn .18s ease-out}.bb-chat-row-user{align-self:flex-end;max-width:82%}';
@@ -4430,8 +4433,15 @@
   CSS_TEXT += '.bb-reasoning-card summary::-webkit-details-marker{display:none}';
   CSS_TEXT += '.bb-reasoning-card .bb-reasoning-body{padding:6px 10px 8px;font-size:11.5px;line-height:1.5;color:var(--bb-mut);white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;border-top:1px solid var(--bb-line);max-height:220px;overflow-y:auto}';
   CSS_TEXT += '.bb-reasoning-card.streaming{border-color:var(--bb-accent)}';
-  CSS_TEXT += '.bb-checklist-card{background:var(--bb-card);border:1px solid var(--bb-line);border-radius:12px;padding:8px 12px;margin-top:6px;display:flex;flex-direction:column;gap:4px}';
-  CSS_TEXT += '.bb-checklist-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--bb-text)}';
+  CSS_TEXT += '.bb-checklist-card{background:var(--bb-card);border:1px solid var(--bb-line);border-radius:10px;margin-top:6px;overflow:hidden;flex-shrink:0}';
+  CSS_TEXT += '.bb-checklist-card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;font-size:12px;font-weight:500;color:var(--bb-text);user-select:none;background:var(--bb-head)}';
+  CSS_TEXT += '.bb-checklist-card summary::-webkit-details-marker{display:none}';
+  CSS_TEXT += '.bb-checklist-card summary:hover{filter:brightness(.98)}';
+  CSS_TEXT += '.bb-checklist-progress{flex:0 0 64px;height:4px;border-radius:999px;background:var(--bb-line);overflow:hidden}';
+  CSS_TEXT += '.bb-checklist-progress-bar{height:100%;background:var(--bb-accent);border-radius:999px;transition:width .2s ease}';
+  CSS_TEXT += '.bb-checklist-body{max-height:132px;overflow-y:auto;padding:6px 11px 8px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--bb-line)}';
+  CSS_TEXT += '.bb-checklist-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--bb-text);line-height:1.35}';
+  CSS_TEXT += '.bb-chat-pane{position:relative}';
   CSS_TEXT += '.bb-checklist-item.done{color:var(--bb-mut);text-decoration:line-through}';
   CSS_TEXT += '.bb-checklist-item.failed{color:#ef4444}';
   CSS_TEXT += '.bb-sidebar{width:205px;min-width:185px;max-width:225px;background:var(--bb-head);border-right:1px solid var(--bb-line);display:flex;flex-direction:column;gap:8px;padding:10px 8px;flex-shrink:0;overflow:hidden;border-radius:10px;transition:width .18s ease,padding .18s ease}';
@@ -4481,8 +4491,15 @@
   CSS_TEXT += '.bb-sprite-badge{background:var(--bb-code);color:var(--bb-accent);padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600}';
   CSS_TEXT += '.bb-split{display:flex;gap:12px;flex:1;min-height:0}';
   CSS_TEXT += '.bb-chat-pane{flex:1;display:flex;flex-direction:column;min-width:0}';
-  CSS_TEXT += '.bb-context-pane{width:250px;min-width:210px;border-left:1px solid var(--bb-line);background:var(--bb-card);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}';
-  CSS_TEXT += '.bb-context-header{height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:rgba(217,56,58,.08);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
+  CSS_TEXT += '.bb-split{display:flex;gap:0;flex:1;min-height:0;align-items:stretch}';
+  CSS_TEXT += '.bb-chat-pane{flex:1;display:flex;flex-direction:column;min-width:240px;padding:0 8px;min-height:0}';
+  CSS_TEXT += '.bb-resizer{width:8px;cursor:col-resize;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}';
+  CSS_TEXT += '.bb-resizer::after{content:"";width:2px;height:36px;border-radius:2px;background:var(--bb-line);transition:background .15s,height .15s}';
+  CSS_TEXT += '.bb-resizer:hover::after,.bb-resizer.dragging::after{background:var(--bb-accent);height:64px}';
+  CSS_TEXT += '.bb-resizer.hidden{display:none}';
+  CSS_TEXT += '.bb-context-pane{width:240px;min-width:170px;max-width:440px;border:1px solid var(--bb-line);background:var(--bb-card);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}';
+  CSS_TEXT += '.bb-context-pane.collapsed{display:none}';
+  CSS_TEXT += '.bb-context-header{height:40px;padding:0 10px 0 12px;display:flex;align-items:center;justify-content:space-between;background:var(--bb-head);border-bottom:1px solid var(--bb-line);flex-shrink:0}';
   CSS_TEXT += '.bb-context-content{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}';
   CSS_TEXT += '.chat-inline-code{background:var(--bb-code);color:var(--bb-codetx);padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px}';
   CSS_TEXT += '.chat-code-container{margin:8px 0;border-radius:8px;overflow:hidden;border:1px solid var(--bb-line)}';
@@ -5020,15 +5037,20 @@
       '          <span class="bb-model-badge" title="' + escHtml(t('modelBadgeTooltip')) + '">' + escHtml(getActiveModel(currentProvider)) + '</span>' +
       '          <button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>' +
       '          <button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px;border-radius:999px;display:' + ((isProcessing || isAutonomousMode) ? 'none' : 'inline-flex') + '">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>' +
+      '          <button class="bb-icon-btn" id="openContextBtn" title="Mở Context" style="display:' + (contextOpen ? 'none' : 'inline-flex') + '">◨</button>' +
       '          <button class="bb-btn bb-send-btn" id="sendBtn" ' + (isProcessing ? 'disabled' : '') + '>' + ICONS.send + '</button>' +
       '        </div>' +
       '      </div>' +
       '    </div>' +
       '  </div>' +
-      '  <div class="bb-context-pane">' +
+      '  <div class="bb-resizer' + (contextOpen ? '' : ' hidden') + '" id="bbContextResizer" title="Kéo để thay đổi kích thước Context"></div>' +
+      '  <div class="bb-context-pane' + (contextOpen ? '' : ' collapsed') + '" id="bbContextPane" style="width:' + contextWidth + 'px">' +
       '    <div class="bb-context-header">' +
-      '      <span style="font-size:12px;font-weight:600;color:var(--bb-text)">' + ICONS.sprite + ' ' + escHtml(t('contextTitle')) + '</span>' +
-      '      <button class="bb-icon-btn" id="multiSelectBtn" title="' + escHtml(t('selectMultiSprites')) + '">' + ICONS.multiSelect + '</button>' +
+      '      <span style="font-size:12px;font-weight:600;color:var(--bb-text);display:inline-flex;align-items:center;gap:6px">' + ICONS.sprite + ' ' + escHtml(t('contextTitle')) + '</span>' +
+      '      <div style="display:flex;gap:2px;align-items:center">' +
+      '        <button class="bb-icon-btn" id="multiSelectBtn" title="' + escHtml(t('selectMultiSprites')) + '">' + ICONS.multiSelect + '</button>' +
+      '        <button class="bb-icon-btn" id="toggleContextBtn" title="Thu gọn Context">◨</button>' +
+      '      </div>' +
       '    </div>' +
       '    <div class="bb-context-content" id="contextContent"></div>' +
       '  </div>' +
@@ -5113,6 +5135,41 @@
       };
     }
 
+    var ctxPane = content.querySelector('#bbContextPane');
+    var ctxResizer = content.querySelector('#bbContextResizer');
+    var toggleCtxBtn = content.querySelector('#toggleContextBtn');
+    var openCtxBtn = content.querySelector('#openContextBtn');
+    function syncContextVisibility() {
+      if (ctxPane) ctxPane.classList.toggle('collapsed', !contextOpen);
+      if (ctxResizer) ctxResizer.classList.toggle('hidden', !contextOpen);
+      if (openCtxBtn) openCtxBtn.style.display = contextOpen ? 'none' : 'inline-flex';
+      safeSet('beabea_context_open', String(contextOpen));
+    }
+    if (toggleCtxBtn) toggleCtxBtn.onclick = function () { contextOpen = false; syncContextVisibility(); };
+    if (openCtxBtn) openCtxBtn.onclick = function () { contextOpen = true; syncContextVisibility(); };
+    if (ctxResizer && ctxPane) {
+      ctxResizer.onmousedown = function (ev) {
+        ev.preventDefault();
+        var startX = ev.clientX;
+        var startW = ctxPane.getBoundingClientRect().width || contextWidth;
+        ctxResizer.classList.add('dragging');
+        var onMove = function (mv) {
+          if (typeof mv.buttons === 'number' && mv.buttons === 0) { onUp(); return; }
+          var nextW = Math.max(170, Math.min(440, Math.round(startW - (mv.clientX - startX))));
+          contextWidth = nextW;
+          ctxPane.style.width = nextW + 'px';
+        };
+        var onUp = function () {
+          ctxResizer.classList.remove('dragging');
+          safeSet('beabea_context_width', String(contextWidth));
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+        };
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      };
+    }
+
     bindSidebarHandlers(content);
     bindActionButtons(content);
     updateContextPane(content);
@@ -5177,17 +5234,25 @@
     if (slot) {
       var slotHtml = '';
       if (agentChecklist && Array.isArray(agentChecklist.items) && agentChecklist.items.length) {
+        var totalCnt = agentChecklist.items.length;
         var doneCnt = agentChecklist.items.filter(function (it) { return it.status === 'done'; }).length;
-        slotHtml += '<div class="bb-checklist-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:var(--bb-text);margin-bottom:2px">' +
-          '  <span>✓ ' + escHtml(agentChecklist.title || t('checklistTitle')) + '</span>' +
-          '  <span style="color:var(--bb-mut)">' + doneCnt + '/' + agentChecklist.items.length + '</span>' +
-          '</div>' +
+        var pct = Math.round((doneCnt / totalCnt) * 100);
+        var defaultOpen = checklistExpanded || totalCnt <= 4;
+        slotHtml += '<details class="bb-checklist-card" id="bbChecklistDetails"' + (defaultOpen ? ' open' : '') + '>' +
+          '<summary>' +
+          '  <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">✓ ' + escHtml(agentChecklist.title || t('checklistTitle')) + '</span>' +
+          '  <span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">' +
+          '    <span class="bb-checklist-progress"><span class="bb-checklist-progress-bar" style="width:' + pct + '%"></span></span>' +
+          '    <span style="color:var(--bb-mut);font-size:11px">' + doneCnt + '/' + totalCnt + '</span>' +
+          '    <span style="color:var(--bb-mut);font-size:10px">' + (defaultOpen ? '▾' : '▸') + '</span>' +
+          '  </span>' +
+          '</summary>' +
+          '<div class="bb-checklist-body">' +
           agentChecklist.items.map(function (it) {
             var icon = it.status === 'done' ? '☑' : (it.status === 'in_progress' ? '◐' : (it.status === 'failed' ? '✖' : '☐'));
             return '<div class="bb-checklist-item ' + escHtml(it.status) + '"><span>' + icon + '</span><span>' + escHtml(it.text) + '</span></div>';
           }).join('') +
-          '</div>';
+          '</div></details>';
       }
       if (currentTask) {
         var progress = currentTask.plan.length > 0 ? Math.round((currentTask.currentStep / currentTask.plan.length) * 100) : 0;
@@ -5200,6 +5265,12 @@
           '</div>';
       }
       slot.innerHTML = slotHtml;
+      var clDet = slot.querySelector('#bbChecklistDetails');
+      if (clDet) {
+        clDet.addEventListener('toggle', function () {
+          checklistExpanded = this.open;
+        });
+      }
     }
     refreshTaskSidebar(tabContent);
     bindActionButtons(tabContent);
