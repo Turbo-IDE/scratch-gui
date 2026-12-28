@@ -134,7 +134,10 @@
       modeAsk: 'Hỏi đáp',
       modeDebug: 'Gỡ lỗi',
       modePlan: 'Lập kế hoạch',
-      stoppedByUser: '⏹ Đã dừng theo yêu cầu của bạn.'
+      stoppedByUser: '⏹ Đã dừng theo yêu cầu của bạn.',
+      refreshModels: 'Làm mới Models',
+      freeBadge: 'miễn phí',
+      toggleKey: 'Hiển thị/ẩn Key'
     },
     en: {
       title: 'BeaBea Coding Agent',
@@ -218,7 +221,10 @@
       modeAsk: 'Ask',
       modeDebug: 'Debug',
       modePlan: 'Plan',
-      stoppedByUser: '⏹ Stopped by user.'
+      stoppedByUser: '⏹ Stopped by user.',
+      refreshModels: 'Refresh Models',
+      freeBadge: 'free',
+      toggleKey: 'Show/Hide Key'
     }
   };
 
@@ -283,7 +289,18 @@
 
   function persistChatHistory() {
     try {
-      var clean = chatHistory.filter(function (m) { return m && !m.isThinking && !m.streaming; }).slice(-80);
+      var clean = chatHistory
+        .filter(function (m) { return m && !m.isThinking && !m.streaming && !m.hiddenInUI; })
+        .map(function (m) {
+          var c = Object.assign({}, m);
+          delete c.snapshotDataUrl;
+          delete c.thumbnail;
+          if (c && typeof c.content === 'string') {
+            c.content = c.content.replace(/data:image\/[^;]+;base64,[A-Za-z0-9+\/=]+/g, '');
+          }
+          return c;
+        })
+        .slice(-80);
       localStorage.setItem('beabea_chat_history', JSON.stringify(clean));
     } catch (e) {}
   }
@@ -327,6 +344,8 @@
   var beabeaWindow = null;
   var isMinimizedHUD = false;
   var miniHudEl = null;
+  var miniHudMoveListener = null;
+  var miniHudUpListener = null;
   var cssInjected = false;
   var selectedSpriteName = null;
   var selectedSpriteNames = [];
@@ -426,6 +445,23 @@
       requiresKey: false,
       endpoint: '',
       models: []
+    },
+    kilogateway: {
+      id: 'kilogateway',
+      name: 'Kilo Gateway',
+      format: 'openai',
+      requiresKey: false,
+      endpoint: 'https://ai-gateway.kilo.ai/api/v1/chat/completions',
+      modelsEndpoint: 'https://ai-gateway.kilo.ai/api/v1/models',
+      models: ['kilo-auto/free', 'kilo-auto/balanced', 'kilo-auto/efficient', 'kilo-auto/frontier', 'anthropic/claude-sonnet-4.6', 'openai/gpt-5.4-mini', 'google/gemini-2.5-flash', 'deepseek/deepseek-v3.2']
+    },
+    lmstudio: {
+      id: 'lmstudio',
+      name: 'LM Studio (Local)',
+      format: 'openai',
+      requiresKey: false,
+      endpoint: 'http://localhost:1234/v1/chat/completions',
+      models: ['local-model']
     }
   };
 
@@ -448,6 +484,24 @@
   }
   var customProviderName = safeGet('beabea_custom_provider_name', 'My Custom AI');
 
+  // M2 state (Batch A)
+  var MAX_CHECKPOINTS = 15;
+  var MAX_CHECKPOINT_BYTES = 150 * 1024 * 1024;
+  var providerModels = {};
+  var providerDiscoveredModels = {};
+  var mcpServers = [];
+  var mcpSessions = {};
+  var runtimeErrors = [];
+  var checkpoints = [];
+  var consoleErrorHooked = false;
+  var isCapturingError = false;
+  var origConsoleError = null;
+  var windowErrorListener = null;
+  var windowUnhandledRejectionListener = null;
+
+  try { providerModels = JSON.parse(safeGet('beabea_provider_models', '{}')) || {}; } catch (e) { providerModels = {}; }
+  try { mcpServers = JSON.parse(safeGet('beabea_mcp_servers', '[]')) || []; } catch (e) { mcpServers = []; }
+
   function getProviderKey(pid) { return String(providerApiKeys[pid] || '').trim(); }
   function setProviderKey(pid, val) {
     providerApiKeys[pid] = String(val || '').trim();
@@ -464,7 +518,181 @@
   function getActiveModel(pid) {
     var customM = String(providerCustomModels[pid] || '').trim();
     if (customM) return customM;
-    return currentModel || (PROVIDERS[pid] && PROVIDERS[pid].models[0]) || 'openai';
+    var pm = String(providerModels[pid] || '').trim();
+    if (pm) return pm;
+    return (PROVIDERS[pid] && PROVIDERS[pid].models[0]) || 'openai';
+  }
+
+  // Migrate legacy single model if providerModels is empty
+  try {
+    if (Object.keys(providerModels).length === 0) {
+      var legacyModel = safeGet('beabea_model', '');
+      if (legacyModel && currentProvider) {
+        providerModels[currentProvider] = legacyModel;
+        safeSet('beabea_provider_models', JSON.stringify(providerModels));
+      }
+    }
+  } catch (e) {}
+
+  // Start capturing runtime errors immediately (console.error, window error, unhandledrejection)
+  startRuntimeErrorCapture();
+
+  function providerIsStreamable(pid) {
+    var prov = PROVIDERS[pid];
+    return !!(prov && prov.format === 'openai' && pid !== 'pollinations');
+  }
+
+  function parseSseEventStream(reader, onChunk) {
+    onChunk = onChunk || function () {};
+    var decoder = new TextDecoder();
+    var buffer = '';
+    var doneCalled = false;
+    var contentAccumulated = '';
+    var reasoningAccumulated = '';
+    function pump() {
+      return reader.read().then(function (result) {
+        if (result.done) {
+          flushBuffer();
+          if (!doneCalled) { doneCalled = true; onChunk({ done: true, content: contentAccumulated, reasoning: reasoningAccumulated }); }
+          return;
+        }
+        buffer += decoder.decode(result.value, { stream: true });
+        processBuffer();
+        return pump();
+      });
+    }
+    function processBuffer() {
+      var idx;
+      while ((idx = buffer.indexOf('\n')) !== -1) {
+        var line = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 1);
+        processLine(line);
+      }
+    }
+    function flushBuffer() {
+      if (buffer) {
+        var line = buffer.replace(/\r$/, '');
+        buffer = '';
+        processLine(line);
+      }
+    }
+    function processLine(line) {
+      line = line.replace(/\r$/, '');
+      if (!line) return;
+      if (line.indexOf('data:') !== 0) return;
+      var data = line.slice(5).trim();
+      if (data === '[DONE]') {
+        if (!doneCalled) { doneCalled = true; onChunk({ done: true, content: contentAccumulated, reasoning: reasoningAccumulated }); }
+        return;
+      }
+      try {
+        var obj = JSON.parse(data);
+        if (obj && obj.choices && Array.isArray(obj.choices)) {
+          var delta = obj.choices[0] && obj.choices[0].delta;
+          if (delta && delta.content) {
+            contentAccumulated += delta.content;
+            onChunk({ content: delta.content, contentAccumulated: contentAccumulated });
+          }
+          if (delta && delta.reasoning_content) {
+            reasoningAccumulated += delta.reasoning_content;
+            onChunk({ reasoning: delta.reasoning_content, reasoningAccumulated: reasoningAccumulated });
+          }
+        }
+      } catch (e) { /* skip malformed SSE data lines safely */ }
+    }
+    return pump().then(function () {
+      try { reader.releaseLock(); } catch (e) {}
+    }).catch(function (err) {
+      try { reader.releaseLock(); } catch (e2) {}
+      if (!doneCalled && !(err && err.name === 'AbortError')) { doneCalled = true; onChunk({ done: true, content: contentAccumulated, reasoning: reasoningAccumulated }); }
+      throw err;
+    });
+  }
+
+  function startRuntimeErrorCapture() {
+    if (consoleErrorHooked) return;
+    consoleErrorHooked = true;
+    origConsoleError = console.error;
+    console.error = function () {
+      if (isCapturingError) {
+        origConsoleError.apply(console, arguments);
+        return;
+      }
+      isCapturingError = true;
+      try {
+        var args = Array.prototype.slice.call(arguments);
+        captureRuntimeError('error', 'console', args.map(function (a) { return String(a); }).join(' '), args.map(function (a) { return String(a); }).join('\n'));
+      } catch (e) {}
+      finally {
+        isCapturingError = false;
+      }
+      origConsoleError.apply(console, arguments);
+    };
+    window.addEventListener('error', windowErrorListener = function (e) {
+      if (isCapturingError) return;
+      isCapturingError = true;
+      try {
+        captureRuntimeError('error', 'window', e.message || String(e), e.filename ? (e.filename + ':' + (e.lineno || 0)) : '');
+      } catch (e) {}
+      finally {
+        isCapturingError = false;
+      }
+    });
+    window.addEventListener('unhandledrejection', windowUnhandledRejectionListener = function (e) {
+      if (isCapturingError) return;
+      isCapturingError = true;
+      try {
+        var reason = e && e.reason;
+        var msg = (reason && reason.message) ? reason.message : String(reason || '');
+        captureRuntimeError('error', 'unhandledrejection', msg, reason ? String(reason.stack || reason) : '');
+      } catch (e) {}
+      finally {
+        isCapturingError = false;
+      }
+    });
+  }
+
+  function stopRuntimeErrorCapture() {
+    if (!consoleErrorHooked) return;
+    consoleErrorHooked = false;
+    if (typeof windowErrorListener === 'function') {
+      window.removeEventListener('error', windowErrorListener);
+      windowErrorListener = null;
+    }
+    if (typeof windowUnhandledRejectionListener === 'function') {
+      window.removeEventListener('unhandledrejection', windowUnhandledRejectionListener);
+      windowUnhandledRejectionListener = null;
+    }
+    if (typeof origConsoleError === 'function') {
+      console.error = origConsoleError;
+      origConsoleError = null;
+    }
+  }
+
+  function captureRuntimeError(level, source, summary, details) {
+    var entry = {
+      id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      time: new Date().toISOString(),
+      level: level || 'error',
+      source: source || 'system',
+      summary: String(summary || ''),
+      details: details !== undefined ? String(details).slice(0, 800) : ''
+    };
+    runtimeErrors.push(entry);
+    if (runtimeErrors.length > 100) runtimeErrors = runtimeErrors.slice(-100);
+    addAgentLog('error', 'runtime_error', entry.source, entry.summary, entry.details);
+    return entry;
+  }
+
+  function getRuntimeErrors(opts) {
+    opts = opts || {};
+    var copy = runtimeErrors.slice();
+    if (opts.clear) runtimeErrors = [];
+    return copy;
+  }
+
+  function clearRuntimeErrors() {
+    runtimeErrors = [];
   }
 
   // ==========================================
@@ -658,13 +886,24 @@
     return { content: raw, reasoning: '' };
   }
 
+  function extractActions(content) {
+    var actions = [];
+    var regex = /<action>([\s\S]*?)<\/action>/g;
+    var m;
+    while ((m = regex.exec(String(content || '')))) {
+      try {
+        var cleanJson = m[1].replace(/```json/gi, '').replace(/```/g, '').trim();
+        var parsed = JSON.parse(cleanJson);
+        if (parsed && typeof parsed === 'object' && typeof parsed.type === 'string' && parsed.type.trim()) {
+          actions.push(parsed);
+        }
+      } catch (e) { /* skip malformed action blocks */ }
+    }
+    return actions;
+  }
   function extractAction(content) {
-    var m = String(content || '').match(/<action>([\s\S]*?)<\/action>/);
-    if (!m) return null;
-    try {
-      var cleanJson = m[1].replace(/```json/gi, '').replace(/```/g, '').trim();
-      return JSON.parse(cleanJson);
-    } catch (e) { return null; }
+    var acts = extractActions(content);
+    return acts.length ? acts[0] : null;
   }
 
   // ==========================================
@@ -781,19 +1020,57 @@
 
     var modeInstruction = '';
     if (currentMode === 'code') {
-      modeInstruction = 'CURRENT MODE: CODE & DRAW — You have full authority to read sprites, add/edit Scratch blocks, draw SVG/Canvas costumes, and update variables/lists/properties. Prefer taking concrete <action> steps rather than only explaining.';
+      modeInstruction = 'CURRENT MODE: CODE & DRAW — Full authority to read sprites, add/edit Scratch blocks, draw SVG/Canvas costumes, update variables/lists/properties, run/stop project. All tools available (read-only + mutating). Prefer taking concrete <action> steps.';
     } else if (currentMode === 'ask') {
-      modeInstruction = 'CURRENT MODE: ASK — Answer questions clearly and concisely. Only use read-only tools (list_sprites, get_sprite_data, get_variable, get_list) if needed; do NOT modify the project unless explicitly asked.';
+      modeInstruction = 'CURRENT MODE: ASK — Answer questions clearly and concisely. Only read-only tools allowed (list_sprites, get_sprite_data, get_variable, get_list, inspect_project_tree, get_runtime_errors, capture_stage_snapshot). Do NOT modify the project.';
     } else if (currentMode === 'debug') {
-      modeInstruction = 'CURRENT MODE: DEBUG — Inspect scripts, variables, and sprite states first using get_sprite_data, identify bugs, explain the root cause, and fix them using tools.';
+      modeInstruction = 'CURRENT MODE: DEBUG — Inspect scripts, variables, sprite states using read-only tools first, then fix bugs using mutating tools. All tools available.';
     } else if (currentMode === 'plan') {
-      modeInstruction = 'CURRENT MODE: PLAN — Outline a clear step-by-step plan first. When in autonomous mode, output <plan>[...]</plan>.';
+      modeInstruction = 'CURRENT MODE: PLAN — Outline a clear step-by-step plan first using <plan>[...]</plan>. Only read-only tools allowed; do NOT modify the project until switched to Code mode and plan approved.';
     }
+
+    var readOnlyTools = [
+      'list_sprites: {}',
+      'get_sprite_data: {"sprite_name":"Player"}',
+      'get_variable: {"sprite_name":"Player","name":"score"}',
+      'get_list: {"sprite_name":"Player","name":"items"}',
+      'inspect_project_tree: {}',
+      'get_runtime_errors: { clear?: false }',
+      'capture_stage_snapshot: {}'
+    ];
+    var mutatingTools = [
+      'select_sprite: {"sprite_name":"Player"}',
+      'add_blocks_xml: {"sprite_name":"Player","xml":"...","x":40,"y":40}',
+      'delete_block: {"sprite_name":"Player","block_id":"..."}',
+      'clear_sprite_scripts: {"sprite_name":"Player"}',
+      'draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg ...>"}',
+      'switch_costume: {"sprite_name":"Player","costume":"Hero"}',
+      'set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}',
+      'create_variable: {"sprite_name":"Player","name":"score","value":0,"is_global":false}',
+      'set_variable: {"sprite_name":"Player","name":"score","value":10}',
+      'create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false}',
+      'set_list: {"sprite_name":"Player","name":"items","value":["a","b"]}',
+      'run_project: {} | stop_project: {}',
+      'clear_runtime_errors: {} (debug/mutating)',
+      'test_project: { duration_ms?, watch_sprites[], watch_vars[] } (debug/mutating)',
+      'mcp__<serverId>__<toolName>: {"arg1":...} (MCP tool call)'
+    ];
 
     return projectSummary + modeInstruction + '\n\n' +
       'You are BeaBea, a friendly, accurate AI Coding Agent inside TurboWarp / MistWarp.\n' +
       'Reply in ' + lang + '. Be helpful, concise, cute, and accurate. Address user as "bạn" (VI) / "you" (EN).\n' +
       'Always specify "sprite_name" explicitly in tool arguments (use "Stage" for the stage, or exact sprite name like "Sprite1", "Player").\n\n' +
+      'MODE PERMISSIONS:\n' +
+      '- Code & Draw: all tools available (read + mutate).\n' +
+      '- Ask: read-only tools only.\n' +
+      '- Debug: all tools; inspect first, then fix.\n' +
+      '- Plan: read-only tools only; output <plan>[...]</plan> for step-by-step plan.\n\n' +
+      'READ-ONLY TOOLS:\n- ' + readOnlyTools.join('\n- ') + '\n\n' +
+      'MUTATING / DEBUG TOOLS (blocked in Ask & Plan modes):\n- ' + mutatingTools.join('\n- ') + '\n\n' +
+      'MCP TOOLS: call MCP server tools via <action>{"type":"mcp__<serverId>__<toolName>","args":{...}}</action>. ' +
+      'Server IDs use [a-z0-9-] only. Routing matches server.id + \'__\' prefix. ' +
+      'Tool schemas are summarized (property names + required flags only) to save context.\n' +
+      formatMcpToolsForPrompt() + '\n' +
       'AVAILABLE TOOLS — emit ONE tool call per <action> tag:\n' +
       '<action>{"type":"tool_name","args":{...}}</action>\n\n' +
       '1. list_sprites: {}\n' +
@@ -817,7 +1094,12 @@
       '13. create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false}\n' +
       '14. set_list: {"sprite_name":"Player","name":"items","value":["a","b"]}\n' +
       '15. get_list: {"sprite_name":"Player","name":"items"}\n' +
-      '16. run_project: {} | stop_project: {}\n\n' +
+      '16. run_project: {} | stop_project: {}\n' +
+      '17. inspect_project_tree: {} -> Returns Stage + all sprites: props, top-level script IDs, variables, lists, costumes, sounds. Read-only.\n' +
+      '18. get_runtime_errors: { clear?: false } -> Returns captured runtime error ring buffer. Optionally clears. Read-only.\n' +
+      '19. capture_stage_snapshot: {} -> Captures stage screenshot thumbnail. Returns compact metadata (width, height, byteLength, note). Read-only.\n' +
+      '20. clear_runtime_errors: {} -> Clears runtime error ring buffer. Debug/mutating.\n' +
+      '21. test_project: { duration_ms?, watch_sprites[], watch_vars[] } -> Clamps duration_ms to 200..10000, captures before/after state, runs green flag, stops all in finally, returns compact JSON report. Debug/mutating.\n\n' +
       'AUTONOMOUS MODE:\n' +
       'When asked for a <plan>, output:\n' +
       '<plan>[{"step":1,"tool":"tool_name","args":{...},"description":"..."}]</plan>\n' +
@@ -1358,6 +1640,92 @@
     return arr;
   }
 
+  function waitForCodeTab(targetId) {
+    return new Promise(function (resolve, reject) {
+      var attempts = 0;
+      var maxAttempts = 30;
+      function poll() {
+        attempts++;
+        var sb = getScratchBlocks();
+        var ws = sb && sb.getMainWorkspace ? sb.getMainWorkspace() : null;
+        var editingTarget = Scratch.vm && Scratch.vm.editingTarget;
+        if (editingTarget && editingTarget.id === targetId && ws) {
+          resolve();
+        } else if (attempts >= maxAttempts) {
+          reject(new Error('Open the Code tab first.'));
+        } else {
+          setTimeout(poll, 50);
+        }
+      }
+      poll();
+    });
+  }
+
+  function validateBlocksXml(rawXml, target) {
+    var errors = [];
+    var warnings = [];
+    var dom;
+    var trimmed = rawXml.trim();
+    var looksXml = /^<xml[\s>]/i.test(trimmed);
+    var toParse = looksXml ? trimmed : '<xml xmlns="http://www.w3.org/1999/xhtml">' + trimmed + '</xml>';
+    try {
+      dom = new DOMParser().parseFromString(toParse, 'application/xml');
+    } catch (e) {
+      return { valid: false, errors: ['Failed to parse XML: ' + e.message], warnings: [], patchedXml: rawXml };
+    }
+    var parserError = dom.querySelector('parsererror');
+    if (parserError) {
+      return { valid: false, errors: ['Malformed XML: ' + String(parserError.textContent || '').slice(0, 200)], warnings: [], patchedXml: rawXml };
+    }
+    var sb = getScratchBlocks();
+    var blocks = dom.querySelectorAll('block');
+    for (var b = 0; b < blocks.length; b++) {
+      var block = blocks[b];
+      var opcode = block.getAttribute('type');
+      if (!opcode) {
+        warnings.push('Block without type attribute');
+        continue;
+      }
+      if (sb && sb.Blocks && sb.Blocks[opcode] === undefined) {
+        warnings.push('Unknown opcode: ' + opcode);
+      }
+      var fields = block.querySelectorAll('field');
+      for (var f = 0; f < fields.length; f++) {
+        var field = fields[f];
+        var fieldName = field.getAttribute('name');
+        if (fieldName !== 'VARIABLE' && fieldName !== 'LIST') continue;
+        if (field.getAttribute('id')) continue;
+        var varName = (field.textContent || '').trim();
+        if (!varName) continue;
+        var foundId = null;
+        var wantList = (fieldName === 'LIST');
+        var vars = (target && target.variables) ? target.variables : {};
+        for (var vid in vars) {
+          var v = vars[vid];
+          var isListVar = Boolean(v && (v.isList === true || v.type === 'list'));
+          if (v && v.name === varName && isListVar === wantList) { foundId = vid; break; }
+        }
+        if (!foundId) {
+          var stage = Scratch.vm && Scratch.vm.runtime && Scratch.vm.runtime.getTargetForStage ? Scratch.vm.runtime.getTargetForStage() : null;
+          if (stage && stage.variables) {
+            for (var sid in stage.variables) {
+              var sv = stage.variables[sid];
+              var svIsList = Boolean(sv && (sv.isList === true || sv.type === 'list'));
+              if (sv && sv.name === varName && svIsList === wantList) { foundId = sid; break; }
+            }
+          }
+        }
+        if (foundId) {
+          field.setAttribute('id', foundId);
+        } else {
+          warnings.push('Unresolvable ' + fieldName + ' field: ' + varName);
+        }
+      }
+    }
+    var patchedXml = new XMLSerializer().serializeToString(dom);
+    return { valid: errors.length === 0, errors: errors, warnings: warnings, patchedXml: patchedXml };
+  }
+
   var AGENT_ACTIONS = {
     list_sprites: function () {
       var sprites = getAllSpritesData();
@@ -1394,49 +1762,56 @@
         return { error: 'ScratchBlocks workspace is not available. Switch to the Code tab first.' };
       }
 
+      var validation = validateBlocksXml(rawXml, res.target);
+      if (!validation.valid) {
+        return Promise.resolve({ error: 'Invalid XML: ' + validation.errors.join('; ') });
+      }
+
       // Focus target sprite so user can watch and domToWorkspace targets the right sprite
       if (Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.id !== res.target.id) {
         Scratch.vm.setEditingTarget(res.target.id);
       }
 
-      return new Promise(function (resolve) {
-        setTimeout(function () {
-          try {
-            var ws = sb.getMainWorkspace();
-            if (!ws) return resolve({ error: 'Main workspace not active. Open the Code tab.' });
+      return waitForCodeTab(res.target.id).then(function () {
+        try {
+          var ws = sb.getMainWorkspace();
+          if (!ws) return { error: 'Main workspace not active. Open the Code tab.' };
 
-            var inner = rawXml.replace(/^<xml[^>]*>/i, '').replace(/<\/xml>$/i, '').trim();
-            var wrapped = '<xml xmlns="http://www.w3.org/1999/xhtml">' + inner + '</xml>';
-            var dom = sb.Xml.textToDom(wrapped);
+          var inner = validation.patchedXml.replace(/^<xml[^>]*>/i, '').replace(/<\/xml>$/i, '').trim();
+          var wrapped = '<xml xmlns="http://www.w3.org/1999/xhtml">' + inner + '</xml>';
+          var dom = sb.Xml.textToDom(wrapped);
 
-            // Auto-position top-level blocks so they don't stack on top of each other
-            var existingCount = Object.keys(res.target.blocks && res.target.blocks._blocks || {}).length;
-            var baseX = args.x !== undefined ? Number(args.x) : (40 + (existingCount % 3) * 40);
-            var baseY = args.y !== undefined ? Number(args.y) : (40 + Math.floor(existingCount / 3) * 120);
-            for (var c = 0; c < dom.children.length; c++) {
-              var child = dom.children[c];
-              if (child.tagName && child.tagName.toLowerCase() === 'block') {
-                if (!child.getAttribute('x')) child.setAttribute('x', String(baseX));
-                if (!child.getAttribute('y')) child.setAttribute('y', String(baseY + c * 140));
-              }
+          // Auto-position top-level blocks so they don't stack on top of each other
+          var existingCount = Object.keys(res.target.blocks && res.target.blocks._blocks || {}).length;
+          var baseX = args.x !== undefined ? Number(args.x) : (40 + (existingCount % 3) * 40);
+          var baseY = args.y !== undefined ? Number(args.y) : (40 + Math.floor(existingCount / 3) * 120);
+          for (var c = 0; c < dom.children.length; c++) {
+            var child = dom.children[c];
+            if (child.tagName && child.tagName.toLowerCase() === 'block') {
+              if (!child.getAttribute('x')) child.setAttribute('x', String(baseX));
+              if (!child.getAttribute('y')) child.setAttribute('y', String(baseY + c * 140));
             }
-
-            var newIds = sb.Xml.domToWorkspace(dom, ws) || [];
-            if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) {
-              Scratch.vm.emitWorkspaceUpdate();
-            }
-
-            highlightBlocks(newIds);
-            showActionToast('✨ Đã thêm khối lệnh', res.spriteName + ' (+' + newIds.length + ' blocks)', 'success');
-            resolve({
-              success: true,
-              message: 'Added ' + newIds.length + ' block(s) to ' + res.spriteName,
-              blockIds: newIds
-            });
-          } catch (e) {
-            resolve({ error: 'XML/Block error: ' + e.message });
           }
-        }, 60);
+
+          var newIds = sb.Xml.domToWorkspace(dom, ws) || [];
+          if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) {
+            Scratch.vm.emitWorkspaceUpdate();
+          }
+
+          highlightBlocks(newIds);
+          showActionToast('✨ Đã thêm khối lệnh', res.spriteName + ' (+' + newIds.length + ' blocks)', 'success');
+          var ret = {
+            success: true,
+            message: 'Added ' + newIds.length + ' block(s) to ' + res.spriteName,
+            blockIds: newIds
+          };
+          if (validation.warnings && validation.warnings.length) ret.warnings = validation.warnings;
+          return ret;
+        } catch (e) {
+          return { error: 'XML/Block error: ' + e.message };
+        }
+      }).catch(function (err) {
+        return { error: err.message || String(err) };
       });
     },
 
@@ -1675,6 +2050,157 @@
         return { success: true, message: 'Stopped all scripts' };
       }
       return { error: 'VM stopAll unavailable' };
+    },
+
+    inspect_project_tree: function () {
+      if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) {
+        return { error: 'Scratch runtime targets unavailable' };
+      }
+      var stage = Scratch.vm.runtime.getTargetForStage ? Scratch.vm.runtime.getTargetForStage() : null;
+      var tree = {
+        stage: stage ? { name: stage.getName ? stage.getName() : 'Stage', isStage: true, blocks: Object.keys(stage.blocks && stage.blocks._blocks || {}).length, variables: stage.variables ? Object.keys(stage.variables).length : 0, lists: stage.variables ? Object.values(stage.variables).filter(function (v) { return v && v.isList; }).length : 0 } : null,
+        sprites: []
+      };
+      Scratch.vm.runtime.targets.forEach(function (t) {
+        if (!t || !t.isOriginal || t.isStage) return;
+        var blocksMap = t.blocks && t.blocks._blocks ? t.blocks._blocks : {};
+        var topLevel = [];
+        Object.keys(blocksMap).forEach(function (id) {
+          var b = blocksMap[id];
+          if (b && b.topLevel) topLevel.push({ id: id, opcode: b.opcode || '', preview: serializeBlockNode(blocksMap, id, 0).slice(0, 120) });
+        });
+        var variables = [], lists = [];
+        if (t.variables) {
+          Object.values(t.variables).forEach(function (v) {
+            if (!v) return;
+            if (v.isList) lists.push({ name: v.name, length: Array.isArray(v.value) ? v.value.length : 0 });
+            else variables.push({ name: v.name, value: v.value });
+          });
+        }
+        var costumes = [], sounds = [];
+        if (t.sprite) {
+          if (t.sprite.costumes) t.sprite.costumes.forEach(function (c) { costumes.push({ name: c.name, format: c.dataFormat }); });
+          if (t.sprite.sounds) t.sprite.sounds.forEach(function (s) { sounds.push(s.name); });
+        }
+        tree.sprites.push({ name: t.getName ? t.getName() : (t.sprite && t.sprite.name || 'Sprite'), blocks: topLevel.length, variables: variables, lists: lists, costumes: costumes, sounds: sounds, x: t.x, y: t.y, size: t.size, direction: t.direction, visible: t.visible });
+      });
+      return { success: true, tree: tree };
+    },
+
+    get_runtime_errors: function (args) {
+      var clear = args && args.clear === true;
+      var errors = getRuntimeErrors({ clear: clear });
+      return { success: true, errors: errors, count: errors.length };
+    },
+
+    clear_runtime_errors: function () {
+      clearRuntimeErrors();
+      return { success: true, message: 'Runtime errors cleared' };
+    },
+
+    capture_stage_snapshot: function () {
+      return new Promise(function (resolve) {
+        var resolved = false;
+        var vm = Scratch.vm;
+        var renderer = vm && vm.runtime && vm.runtime.renderer;
+        var canvas = null;
+        try { canvas = document.querySelector('[class*="stage_stage"] canvas'); } catch (e) {}
+        var timeoutId = setTimeout(function () {
+          if (resolved) return;
+          resolved = true;
+          if (canvas) {
+            try {
+              var dataUrl = canvas.toDataURL('image/png');
+              resolve({ success: true, metadata: { width: canvas.width, height: canvas.height, byteLength: dataUrl.length, note: 'snapshot via toDataURL fallback' }, dataUrl: dataUrl });
+            } catch (e) { resolve({ error: 'Snapshot fallback failed: ' + e.message }); }
+          } else {
+            resolve({ error: 'Stage canvas not found' });
+          }
+        }, 500);
+        if (renderer && typeof renderer.requestSnapshot === 'function') {
+          renderer.requestSnapshot(function (dataUrl) {
+            if (resolved) return;
+            resolved = true;
+            clearTimeout(timeoutId);
+            try {
+              var meta = { width: 480, height: 360, byteLength: String(dataUrl || '').length, note: 'snapshot via renderer.requestSnapshot' };
+              resolve({ success: true, metadata: meta, dataUrl: dataUrl || '' });
+            } catch (e) { resolve({ error: 'Snapshot callback failed: ' + e.message }); }
+          });
+        } else if (canvas) {
+          // renderer.requestSnapshot unavailable; let timeout handle toDataURL
+        } else {
+          clearTimeout(timeoutId);
+          resolved = true;
+          resolve({ error: 'Stage renderer and canvas unavailable' });
+        }
+      }).then(function (result) {
+        if (result.success && result.dataUrl) {
+          showActionToast('📸 Stage snapshot captured', result.metadata.width + 'x' + result.metadata.height, 'success');
+          return { success: true, metadata: result.metadata, snapshotDataUrl: result.dataUrl };
+        }
+        return { error: result.error || 'Snapshot failed' };
+      });
+    },
+
+    test_project: function (args) {
+      args = args || {};
+      var durationMs = Math.min(Math.max(parseInt(args.duration_ms, 10) || 1500, 200), 10000);
+      var watchSprites = Array.isArray(args.watch_sprites) ? args.watch_sprites : [];
+      var watchVars = Array.isArray(args.watch_vars) ? args.watch_vars : [];
+      if (!Scratch.vm || !Scratch.vm.runtime) return { error: 'Scratch runtime unavailable' };
+
+      var beforeErrors = getRuntimeErrors().length;
+      var before = {};
+      watchSprites.forEach(function (name) {
+        var t = getTargetByName(name);
+        if (t) before[name] = { x: t.x, y: t.y, size: t.size, direction: t.direction, visible: t.visible, currentCostume: t.getCostume ? t.getCostume() : null };
+      });
+      watchVars.forEach(function (ref) {
+        var parts = String(ref).split('.');
+        var targetName = parts[0], varName = parts.slice(1).join('.');
+        var t = getTargetByName(targetName) || Scratch.vm.runtime.getTargetForStage();
+        var v = t && t.variables ? t.variables[varName] : null;
+        if (v) before[ref] = v.value;
+      });
+
+      return new Promise(function (resolve) {
+        var timer = null;
+        var done = false;
+        function finish() {
+          if (done) return;
+          done = true;
+          if (timer) clearTimeout(timer);
+          try { Scratch.vm.stopAll(); } catch (e) {}
+          var afterErrors = getRuntimeErrors().length;
+          var after = {};
+          watchSprites.forEach(function (name) {
+            var t = getTargetByName(name);
+            if (t) after[name] = { x: t.x, y: t.y, size: t.size, direction: t.direction, visible: t.visible, currentCostume: t.getCostume ? t.getCostume() : null };
+          });
+          watchVars.forEach(function (ref) {
+            var parts = String(ref).split('.');
+            var targetName = parts[0], varName = parts.slice(1).join('.');
+            var t = getTargetByName(targetName) || Scratch.vm.runtime.getTargetForStage();
+            var v = t && t.variables ? t.variables[varName] : null;
+            if (v) after[ref] = v.value;
+          });
+          resolve({
+            success: true,
+            duration_ms: durationMs,
+            before: before,
+            after: after,
+            errors_before: beforeErrors,
+            errors_after: afterErrors,
+            new_errors: Math.max(0, afterErrors - beforeErrors)
+          });
+        }
+        Scratch.vm.greenFlag();
+        timer = setTimeout(finish, durationMs);
+      }).catch(function (e) {
+        try { Scratch.vm.stopAll(); } catch (e2) {}
+        return { error: 'test_project failed: ' + e.message };
+      });
     }
   };
 
@@ -1682,15 +2208,435 @@
     list_sprites: true,
     get_sprite_data: true,
     get_variable: true,
-    get_list: true
+    get_list: true,
+    inspect_project_tree: true,
+    get_runtime_errors: true,
+    capture_stage_snapshot: true
   };
 
+  // ==========================================
+  // 10b. MCP CLIENT (HTTP / Streamable HTTP / SSE over fetch)
+  // ==========================================
+  var mcpRequestId = 1;
+
+  function persistMcpServers() {
+    safeSet('beabea_mcp_servers', JSON.stringify(mcpServers));
+  }
+
+  function sanitizeMcpServerId(raw) {
+    var cleaned = String(raw || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+    return cleaned || ('mcp-' + Date.now().toString(36));
+  }
+
+  function summarizeMcpToolSchema(inputSchema) {
+    if (!inputSchema || typeof inputSchema !== 'object' || !inputSchema.properties) return '{}';
+    var required = Array.isArray(inputSchema.required) ? inputSchema.required : [];
+    var allKeys = Object.keys(inputSchema.properties);
+    var keys = allKeys.slice(0, 12);
+    if (!keys.length) return '{}';
+    var parts = keys.map(function (k) {
+      return k + (required.indexOf(k) !== -1 ? '*' : '');
+    });
+    return '{' + parts.join(', ') + (allKeys.length > 12 ? ', ...' : '') + '}';
+  }
+
+  function formatMcpToolsForPrompt() {
+    var lines = [];
+    for (var i = 0; i < mcpServers.length; i++) {
+      var srv = mcpServers[i];
+      if (!srv || !srv.enabled || !Array.isArray(srv.tools) || !srv.tools.length) continue;
+      for (var j = 0; j < srv.tools.length; j++) {
+        var tool = srv.tools[j];
+        if (!tool || !tool.name) continue;
+        var desc = String(tool.description || '').replace(/\s+/g, ' ').slice(0, 120);
+        lines.push('- mcp__' + srv.id + '__' + tool.name + ': ' + summarizeMcpToolSchema(tool.inputSchema) + (desc ? ' — ' + desc : ''));
+      }
+    }
+    return lines.length ? ('Loaded MCP tools:\n' + lines.join('\n') + '\n') : '';
+  }
+
+  function parseMcpActionType(actionType) {
+    if (!actionType || String(actionType).indexOf('mcp__') !== 0) return null;
+    var rest = String(actionType).slice(5);
+    for (var i = 0; i < mcpServers.length; i++) {
+      var srv = mcpServers[i];
+      if (!srv || !srv.id) continue;
+      var prefix = srv.id + '__';
+      if (rest.indexOf(prefix) === 0) {
+        return { server: srv, toolName: rest.slice(prefix.length) };
+      }
+    }
+    return null;
+  }
+
+  function parseMcpResponseBody(res) {
+    var contentType = (res.headers && res.headers.get && res.headers.get('content-type')) || '';
+    if (contentType.indexOf('text/event-stream') !== -1) {
+      return res.text().then(function (txt) {
+        var lines = txt.split(/\r?\n/);
+        var lastJson = null;
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (line.indexOf('data:') === 0) {
+            var payload = line.slice(5).trim();
+            if (!payload || payload === '[DONE]') continue;
+            try { lastJson = JSON.parse(payload); } catch (e) {}
+          }
+        }
+        if (lastJson) return lastJson;
+        throw new Error('MCP SSE response contained no valid JSON data');
+      });
+    }
+    return res.text().then(function (txt) {
+      if (!txt || !txt.trim()) return {};
+      try { return JSON.parse(txt); } catch (e) {
+        throw new Error('Invalid JSON from MCP server: ' + e.message);
+      }
+    });
+  }
+
+  function mcpFetch(server, method, params, wantSSE) {
+    if (!server || !server.url) {
+      return Promise.reject(new Error('MCP server URL is missing'));
+    }
+    var isNotification = method.indexOf('notifications/') === 0;
+    var body = { jsonrpc: '2.0', method: method };
+    if (!isNotification) body.id = mcpRequestId++;
+    if (params !== undefined) body.params = params;
+
+    var headers = {
+      'Content-Type': 'application/json',
+      'Accept': wantSSE ? 'text/event-stream, application/json' : 'application/json, text/event-stream'
+    };
+    if (server.token) headers['Authorization'] = 'Bearer ' + server.token;
+    if (mcpSessions[server.id]) headers['Mcp-Session-Id'] = mcpSessions[server.id];
+
+    return fetch(server.url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body)
+    }).catch(function (err) {
+      throw new Error('Network/CORS error connecting to MCP server "' + (server.name || server.id) + '": ' + (err && err.message ? err.message : String(err)));
+    }).then(function (res) {
+      var sid = res.headers && res.headers.get && (res.headers.get('Mcp-Session-Id') || res.headers.get('mcp-session-id'));
+      if (sid) mcpSessions[server.id] = sid;
+      if (!res.ok) {
+        return res.text().catch(function () { return ''; }).then(function (errText) {
+          throw new Error('MCP HTTP ' + res.status + (errText ? (': ' + errText.slice(0, 200)) : ''));
+        });
+      }
+      if (isNotification) return { ok: true };
+      return parseMcpResponseBody(res).then(function (json) {
+        if (json && json.error) {
+          throw new Error('MCP error ' + (json.error.code || '') + ': ' + (json.error.message || JSON.stringify(json.error)));
+        }
+        return json ? json.result : null;
+      });
+    });
+  }
+
+  function testAndLoadMcpServer(server) {
+    return mcpFetch(server, 'initialize', {
+      protocolVersion: '2024-11-05',
+      capabilities: {},
+      clientInfo: { name: 'BeaBeaCodingAgent', version: '1.0.0' }
+    }, false).then(function () {
+      return mcpFetch(server, 'notifications/initialized', {}, false).catch(function () {});
+    }).then(function () {
+      return mcpFetch(server, 'tools/list', {}, false);
+    }).then(function (result) {
+      var tools = (result && Array.isArray(result.tools)) ? result.tools : [];
+      server.tools = tools.map(function (tItem) {
+        return {
+          name: String(tItem.name || ''),
+          description: String(tItem.description || ''),
+          inputSchema: tItem.inputSchema || {}
+        };
+      }).filter(function (tItem) { return !!tItem.name; });
+      persistMcpServers();
+      return server.tools;
+    });
+  }
+
+  // ==========================================
+  // 10c. CHECKPOINTS / SNAPSHOTS (IN-MEMORY UNDO & REVERT)
+  // ==========================================
+  function formatCheckpointBytes(bytes) {
+    if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function evictOldCheckpoints() {
+    while (checkpoints.length > MAX_CHECKPOINTS) {
+      checkpoints.shift();
+    }
+    var totalBytes = function () {
+      return checkpoints.reduce(function (sum, c) { return sum + (c.sizeBytes || 0); }, 0);
+    };
+    while (checkpoints.length > 1 && totalBytes() > MAX_CHECKPOINT_BYTES) {
+      checkpoints.shift();
+    }
+  }
+
+  function buildJsonSnapshot() {
+    var snap = [];
+    if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) return snap;
+    var targets = Scratch.vm.runtime.targets;
+    for (var i = 0; i < targets.length; i++) {
+      var tObj = targets[i];
+      if (!tObj || !tObj.isOriginal) continue;
+      var varsCopy = {};
+      var listsCopy = {};
+      if (tObj.variables) {
+        var vKeys = Object.keys(tObj.variables);
+        for (var k = 0; k < vKeys.length; k++) {
+          var v = tObj.variables[vKeys[k]];
+          if (!v) continue;
+          if (v.type === 'list') {
+            listsCopy[vKeys[k]] = { id: v.id, name: v.name, type: v.type, value: Array.isArray(v.value) ? v.value.slice() : [] };
+          } else {
+            varsCopy[vKeys[k]] = { id: v.id, name: v.name, type: v.type || '', value: v.value };
+          }
+        }
+      }
+      var blocksCopy = null;
+      try {
+        blocksCopy = JSON.parse(JSON.stringify((tObj.blocks && tObj.blocks._blocks) || {}));
+      } catch (e) { blocksCopy = null; }
+      snap.push({
+        id: tObj.id,
+        name: tObj.getName ? tObj.getName() : (tObj.sprite && tObj.sprite.name) || '',
+        isStage: !!tObj.isStage,
+        x: tObj.x,
+        y: tObj.y,
+        direction: tObj.direction,
+        size: tObj.size,
+        visible: tObj.visible,
+        currentCostume: tObj.currentCostume,
+        variables: varsCopy,
+        lists: listsCopy,
+        blocks: blocksCopy
+      });
+    }
+    return snap;
+  }
+
+  function createCheckpoint(label) {
+    if (!Scratch.vm || !Scratch.vm.runtime) return Promise.resolve(null);
+    var spriteNames = [];
+    try {
+      spriteNames = Scratch.vm.runtime.targets
+        .filter(function (tObj) { return tObj && tObj.isOriginal; })
+        .map(function (tObj) { return tObj.getName ? tObj.getName() : (tObj.sprite && tObj.sprite.name) || ''; });
+    } catch (e) {}
+
+    var id = 'cp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    var baseEntry = {
+      id: id,
+      timestamp: Date.now(),
+      label: String(label || 'Manual checkpoint'),
+      mode: currentMode,
+      spriteNames: spriteNames
+    };
+
+    var finishEntry = function (entry) {
+      checkpoints.push(entry);
+      evictOldCheckpoints();
+      addAgentLog('info', 'checkpoint_create', '-', entry.label + ' (' + entry.kind + ', ' + formatCheckpointBytes(entry.sizeBytes) + ')');
+      if (beabeaWindow && activeTab === 'checkpoints') {
+        var tabEl = beabeaWindow.getContentElement() && beabeaWindow.getContentElement().querySelector('#tabContent');
+        if (tabEl) renderCheckpointsTab(tabEl);
+      }
+      return entry;
+    };
+
+    var fallbackToJson = function () {
+      try {
+        var jsonSnap = buildJsonSnapshot();
+        var size = JSON.stringify(jsonSnap).length;
+        return finishEntry(Object.assign({}, baseEntry, {
+          kind: 'json',
+          sizeBytes: size,
+          sb3Buffer: null,
+          jsonSnapshot: jsonSnap
+        }));
+      } catch (e) {
+        addAgentLog('error', 'checkpoint_create', '-', 'Failed to create checkpoint: ' + (e.message || String(e)));
+        return null;
+      }
+    };
+
+    if (typeof Scratch.vm.saveProjectSb3 === 'function') {
+      return Promise.resolve().then(function () {
+        return Scratch.vm.saveProjectSb3();
+      }).then(function (blob) {
+        if (!blob || typeof blob.arrayBuffer !== 'function') return fallbackToJson();
+        return blob.arrayBuffer().then(function (buf) {
+          return finishEntry(Object.assign({}, baseEntry, {
+            kind: 'sb3',
+            sizeBytes: buf.byteLength,
+            sb3Buffer: buf,
+            jsonSnapshot: null
+          }));
+        });
+      }).catch(function () {
+        return fallbackToJson();
+      });
+    }
+    return Promise.resolve(fallbackToJson());
+  }
+
+  function revalidateSelectedSprites() {
+    var existing = {};
+    try {
+      var targets = (Scratch.vm && Scratch.vm.runtime && Scratch.vm.runtime.targets) || [];
+      for (var i = 0; i < targets.length; i++) {
+        var tObj = targets[i];
+        if (!tObj || !tObj.isOriginal) continue;
+        var nm = tObj.getName ? tObj.getName() : (tObj.sprite && tObj.sprite.name);
+        if (nm) existing[nm] = true;
+      }
+    } catch (e) {}
+    if (selectedSpriteName && !existing[selectedSpriteName]) selectedSpriteName = null;
+    if (Array.isArray(selectedSpriteNames)) {
+      selectedSpriteNames = selectedSpriteNames.filter(function (n) { return !!existing[n]; });
+    }
+  }
+
+  function applyJsonSnapshot(snapshot) {
+    if (!Array.isArray(snapshot) || !Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) return;
+    var targets = Scratch.vm.runtime.targets;
+    for (var i = 0; i < snapshot.length; i++) {
+      var s = snapshot[i];
+      var tObj = targets.find(function (cand) {
+        if (!cand || !cand.isOriginal) return false;
+        var nm = cand.getName ? cand.getName() : (cand.sprite && cand.sprite.name);
+        return cand.id === s.id || nm === s.name;
+      });
+      if (!tObj) continue;
+      if (!tObj.isStage) {
+        if (typeof s.x === 'number' && typeof tObj.setXY === 'function') tObj.setXY(s.x, s.y);
+        if (typeof s.direction === 'number' && typeof tObj.setDirection === 'function') tObj.setDirection(s.direction);
+        if (typeof s.size === 'number' && typeof tObj.setSize === 'function') tObj.setSize(s.size);
+        if (typeof s.visible === 'boolean' && typeof tObj.setVisible === 'function') tObj.setVisible(s.visible);
+      }
+      if (typeof s.currentCostume === 'number' && typeof tObj.setCostume === 'function') {
+        try { tObj.setCostume(s.currentCostume); } catch (e) {}
+      }
+      if (tObj.variables && s.variables) {
+        Object.keys(s.variables).forEach(function (vk) {
+          var sv = s.variables[vk];
+          if (tObj.variables[vk]) tObj.variables[vk].value = sv.value;
+        });
+      }
+      if (tObj.variables && s.lists) {
+        Object.keys(s.lists).forEach(function (lk) {
+          var sl = s.lists[lk];
+          if (tObj.variables[lk]) tObj.variables[lk].value = Array.isArray(sl.value) ? sl.value.slice() : [];
+        });
+      }
+      if (s.blocks && tObj.blocks && tObj.blocks._blocks) {
+        try {
+          tObj.blocks._blocks = JSON.parse(JSON.stringify(s.blocks));
+          if (typeof tObj.blocks.resetCache === 'function') tObj.blocks.resetCache();
+        } catch (e) {}
+      }
+    }
+    try { if (typeof Scratch.vm.emitTargetsUpdate === 'function') Scratch.vm.emitTargetsUpdate(); } catch (e) {}
+    try { if (typeof Scratch.vm.emitWorkspaceUpdate === 'function') Scratch.vm.emitWorkspaceUpdate(); } catch (e) {}
+  }
+
+  function revertToCheckpoint(id) {
+    var cp = checkpoints.find(function (c) { return c.id === id; });
+    if (!cp) return Promise.resolve({ error: 'Checkpoint not found' });
+    if (!confirm('Khôi phục dự án về checkpoint "' + cp.label + '"? Thay đổi hiện tại chưa lưu sẽ bị ghi đè.')) {
+      return Promise.resolve({ cancelled: true });
+    }
+    try { if (Scratch.vm && typeof Scratch.vm.stopAll === 'function') Scratch.vm.stopAll(); } catch (e) {}
+
+    var afterRestore = function () {
+      revalidateSelectedSprites();
+      addAgentLog('success', 'checkpoint_revert', '-', 'Reverted to: ' + cp.label + ' (' + cp.kind + ')');
+      showActionToast('✅ Đã khôi phục checkpoint', cp.label, 'success');
+      if (beabeaWindow && beabeaWindow.getContentElement()) renderWindowContent();
+      return { success: true };
+    };
+
+    if (cp.kind === 'sb3' && cp.sb3Buffer && Scratch.vm && typeof Scratch.vm.loadProject === 'function') {
+      return Promise.resolve(Scratch.vm.loadProject(cp.sb3Buffer.slice(0))).then(function () {
+        try { if (typeof Scratch.vm.emitTargetsUpdate === 'function') Scratch.vm.emitTargetsUpdate(); } catch (e) {}
+        try { if (typeof Scratch.vm.emitWorkspaceUpdate === 'function') Scratch.vm.emitWorkspaceUpdate(); } catch (e) {}
+        return afterRestore();
+      }).catch(function (err) {
+        var msg = err && err.message ? err.message : String(err);
+        addAgentLog('error', 'checkpoint_revert', '-', 'Failed to revert SB3 checkpoint: ' + msg);
+        showActionToast('❌ Khôi phục thất bại', msg, 'error');
+        return { error: msg };
+      });
+    }
+    if (cp.kind === 'json' && cp.jsonSnapshot) {
+      applyJsonSnapshot(cp.jsonSnapshot);
+      return Promise.resolve(afterRestore());
+    }
+    return Promise.resolve({ error: 'Checkpoint data unavailable' });
+  }
+
+  function deleteCheckpoint(id) {
+    checkpoints = checkpoints.filter(function (c) { return c.id !== id; });
+    if (beabeaWindow && activeTab === 'checkpoints') {
+      var tabEl = beabeaWindow.getContentElement() && beabeaWindow.getContentElement().querySelector('#tabContent');
+      if (tabEl) renderCheckpointsTab(tabEl);
+    }
+  }
+
   function executeAction(action) {
-    var handler = AGENT_ACTIONS[action.type];
-    if (!handler) {
-      var unknownErr = { error: 'Unknown action: ' + action.type };
-      addAgentLog('error', action.type, action.args && action.args.sprite_name, 'Unknown action', unknownErr.error);
+    var actionType = String((action && action.type) || '');
+    var isMcp = actionType.indexOf('mcp__') === 0;
+    var handler = AGENT_ACTIONS[actionType];
+    if (!isMcp && !handler) {
+      var unknownErr = { error: 'Unknown action: ' + actionType };
+      addAgentLog('error', actionType, action.args && action.args.sprite_name, 'Unknown action', unknownErr.error);
       return Promise.resolve(unknownErr);
+    }
+    // Mode gate: block non-read-only actions in ask/plan mode
+    if ((currentMode === 'ask' || currentMode === 'plan') && !READ_ONLY_ACTIONS[actionType]) {
+      var blockedErr = { error: 'Blocked: mutations disabled in ' + currentMode + ' mode' };
+      addAgentLog('warn', actionType, action.args && action.args.sprite_name, 'Blocked: ' + actionType + ' not allowed in ' + currentMode + ' mode');
+      showActionToast('🚫 Blocked in ' + currentMode + ' mode', actionType, 'error');
+      return Promise.resolve(blockedErr);
+    }
+    if (isMcp) {
+      var parsed = parseMcpActionType(actionType);
+      if (!parsed) {
+        var notFoundErr = { error: 'MCP server not found for tool: ' + actionType };
+        addAgentLog('error', actionType, '-', notFoundErr.error);
+        return Promise.resolve(notFoundErr);
+      }
+      if (!parsed.server.enabled) {
+        var disabledErr = { error: 'MCP server "' + (parsed.server.name || parsed.server.id) + '" is disabled' };
+        addAgentLog('warn', actionType, '-', disabledErr.error);
+        return Promise.resolve(disabledErr);
+      }
+      updateMiniHudStatus('MCP: ' + parsed.toolName);
+      return mcpFetch(parsed.server, 'tools/call', { name: parsed.toolName, arguments: action.args || {} }, false).then(function (mcpRes) {
+        var out = { success: !(mcpRes && mcpRes.isError), result: mcpRes };
+        if (mcpRes && Array.isArray(mcpRes.content)) {
+          out.message = mcpRes.content.map(function (c) { return c.text || JSON.stringify(c); }).join('\n').slice(0, 1200);
+        } else {
+          out.message = JSON.stringify(mcpRes || {}).slice(0, 1200);
+        }
+        actionHistory.push({ action: action, result: out, timestamp: Date.now() });
+        persistActionHistory();
+        addAgentLog(out.success ? 'success' : 'error', actionType, parsed.server.id, out.message.slice(0, 200));
+        return out;
+      }).catch(function (e) {
+        var mcpErr = { error: e.message || String(e) };
+        actionHistory.push({ action: action, result: mcpErr, timestamp: Date.now() });
+        persistActionHistory();
+        addAgentLog('error', actionType, parsed.server.id, mcpErr.error);
+        return mcpErr;
+      });
     }
     var spriteLabel = (action.args && action.args.sprite_name) || selectedSpriteName || '-';
     updateMiniHudStatus('Đang thực hiện: ' + action.type + ' (' + spriteLabel + ')');
@@ -1779,6 +2725,9 @@
       startTime: Date.now()
     };
     addAgentLog('info', 'autonomous_start', '-', 'Bắt đầu tác vụ tự động', goal);
+    if (typeof createCheckpoint === 'function') {
+      try { createCheckpoint('autonomous_start'); } catch (e) {}
+    }
     if (autoMinimizeOnRun) minimizeToMiniBar();
     renderChat(contentEl);
 
@@ -1930,6 +2879,7 @@
     currentTask.message = message;
     isAutonomousMode = false;
     autoStepCount = 0;
+    isProcessing = false;
     updateMiniHudStatus('Sẵn sàng');
 
     var statusIcon = status === 'completed' ? '✅' : '⚠️';
@@ -2135,6 +3085,7 @@
 
     var headers = { 'Content-Type': 'application/json' };
     var body;
+    var useStream = false;
 
     if (prov.format === 'anthropic') {
       headers['x-api-key'] = apiKey;
@@ -2160,6 +3111,11 @@
       }
       body = { messages: messages, model: useModel };
       if (pid === 'pollinations') body.seed = Math.floor(Math.random() * 2147483647);
+      if (onChunk && providerIsStreamable(pid)) {
+        useStream = true;
+        headers.Accept = 'text/event-stream';
+        body.stream = true;
+      }
     }
 
     return fetch(url, {
@@ -2168,21 +3124,30 @@
       body: JSON.stringify(body),
       signal: signal
     }).then(function (res) {
-      return res.text().then(function (text) {
-        if (!res.ok) {
+      if (!res.ok) {
+        return res.text().then(function (text) {
           var detail = '';
           try {
             var errObj = JSON.parse(text);
             detail = (errObj.error && (errObj.error.message || errObj.error)) || text.slice(0, 200);
           } catch (e) { detail = text.slice(0, 200); }
           throw new Error(prov.name + ' HTTP ' + res.status + (detail ? ': ' + detail : ''));
-        }
-        return text;
+        });
+      }
+      if (useStream && res.body && res.body.getReader && String(res.headers.get('Content-Type') || '').toLowerCase().indexOf('text/event-stream') !== -1) {
+        var reader = res.body.getReader();
+        return parseSseEventStream(reader, onChunk).then(function () {
+          return { content: '', reasoning: '' };
+        });
+      }
+      return res.text().then(function (text) {
+        var parsed = parseAiReply(text);
+        if (onChunk) simulateStreaming(parsed.content, parsed.reasoning, onChunk);
+        return parsed;
       });
-    }).then(function (text) {
-      var parsed = parseAiReply(text);
-      if (onChunk) simulateStreaming(parsed.content, parsed.reasoning, onChunk);
-      return parsed;
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') throw err;
+      throw err;
     });
   }
 
@@ -2251,26 +3216,81 @@
             renderChat(contentEl);
             bindActionButtons(contentEl);
 
-            var action = extractAction(streamingContent);
-            if (action && (autoConfirmActions || READ_ONLY_ACTIONS[action.type]) && hop < maxAutoSteps) {
-              executeAction(action).then(function (result) {
-                var resultSummary = result.success
-                  ? '✅ ' + (result.message || t('actionExecuted', action.type))
-                  : '❌ ' + (result.error || t('actionFailed', action.type));
-                chatHistory.push({
-                  role: 'assistant',
-                  content: resultSummary,
-                  isToolResult: true
-                });
+            var actions = extractActions(streamingContent);
+            if (actions.length > 0) {
+              // Multi-action batch handling
+              var mutatingActions = actions.filter(function (a) { return !READ_ONLY_ACTIONS[a.type]; });
+              var hasMutating = mutatingActions.length > 0;
+
+              // Mode gate: block non-read-only actions in ask/plan mode
+              if ((currentMode === 'ask' || currentMode === 'plan') && hasMutating) {
+                var blockMsg = '[TOOL_RESULT]: Mutations are blocked in ' + currentMode + ' mode. ' +
+                  actions.map(function (a) { return a.type; }).join(', ') +
+                  ' were not executed. Switch to Code or Debug mode to allow mutations.';
+                chatHistory.push({ role: 'assistant', content: blockMsg, isToolResult: true, hiddenInUI: true });
                 persistChatHistory();
                 renderChat(contentEl);
-                // Feed result back to AI to continue multi-step task
-                var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(result).slice(0, 1800) +
-                  '\nContinue if more steps are needed, or summarize what was done for the user.';
-                chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
-                doSend('', contentEl, hop + 1);
-              });
-              return;
+                isProcessing = false;
+                updateMiniHudStatus('Sẵn sàng');
+                renderChat(contentEl);
+                showActionToast('🚫 Blocked in ' + currentMode + ' mode', 'mutating actions', 'error');
+                return;
+              }
+
+              if (actions.length === 1) {
+                var action = actions[0];
+                if ((autoConfirmActions || READ_ONLY_ACTIONS[action.type]) && hop < maxAutoSteps) {
+                  if (!READ_ONLY_ACTIONS[action.type] && typeof createCheckpoint === 'function') {
+                    try { createCheckpoint('auto:' + action.type); } catch (e) {}
+                  }
+                  executeAction(action).then(function (result) {
+                    var resultSummary = result.success
+                      ? '✅ ' + (result.message || t('actionExecuted', action.type))
+                      : '❌ ' + (result.error || t('actionFailed', action.type));
+                    var toolResultMsg = { role: 'assistant', content: resultSummary, isToolResult: true };
+                    if (result.snapshotDataUrl) toolResultMsg.snapshotDataUrl = result.snapshotDataUrl;
+                    chatHistory.push(toolResultMsg);
+                    persistChatHistory();
+                    renderChat(contentEl);
+                    var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(result).slice(0, 1800) +
+                      '\nContinue if more steps are needed, or summarize what was done for the user.';
+                    chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+                    doSend('', contentEl, hop + 1);
+                  });
+                  return;
+                }
+                // Single mutating action without autoConfirm → show action card (existing path via chatRowHTML)
+                isProcessing = false;
+                updateMiniHudStatus('Sẵn sàng');
+                renderChat(contentEl);
+                return;
+              }
+
+              // Multiple actions → batch confirmation card (if not autoConfirm or any mutating)
+              if (autoConfirmActions && !hasMutating) {
+                // All read-only and autoConfirm on → execute sequentially
+                executeBatchActions(actions, contentEl, hop);
+                return;
+              }
+              if (autoConfirmActions && hasMutating && hop >= maxAutoSteps) {
+                isProcessing = false;
+                updateMiniHudStatus('Sẵn sàng');
+                renderChat(contentEl);
+                return;
+              }
+              if (!autoConfirmActions && hasMutating) {
+                // Render batch confirmation card, unlock UI while waiting
+                isProcessing = false;
+                updateMiniHudStatus('Sẵn sàng');
+                renderChat(contentEl);
+                renderBatchConfirmCard(actions, contentEl, hop);
+                return;
+              }
+              // Fallthrough: single-action-like or read-only batch
+              if (hop < maxAutoSteps) {
+                executeBatchActions(actions, contentEl, hop);
+                return;
+              }
             }
 
             isProcessing = false;
@@ -2325,17 +3345,169 @@
     attemptSend();
   }
 
+  function executeBatchActions(actions, contentEl, startHop) {
+    var idx = 0;
+    var results = [];
+    var hop = startHop || 0;
+    var autoCheckpointDone = false;
+
+    function runNext() {
+      if (idx >= actions.length) {
+        // Aggregate into ONE [TOOL_RESULT]
+        var aggregated = results.map(function (r, i) {
+          return '[' + actions[i].type + '] ' + (r.success ? (r.message || 'ok') : ('ERR: ' + (r.error || 'failed')));
+        }).join('\n');
+        chatHistory.push({ role: 'assistant', content: '[TOOL_RESULT batch]: ' + aggregated, isToolResult: true, hiddenInUI: true });
+        persistChatHistory();
+        renderChat(contentEl);
+        var nextUserPrompt = '[TOOL_RESULT batch]: ' + JSON.stringify(results).slice(0, 2500) +
+          '\nContinue if more steps are needed, or summarize what was done for the user.';
+        chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+        doSend('', contentEl, hop + 1);
+        return;
+      }
+      var action = actions[idx];
+      if (!autoCheckpointDone && !READ_ONLY_ACTIONS[action.type] && typeof createCheckpoint === 'function') {
+        try { createCheckpoint('batch:' + action.type); } catch (e) {}
+        autoCheckpointDone = true;
+      }
+      if (hop + idx >= maxAutoSteps) {
+        results.push({ error: 'Max auto steps reached' });
+        idx++;
+        runNext();
+        return;
+      }
+      executeAction(action).then(function (result) {
+        results.push(result);
+        idx++;
+        runNext();
+      }).catch(function (e) {
+        results.push({ error: e.message || String(e) });
+        idx++;
+        runNext();
+      });
+    }
+    runNext();
+  }
+
+  function renderBatchConfirmCard(actions, contentEl, hop) {
+    if (!contentEl) return;
+    var box = contentEl.querySelector('#chatBox');
+    if (!box) return;
+    var cardHtml =
+      '<div class="bb-chat-row"><div class="bb-bubble bb-bubble-bot bb-batch-card">' +
+      '<div style="font-size:12px;color:var(--bb-accent);font-weight:600;margin-bottom:6px">⚡ Batch Confirmation (' + actions.length + ' actions)</div>' +
+      '<div style="font-family:monospace;font-size:11px;color:var(--bb-mut);margin-bottom:8px;max-height:150px;overflow-y:auto">' +
+      actions.map(function (a) { return '- ' + escHtml(a.type) + ' on ' + escHtml((a.args && a.args.sprite_name) || '-'); }).join('<br>') +
+      '</div>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
+      '<button class="bb-btn bb-btn-secondary" id="bbBatchRevise">' + escHtml(t('actionRevise')) + '</button>' +
+      '<button class="bb-btn" id="bbBatchAcceptAll">' + escHtml(t('actionAccept')) + ' All</button>' +
+      '</div></div></div>';
+    box.insertAdjacentHTML('beforeend', cardHtml);
+    box.scrollTop = box.scrollHeight;
+    bindBatchConfirmButtons(contentEl, actions, hop);
+  }
+
+  function bindBatchConfirmButtons(contentEl, actions, hop) {
+    if (!contentEl) return;
+    var acceptBtn = contentEl.querySelector('#bbBatchAcceptAll');
+    var reviseBtn = contentEl.querySelector('#bbBatchRevise');
+    if (acceptBtn) {
+      acceptBtn.onclick = function () {
+        var card = acceptBtn.closest('.bb-bubble');
+        if (card) card.remove();
+        acceptBtn.onclick = null;
+        reviseBtn.onclick = null;
+        isProcessing = true;
+        renderChat(contentEl);
+        executeBatchActions(actions, contentEl, hop);
+      };
+    }
+    if (reviseBtn) {
+      reviseBtn.onclick = function () {
+        var card = reviseBtn.closest('.bb-bubble');
+        if (card) card.remove();
+        acceptBtn.onclick = null;
+        reviseBtn.onclick = null;
+        var inp = contentEl.querySelector('#chatInput');
+        if (inp) { inp.value = 'BeaBea ơi, mình muốn điều chỉnh lại kế hoạch: '; inp.focus(); }
+      };
+    }
+  }
+
+  function executePlanSteps(planSteps, contentEl) {
+    if (isProcessing || isAutonomousMode) return;
+    isProcessing = true;
+    isAutonomousMode = true;
+    autoStepCount = 0;
+    currentTask = {
+      id: Date.now(),
+      goal: 'plan_approved',
+      plan: planSteps.map(function (s, i) { return { tool: s.tool, args: s.args || {}, description: s.description, status: 'pending' }; }),
+      currentStep: 0,
+      status: 'executing',
+      startTime: Date.now()
+    };
+    addAgentLog('info', 'plan_approved', '-', 'Kế hoạch được phê duyệt, bắt đầu thực hiện', planSteps.length + ' bước');
+    if (typeof createCheckpoint === 'function') {
+      try { createCheckpoint('plan_start'); } catch (e) {}
+    }
+    renderChat(contentEl);
+    executePlanStepNext(contentEl);
+  }
+
+  function executePlanStepNext(contentEl) {
+    if (!isAutonomousMode || !currentTask) return;
+    if (autoStepCount >= maxAutoSteps) {
+      finishTask('max_steps', 'Đã đạt giới hạn ' + maxAutoSteps + ' bước tự động.');
+      return;
+    }
+    if (currentTask.currentStep >= currentTask.plan.length) {
+      finishTask('completed', 'Hoàn thành kế hoạch!');
+      return;
+    }
+    var step = currentTask.plan[currentTask.currentStep];
+    step.status = 'executing';
+    currentTask.status = 'executing';
+    renderChat(contentEl);
+
+    executeAction({ type: step.tool, args: step.args }).then(function (result) {
+      if (!isAutonomousMode || !currentTask) return;
+      step.result = result;
+      step.status = result.success ? 'completed' : 'failed';
+      if (result.success) {
+        currentTask.currentStep++;
+        autoStepCount++;
+        if (currentTask.currentStep >= currentTask.plan.length) {
+          finishTask('completed', 'Hoàn thành tất cả ' + currentTask.plan.length + ' bước!');
+          return;
+        }
+        executePlanStepNext(contentEl);
+      } else {
+        finishTask('failed', 'Bước ' + (currentTask.currentStep + 1) + ' thất bại: ' + (result.error || 'Unknown error'));
+      }
+    }).catch(function (e) {
+      finishTask('failed', 'Lỗi thực hiện bước: ' + (e.message || String(e)));
+    });
+  }
+
   function bindActionButtons(contentEl) {
     if (!contentEl) return;
     var execs = contentEl.querySelectorAll('[data-action-exec]');
     for (var i = 0; i < execs.length; i++) {
       execs[i].onclick = function () {
         var act = JSON.parse(decodeURIComponent(this.getAttribute('data-action-exec')));
+        if (!READ_ONLY_ACTIONS[act.type] && typeof createCheckpoint === 'function') {
+          try { createCheckpoint('accept:' + act.type); } catch (e) {}
+        }
         executeAction(act).then(function (result) {
           var resultMsg = result.success
             ? '✅ ' + (result.message || t('actionExecuted', act.type))
             : '❌ ' + (result.error || t('actionFailed', act.type));
-          chatHistory.push({ role: 'assistant', content: resultMsg });
+          var pushMsg = { role: 'assistant', content: resultMsg };
+          if (result.snapshotDataUrl) pushMsg.snapshotDataUrl = result.snapshotDataUrl;
+          chatHistory.push(pushMsg);
           persistChatHistory();
           renderChat(contentEl);
           bindActionButtons(contentEl);
@@ -2347,6 +3519,29 @@
       revs[j].onclick = function () {
         var inp = contentEl.querySelector('#chatInput');
         if (inp) { inp.value = 'BeaBea ơi, mình muốn điều chỉnh lại: '; inp.focus(); }
+      };
+    }
+    var planApproves = contentEl.querySelectorAll('[data-plan-approve]');
+    for (var k = 0; k < planApproves.length; k++) {
+      planApproves[k].onclick = function () {
+        var planStepsEncoded = this.getAttribute('data-plan-approve');
+        var planSteps = JSON.parse(decodeURIComponent(planStepsEncoded));
+        currentMode = 'code';
+        safeSet('beabea_mode', 'code');
+        var card = this.closest('.bb-plan-card');
+        if (card) card.remove();
+        var ms = contentEl.querySelector('#modeSelect');
+        if (ms) { ms.value = 'code'; }
+        executePlanSteps(planSteps, contentEl);
+      };
+    }
+    var planRevises = contentEl.querySelectorAll('[data-plan-revise]');
+    for (var l = 0; l < planRevises.length; l++) {
+      planRevises[l].onclick = function () {
+        var card = this.closest('.bb-plan-card');
+        if (card) card.remove();
+        var inp = contentEl.querySelector('#chatInput');
+        if (inp) { inp.value = 'BeaBea ơi, mình muốn điều chỉnh lại kế hoạch: '; inp.focus(); }
       };
     }
   }
@@ -2430,6 +3625,12 @@
   CSS_TEXT += '.bb-toast-title{font-size:12.5px;font-weight:600}.bb-toast-detail{font-size:11.5px;color:#a1a1aa;margin-top:2px}';
   CSS_TEXT += '.bb-log-row{padding:8px 10px;border-radius:8px;background:var(--bb-card);border-left:3px solid var(--bb-mut);font-size:12px;display:flex;flex-direction:column;gap:3px}';
   CSS_TEXT += '.bb-log-row.success{border-left-color:#22c55e}.bb-log-row.error{border-left-color:#ef4444}.bb-log-row.warn{border-left-color:#f59e0b}.bb-log-row.info{border-left-color:#3b82f6}';
+  CSS_TEXT += '.bb-plan-card,.bb-batch-card{margin-top:8px;padding:10px;border:1px dashed var(--bb-accent);border-radius:8px;background:var(--bb-win)}';
+  CSS_TEXT += '.bb-snapshot-thumb{max-width:260px;max-height:180px;border-radius:8px;border:1px solid var(--bb-line);display:block;margin:6px auto}';
+  CSS_TEXT += '.bb-key-toggle{position:absolute;right:8px;top:32px}';
+  CSS_TEXT += '.bb-free-badge{font-size:10px;padding:1px 5px;border-radius:999px;background:rgba(34,197,94,.18);color:#22c55e;margin-left:4px}';
+  CSS_TEXT += '.bb-mcp-table{width:100%;border-collapse:collapse;font-size:11.5px}.bb-mcp-table th,.bb-mcp-table td{padding:5px 6px;border-bottom:1px solid var(--bb-line);text-align:left;vertical-align:middle}';
+  CSS_TEXT += '.bb-checkpoint-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;background:var(--bb-card);border:1px solid var(--bb-line);border-radius:8px;font-size:12px}';
 
   function injectCSS() {
     if (cssInjected && document.getElementById('beabea-styles')) return;
@@ -2473,6 +3674,10 @@
 
     // Make draggable
     var dragging = false, offX = 0, offY = 0;
+    document.removeEventListener('mousemove', miniHudMoveListener);
+    document.removeEventListener('mouseup', miniHudUpListener);
+    miniHudMoveListener = null;
+    miniHudUpListener = null;
     miniHudEl.addEventListener('mousedown', function (e) {
       if (e.target.closest('button')) return;
       dragging = true;
@@ -2480,14 +3685,14 @@
       offX = e.clientX - r.left;
       offY = e.clientY - r.top;
     });
-    document.addEventListener('mousemove', function (e) {
+    document.addEventListener('mousemove', miniHudMoveListener = function (e) {
       if (!dragging || !miniHudEl) return;
       miniHudEl.style.left = Math.max(8, Math.min(window.innerWidth - 220, e.clientX - offX)) + 'px';
       miniHudEl.style.top = Math.max(8, Math.min(window.innerHeight - 54, e.clientY - offY)) + 'px';
       miniHudEl.style.right = 'auto';
       miniHudEl.style.bottom = 'auto';
     });
-    document.addEventListener('mouseup', function () { dragging = false; });
+    document.addEventListener('mouseup', miniHudUpListener = function () { dragging = false; });
 
     var stopBtn = miniHudEl.querySelector('#miniStopBtn');
     if (stopBtn) stopBtn.onclick = function () { stopAllAgentWork(); };
@@ -2500,6 +3705,14 @@
     if (miniHudEl) {
       miniHudEl.remove();
       miniHudEl = null;
+    }
+    if (miniHudMoveListener) {
+      document.removeEventListener('mousemove', miniHudMoveListener);
+      miniHudMoveListener = null;
+    }
+    if (miniHudUpListener) {
+      document.removeEventListener('mouseup', miniHudUpListener);
+      miniHudUpListener = null;
     }
     if (beabeaWindow && !beabeaWindow.isClosed()) {
       beabeaWindow.element.style.display = '';
@@ -2545,6 +3758,14 @@
       onClose: function () {
         cleanupMentionDropdown();
         if (miniHudEl) { miniHudEl.remove(); miniHudEl = null; }
+        if (miniHudMoveListener) {
+          document.removeEventListener('mousemove', miniHudMoveListener);
+          miniHudMoveListener = null;
+        }
+        if (miniHudUpListener) {
+          document.removeEventListener('mouseup', miniHudUpListener);
+          miniHudUpListener = null;
+        }
         isMinimizedHUD = false;
         beabeaWindow = null;
       }
@@ -2576,6 +3797,7 @@
       '    <button class="bb-tab-btn' + (activeTab === 'chat' ? ' active' : '') + '" data-tab="chat">' + ICONS.magic + ' ' + escHtml(t('tabChat')) + '</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'sprites' ? ' active' : '') + '" data-tab="sprites">' + ICONS.sprite + ' ' + escHtml(t('tabSprites')) + '</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'logs' ? ' active' : '') + '" data-tab="logs">' + ICONS.log + ' ' + escHtml(t('tabLogs')) + ' (' + agentLogs.length + ')</button>' +
+      '    <button class="bb-tab-btn' + (activeTab === 'checkpoints' ? ' active' : '') + '" data-tab="checkpoints">' + ICONS.forward + ' Checkpoints (' + checkpoints.length + ')</button>' +
       '    <button class="bb-tab-btn' + (activeTab === 'settings' ? ' active' : '') + '" data-tab="settings">' + ICONS.settings + ' ' + escHtml(t('tabSettings')) + '</button>' +
       '  </div>' +
       '  <div class="bb-content" id="tabContent"></div>' +
@@ -2607,6 +3829,7 @@
     if (activeTab === 'chat') renderChatTab(tabContent);
     else if (activeTab === 'sprites') renderSpritesTab(tabContent);
     else if (activeTab === 'logs') renderLogsTab(tabContent);
+    else if (activeTab === 'checkpoints') renderCheckpointsTab(tabContent);
     else if (activeTab === 'settings') renderSettingsTab(tabContent);
   }
 
@@ -2626,7 +3849,8 @@
       : '';
     var action = extractAction(m.content);
     var actionHtml = '';
-    if (action && !autoConfirmActions && !READ_ONLY_ACTIONS[action.type]) {
+    var allActions = extractActions(m.content);
+    if (allActions.length === 1 && action && !autoConfirmActions && !READ_ONLY_ACTIONS[action.type]) {
       actionHtml = '<div class="bb-action-card" style="margin-top:8px;padding:10px;border:1px dashed var(--bb-accent);border-radius:8px;background:var(--bb-win)">' +
         '<div style="font-size:12px;color:var(--bb-accent);font-weight:600">' + escHtml(action.type) + '</div>' +
         '<div style="font-family:monospace;font-size:11px;white-space:pre-wrap;color:var(--bb-mut);margin-top:4px">' + escHtml(JSON.stringify(action.args || {}, null, 2).slice(0, 300)) + '</div>' +
@@ -2635,8 +3859,44 @@
         '<button class="bb-btn" data-action-exec="' + escHtml(encodeURIComponent(JSON.stringify(action))) + '">' + escHtml(t('actionAccept')) + '</button>' +
         '</div></div>';
     }
-    var visibleContent = String(m.content || '').replace(/<action>[\s\S]*?<\/action>/g, '').trim();
-    return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + reasoningHtml + renderMarkdown(visibleContent) + actionHtml + '</div></div>';
+    var planMatch = String(m.content || '').match(/<plan>([\s\S]*?)<\/plan>/);
+    var planHtml = '';
+    if (planMatch && currentMode === 'plan') {
+      try {
+        var planJson = planMatch[1].replace(/```json/gi, '').replace(/```/g, '').trim();
+        var planSteps = JSON.parse(planJson);
+        if (Array.isArray(planSteps) && planSteps.length) {
+          var stepsRows = planSteps.map(function (s, i) {
+            return '<tr><td style="padding:4px 6px;border-bottom:1px solid var(--bb-line)">' + (i + 1) + '</td>' +
+              '<td style="padding:4px 6px;border-bottom:1px solid var(--bb-line);font-family:monospace;font-size:11px;color:var(--bb-accent)">' + escHtml(s.tool || '') + '</td>' +
+              '<td style="padding:4px 6px;border-bottom:1px solid var(--bb-line);font-size:12px;color:var(--bb-text)">' + escHtml(s.description || '') + '</td></tr>';
+          }).join('');
+          var planStepsEncoded = escHtml(encodeURIComponent(JSON.stringify(planSteps)));
+          planHtml = '<div class="bb-plan-card" style="margin-top:8px;padding:10px;border:1px dashed var(--bb-accent);border-radius:8px;background:var(--bb-win)">' +
+            '<div style="font-size:12px;color:var(--bb-accent);font-weight:600;margin-bottom:6px">📋 Kế hoạch (' + planSteps.length + ' bước)</div>' +
+            '<table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr>' +
+            '<th style="text-align:left;padding:4px 6px">#</th>' +
+            '<th style="text-align:left;padding:4px 6px">Công cụ</th>' +
+            '<th style="text-align:left;padding:4px 6px">Mô tả</th>' +
+            '</tr></thead><tbody>' + stepsRows + '</tbody></table>' +
+            '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
+            '<button class="bb-btn bb-btn-secondary" data-plan-revise="1">' + escHtml(t('actionRevise')) + '</button>' +
+            '<button class="bb-btn" data-plan-approve="' + planStepsEncoded + '">' + escHtml(t('actionAccept')) + ' & Chuyển sang Code</button>' +
+            '</div></div>';
+    }
+  } catch (e) {}
+    }
+
+    var visibleContent = String(m.content || '')
+      .replace(/<plan>[\s\S]*?<\/plan>/g, '')
+      .replace(/<decision>[\s\S]*?<\/decision>/g, '')
+      .replace(/<action>[\s\S]*?<\/action>/g, '')
+      .trim();
+    var thumbnailHtml = '';
+    if (m.snapshotDataUrl) {
+      thumbnailHtml = '<div style="margin-top:8px"><img class="bb-snapshot-thumb" src="' + escHtml(m.snapshotDataUrl) + '" alt="Stage snapshot"></div>';
+    }
+    return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot">' + reasoningHtml + renderMarkdown(visibleContent) + planHtml + thumbnailHtml + actionHtml + '</div></div>';
   }
 
   function renderChatTab(content) {
@@ -2664,9 +3924,8 @@
       '    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">' +
       '      ' + statusHtml +
       '      <div style="display:flex;gap:6px">' +
-      (isProcessing || isAutonomousMode
-        ? '<button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>'
-        : '<button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>') +
+      '<button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>' +
+      '<button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px;display:' + ((isProcessing || isAutonomousMode) ? 'none' : 'inline-flex') + '">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>' +
       '      </div>' +
       '    </div>' +
       '    <div style="display:flex;gap:8px;margin-top:8px;flex-shrink:0;align-items:center">' +
@@ -2828,6 +4087,37 @@
     }
     bindActionButtons(tabContent);
     updateContextPane(tabContent);
+    renderStatusBar(tabContent);
+  }
+
+  function renderStatusBar(tabContent) {
+    var indicator = tabContent.querySelector('.bb-status-indicator');
+    var stopBtn = tabContent.querySelector('#stopAllBtn');
+    var autoBtn = tabContent.querySelector('#autoModeBtn');
+    if (indicator) {
+      indicator.className = 'bb-status-indicator ' + (isProcessing ? 'processing' : isAutonomousMode ? 'acting' : 'idle');
+      var label = isProcessing ? t('aiThinking') : (isAutonomousMode ? t('autoModeOn') + ' (' + autoStepCount + '/' + maxAutoSteps + ')' : 'Sẵn sàng');
+      var icon = isProcessing ? ICONS.magic : (isAutonomousMode ? ICONS.auto : ICONS.check);
+      indicator.innerHTML = icon + ' ' + escHtml(label);
+    }
+    if (stopBtn) {
+      stopBtn.style.display = (isProcessing || isAutonomousMode) ? 'inline-flex' : 'none';
+      stopBtn.onclick = function () { stopAllAgentWork(); };
+    }
+    if (autoBtn) {
+      autoBtn.style.display = (isProcessing || isAutonomousMode) ? 'none' : 'inline-flex';
+      autoBtn.onclick = function () {
+        var inp = tabContent.querySelector('#chatInput');
+        var txt = inp ? inp.value.trim() : '';
+        if (!txt) { alert('Vui lòng nhập mục tiêu tác vụ vào ô chat trước.'); if (inp) inp.focus(); return; }
+        if (confirm(t('confirmAutoMode'))) {
+          inp.value = '';
+          chatHistory.push({ role: 'user', content: txt });
+          persistChatHistory();
+          runAutonomousLoop(txt, tabContent);
+        }
+      };
+    }
   }
 
   function renderSpritesTab(content) {
@@ -2944,6 +4234,55 @@
     };
   }
 
+  function renderCheckpointsTab(content) {
+    var totalBytes = checkpoints.reduce(function (sum, c) { return sum + (c.sizeBytes || 0); }, 0);
+    var rowsHtml = checkpoints.length ? checkpoints.slice().reverse().map(function (c) {
+      var timeStr = new Date(c.timestamp).toLocaleTimeString();
+      return '<div class="bb-checkpoint-row">' +
+        '<div style="min-width:0;flex:1">' +
+        '  <div style="font-weight:600;word-break:break-word">' + escHtml(c.label) + '</div>' +
+        '  <div style="font-size:11px;color:var(--bb-mut);margin-top:2px">' + escHtml(timeStr) + ' • ' + escHtml(c.mode || '-') + ' • ' + escHtml(c.kind.toUpperCase()) + ' • ' + escHtml(formatCheckpointBytes(c.sizeBytes)) + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-shrink:0">' +
+        '  <button class="bb-btn bb-btn-secondary bb-cp-revert" data-cp-id="' + escHtml(c.id) + '" style="padding:5px 10px;font-size:11.5px">Revert</button>' +
+        '  <button class="bb-btn bb-btn-secondary bb-cp-delete" data-cp-id="' + escHtml(c.id) + '" style="padding:5px 10px;font-size:11.5px">Delete</button>' +
+        '</div>' +
+        '</div>';
+    }).join('') : '<div style="color:var(--bb-mut);text-align:center;padding:24px;font-size:13px">Chưa có checkpoint nào. Nhấn nút bên trên để tạo bản lưu tạm thời.</div>';
+
+    content.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '  <div style="font-size:11.5px;color:var(--bb-mut)">Chỉ lưu trong bộ nhớ (in-memory only — cleared on refresh). Tối đa ' + MAX_CHECKPOINTS + ' bản / 150 MB. Đang dùng: ' + escHtml(formatCheckpointBytes(totalBytes)) + '</div>' +
+      '  <button class="bb-btn" id="createCheckpointBtn">' + ICONS.plus + ' Create Checkpoint</button>' +
+      '</div>' +
+      '<div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0">' + rowsHtml + '</div>';
+
+    var createBtn = content.querySelector('#createCheckpointBtn');
+    if (createBtn) {
+      createBtn.onclick = function () {
+        var btn = this;
+        btn.disabled = true;
+        createCheckpoint('Manual checkpoint').finally(function () {
+          btn.disabled = false;
+        });
+      };
+    }
+    var revertBtns = content.querySelectorAll('.bb-cp-revert');
+    for (var i = 0; i < revertBtns.length; i++) {
+      revertBtns[i].onclick = function () {
+        var id = this.getAttribute('data-cp-id');
+        revertToCheckpoint(id);
+      };
+    }
+    var deleteBtns = content.querySelectorAll('.bb-cp-delete');
+    for (var j = 0; j < deleteBtns.length; j++) {
+      deleteBtns[j].onclick = function () {
+        var id = this.getAttribute('data-cp-id');
+        deleteCheckpoint(id);
+      };
+    }
+  }
+
   function renderSettingsTab(content) {
     var provList = Object.keys(PROVIDERS).map(function (k) { return PROVIDERS[k]; });
     var prov = PROVIDERS[currentProvider] || PROVIDERS.pollinations;
@@ -2956,9 +4295,14 @@
     }).join('');
 
     var models = prov.models || [];
-    var modelHtml = models.length
-      ? models.map(function (m) {
-          return '<option value="' + m + '"' + (currentModel === m ? ' selected' : '') + '>' + escHtml(m) + '</option>';
+    var discovered = providerDiscoveredModels[prov.id];
+    var discoveredModels = (discovered && discovered.models && discovered.models.length) ? discovered.models : models;
+    var selectedModel = providerModels[prov.id] || (discoveredModels.length ? String(discoveredModels[0].id || discoveredModels[0]) : (models.length ? models[0] : ''));
+    var modelHtml = discoveredModels.length
+      ? discoveredModels.map(function (m) {
+          var isFree = m.isFree || m.is_free || String(m.id || m).indexOf(':free') !== -1;
+          var label = String(m.id || m) + (isFree ? ' ' + t('freeBadge') : '');
+          return '<option value="' + escHtml(String(m.id || m)) + '"' + (selectedModel === String(m.id || m) ? ' selected' : '') + '>' + escHtml(label) + '</option>';
         }).join('')
       : '<option value="custom">Custom Model ID</option>';
 
@@ -2973,7 +4317,10 @@
       '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('aiProvider')) + '</label>' +
       '    <select id="provSelect">' + provHtml + '</select></div>' +
       '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('aiModel')) + '</label>' +
-      '    <select id="modelSelect"' + (!models.length ? ' disabled' : '') + '>' + modelHtml + '</select></div>' +
+      '    <select id="modelSelect"' + (!discoveredModels.length ? ' disabled' : '') + '>' + modelHtml + '</select></div>' +
+      (prov.id === 'kilogateway'
+        ? '  <div><button class="bb-btn bb-btn-secondary" id="refreshModelsBtn" style="margin-top:22px;font-size:11.5px;padding:6px 10px">' + escHtml(t('refreshModels')) + '</button><div id="refreshModelsStatus" style="font-size:11px;color:var(--bb-mut);margin-top:4px">' + escHtml((function () { var d = providerDiscoveredModels[prov.id]; if (!d) return ''; if (d.error) return 'Lỗi: ' + d.error; if (d.models && d.models.length) return 'Đã tải ' + d.models.length + ' models.'; return ''; })()) + '</div></div>'
+        : '') +
       '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Max Auto Steps</label>' +
       '    <input id="maxAutoStepsInput" type="number" min="1" max="50" value="' + maxAutoSteps + '"></div>' +
       '</div>' +
@@ -2989,8 +4336,9 @@
           '</div>'
         : '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customModelPlaceholder')) + '</label>' +
           '  <input id="customModelInput" type="text" value="' + escHtml(customModelVal) + '" placeholder="' + escHtml(models[0] || 'gpt-4o-mini / llama3.2 / ...') + '"></div>' +
-          '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(prov.requiresKey ? t('apiKey', prov.name) : t('apiKeyOptional')) + '</label>' +
-          '  <input id="apiKeyInput" type="password" value="' + escHtml(currentKey) + '" placeholder="' + (prov.requiresKey ? 'sk-... (bắt buộc)' : 'Không bắt buộc') + '"></div>' +
+          '<div style="position:relative"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(prov.requiresKey ? t('apiKey', prov.name) : t('apiKeyOptional')) + '</label>' +
+          '  <input id="apiKeyInput" type="password" value="' + escHtml(currentKey) + '" placeholder="' + (prov.requiresKey ? 'sk-... (bắt buộc)' : 'Không bắt buộc') + '" style="padding-right:38px">' +
+          '  <button class="bb-icon-btn bb-key-toggle" id="toggleKeyBtn" type="button" title="' + escHtml(t('toggleKey')) + '">👁</button></div>' +
           '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customEndpoint', prov.name)) + '</label>' +
           '  <input id="endpointInput" type="text" value="' + escHtml(currentEp) + '" placeholder="' + escHtml(prov.endpoint || 'https://api.example.com/v1/chat/completions') + '"></div>') +
       '<div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--bb-card);border-radius:8px;border:1px solid var(--bb-line)">' +
@@ -3001,6 +4349,30 @@
       '<div style="display:flex;gap:8px">' +
       '  <button class="bb-btn bb-btn-secondary" id="testConnBtn" style="flex:1">' + escHtml(t('testConnection')) + '</button>' +
       '  <button class="bb-btn" id="saveSettings" style="flex:1">' + escHtml(t('settingsSaved')) + '</button>' +
+      '</div>' +
+      '<div style="padding:10px;background:var(--bb-card);border-radius:8px;border:1px solid var(--bb-line);display:flex;flex-direction:column;gap:8px">' +
+      '  <div style="font-size:12.5px;font-weight:600;color:var(--bb-accent)">MCP Servers (HTTP/SSE)</div>' +
+      '  <div style="font-size:11px;color:var(--bb-mut)">Lưu ý: Máy chủ MCP stdio cục bộ không thể chạy trực tiếp trong trình duyệt (chỉ hỗ trợ HTTP/SSE có bật CORS hoặc local proxy).</div>' +
+      '  <div id="mcpServerList">' +
+      (mcpServers.length ? ('<table class="bb-mcp-table"><thead><tr><th>Bật</th><th>ID / Tên</th><th>URL</th><th>Tools</th><th>Hành động</th></tr></thead><tbody>' +
+        mcpServers.map(function (s, idx) {
+          return '<tr>' +
+            '<td><input type="checkbox" class="bb-mcp-toggle" data-mcp-idx="' + idx + '"' + (s.enabled ? ' checked' : '') + ' style="width:auto"></td>' +
+            '<td><b>' + escHtml(s.name || s.id) + '</b><br><span style="font-family:monospace;font-size:10px;color:var(--bb-mut)">' + escHtml(s.id) + '</span></td>' +
+            '<td style="font-family:monospace;font-size:10.5px;word-break:break-all">' + escHtml(s.url) + '</td>' +
+            '<td>' + (Array.isArray(s.tools) ? s.tools.length : 0) + '</td>' +
+            '<td style="white-space:nowrap"><button class="bb-btn bb-btn-secondary bb-mcp-test" data-mcp-idx="' + idx + '" style="padding:4px 8px;font-size:10.5px">Test & Load Tools</button> <button class="bb-btn bb-btn-secondary bb-mcp-del" data-mcp-idx="' + idx + '" style="padding:4px 8px;font-size:10.5px">Xóa</button></td>' +
+            '</tr>' +
+            '<tr id="mcpStatusRow-' + idx + '" style="display:none"><td colspan="5" style="font-size:11px;color:var(--bb-mut);padding:4px 6px"></td></tr>';
+        }).join('') +
+      '</tbody></table>') : '<div style="font-size:11.5px;color:var(--bb-mut)">Chưa có MCP server nào.</div>') +
+      '  </div>' +
+      '  <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr auto;gap:6px;align-items:center">' +
+      '    <input id="mcpNewName" type="text" placeholder="Tên (vd: my-mcp)">' +
+      '    <input id="mcpNewUrl" type="text" placeholder="http://localhost:3001/mcp">' +
+      '    <input id="mcpNewToken" type="password" placeholder="Bearer token (tùy chọn)">' +
+      '    <button class="bb-btn" id="mcpAddBtn" style="padding:7px 12px;font-size:11.5px">Thêm</button>' +
+      '  </div>' +
       '</div>';
 
     content.querySelector('#themeSelect').onchange = function (e) {
@@ -3014,7 +4386,52 @@
       if (p && p.models.length) { currentModel = p.models[0]; safeSet('beabea_model', currentModel); }
       renderWindowContent();
     };
-    content.querySelector('#modelSelect').onchange = function (e) { currentModel = e.target.value; safeSet('beabea_model', currentModel); };
+    var refreshBtn = content.querySelector('#refreshModelsBtn');
+    if (refreshBtn) {
+      refreshBtn.onclick = function () {
+        var p = PROVIDERS[currentProvider];
+        if (!p || !p.modelsEndpoint) return;
+        var btn = this;
+        var statusEl = content.querySelector('#refreshModelsStatus');
+        btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Đang tải models...';
+        var apiKey = getProviderKey(currentProvider);
+        var headers = { Accept: 'application/json' };
+        if (apiKey) headers.Authorization = 'Bearer ' + apiKey;
+        fetch(p.modelsEndpoint, { method: 'GET', headers: headers })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          }).then(function (data) {
+            var models = [];
+            var arr = (data && data.data) ? data.data : (Array.isArray(data) ? data : []);
+            arr.forEach(function (item) {
+              if (!item) return;
+              var mid = item.id || item;
+              var isFree = item.isFree || item.is_free || String(mid).indexOf(':free') !== -1;
+              models.push({ id: mid, isFree: !!isFree });
+            });
+            if (models.length) {
+              providerDiscoveredModels[currentProvider] = { models: models, fetchedAt: Date.now(), error: null };
+              if (statusEl) statusEl.textContent = 'Đã tải ' + models.length + ' models.';
+              renderWindowContent();
+            } else {
+              throw new Error('Không có model nào');
+            }
+          }).catch(function (err) {
+            providerDiscoveredModels[currentProvider] = { models: [], fetchedAt: Date.now(), error: err.message };
+            if (statusEl) statusEl.textContent = 'Lỗi: ' + (err && err.message ? err.message : 'Không tải được models');
+          }).finally(function () {
+            btn.disabled = false;
+          });
+      };
+    }
+    content.querySelector('#modelSelect').onchange = function (e) {
+      var val = e.target.value;
+      providerModels[currentProvider] = val;
+      safeSet('beabea_provider_models', JSON.stringify(providerModels));
+      currentModel = val;
+    };
     content.querySelector('#maxAutoStepsInput').onchange = function (e) {
       var v = parseInt(e.target.value, 10);
       if (!isNaN(v) && v >= 1 && v <= 50) { maxAutoSteps = v; safeSet('beabea_max_auto_steps', String(v)); }
@@ -3035,6 +4452,15 @@
     }
     var keyInp = content.querySelector('#apiKeyInput');
     if (keyInp) keyInp.onchange = function (e) { setProviderKey(prov.id, e.target.value); };
+    var toggleKeyBtn = content.querySelector('#toggleKeyBtn');
+    if (toggleKeyBtn) {
+      var keyShown = false;
+      toggleKeyBtn.onclick = function () {
+        keyShown = !keyShown;
+        keyInp.type = keyShown ? 'text' : 'password';
+        toggleKeyBtn.textContent = keyShown ? '🙈' : '👁';
+      };
+    }
     var epInp = content.querySelector('#endpointInput');
     if (epInp) epInp.onchange = function (e) { setProviderEndpoint(prov.id, e.target.value); };
     var chkOnDev = content.querySelector('#checkOnDeviceBtn');
@@ -3088,7 +4514,82 @@
         btn.textContent = t('testConnection');
       });
     };
-    content.querySelector('#saveSettings').onclick = function () { showActionToast('✅ ' + t('settingsSaved'), prov.name, 'success'); };
+    content.querySelector('#saveSettings').onclick = function () {
+      var keyInp = content.querySelector('#apiKeyInput');
+      var epInp = content.querySelector('#endpointInput');
+      var cmInp = content.querySelector('#customModelInput');
+      var cnInp = content.querySelector('#customNameInput');
+      var msInp = content.querySelector('#maxAutoStepsInput');
+      if (keyInp) setProviderKey(prov.id, keyInp.value);
+      if (epInp) setProviderEndpoint(prov.id, epInp.value);
+      if (cmInp) { providerCustomModels[prov.id] = cmInp.value.trim(); safeSet('beabea_custom_models', JSON.stringify(providerCustomModels)); }
+      if (cnInp) { customProviderName = cnInp.value.trim() || 'My Custom AI'; safeSet('beabea_custom_provider_name', customProviderName); }
+      if (msInp) {
+        var v = parseInt(msInp.value, 10);
+        if (!isNaN(v) && v >= 1 && v <= 50) { maxAutoSteps = v; safeSet('beabea_max_auto_steps', String(v)); }
+      }
+      showActionToast('✅ ' + t('settingsSaved'), prov.name, 'success');
+    };
+
+    var mcpAddBtn = content.querySelector('#mcpAddBtn');
+    if (mcpAddBtn) {
+      mcpAddBtn.onclick = function () {
+        var nameVal = (content.querySelector('#mcpNewName').value || '').trim();
+        var urlVal = (content.querySelector('#mcpNewUrl').value || '').trim();
+        var tokenVal = (content.querySelector('#mcpNewToken').value || '').trim();
+        if (!urlVal) { showActionToast('⚠️ Thiếu URL MCP', 'Vui lòng nhập HTTP/SSE URL', 'error'); return; }
+        var baseId = sanitizeMcpServerId(nameVal || urlVal.replace(/^https?:\/\//i, '').split('/')[0]);
+        var uniqueId = baseId;
+        var suffix = 2;
+        while (mcpServers.some(function (s) { return s.id === uniqueId; })) { uniqueId = baseId + '-' + (suffix++); }
+        mcpServers.push({ id: uniqueId, name: nameVal || uniqueId, url: urlVal, token: tokenVal, enabled: true, tools: [] });
+        persistMcpServers();
+        renderWindowContent();
+      };
+    }
+    var mcpToggles = content.querySelectorAll('.bb-mcp-toggle');
+    for (var mt = 0; mt < mcpToggles.length; mt++) {
+      mcpToggles[mt].onchange = function () {
+        var idx = parseInt(this.getAttribute('data-mcp-idx'), 10);
+        if (mcpServers[idx]) { mcpServers[idx].enabled = this.checked; persistMcpServers(); }
+      };
+    }
+    var mcpDels = content.querySelectorAll('.bb-mcp-del');
+    for (var md = 0; md < mcpDels.length; md++) {
+      mcpDels[md].onclick = function () {
+        var idx = parseInt(this.getAttribute('data-mcp-idx'), 10);
+        if (mcpServers[idx]) {
+          delete mcpSessions[mcpServers[idx].id];
+          mcpServers.splice(idx, 1);
+          persistMcpServers();
+          renderWindowContent();
+        }
+      };
+    }
+    var mcpTests = content.querySelectorAll('.bb-mcp-test');
+    for (var ms = 0; ms < mcpTests.length; ms++) {
+      mcpTests[ms].onclick = function () {
+        var btn = this;
+        var idx = parseInt(btn.getAttribute('data-mcp-idx'), 10);
+        var srv = mcpServers[idx];
+        if (!srv) return;
+        var statusRow = content.querySelector('#mcpStatusRow-' + idx);
+        var statusCell = statusRow ? statusRow.querySelector('td') : null;
+        if (statusRow) statusRow.style.display = '';
+        if (statusCell) { statusCell.style.color = 'var(--bb-mut)'; statusCell.textContent = 'Đang kết nối & tải tools...'; }
+        btn.disabled = true;
+        testAndLoadMcpServer(srv).then(function (tools) {
+          addAgentLog('success', 'mcp_load', srv.id, 'Loaded ' + tools.length + ' MCP tool(s)');
+          renderWindowContent();
+        }).catch(function (err) {
+          var msg = err && err.message ? err.message : String(err);
+          addAgentLog('error', 'mcp_load', srv.id, msg);
+          if (statusCell) { statusCell.style.color = '#ef4444'; statusCell.textContent = 'Lỗi: ' + msg; }
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      };
+    }
   }
 
   // ==========================================
