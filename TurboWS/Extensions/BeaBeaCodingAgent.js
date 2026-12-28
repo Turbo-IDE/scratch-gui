@@ -210,7 +210,7 @@
       oauthTokenLabel: 'OAuth Access Token (Kilo Code — tùy chọn)',
       oauthTokenPlaceholder: 'Dán OAuth Access Token (hoặc để trống dùng free)',
       kiloLoginTitle: 'Đăng nhập Kilo Code (OAuth Access Token)',
-      kiloLoginDesc: 'Bạn chưa cấu hình nhà cung cấp AI nào. Hãy dán OAuth Access Token của Kilo Code để bắt đầu, hoặc mở Cài đặt để chọn provider khác.',
+      kiloLoginDesc: 'Bạn chưa đăng nhập nhà cung cấp AI nào. Bấm nút bên dưới để mở cổng đăng nhập Kilo Code và xác nhận mã, hoặc mở Cài đặt để chọn provider khác.',
       kiloLoginSaveSend: 'Lưu & Gửi ngay',
       kiloLoginOpenSettings: 'Mở Cài đặt',
       kiloLoginSkipFree: 'Bỏ qua (dùng miễn phí)',
@@ -386,7 +386,7 @@
       oauthTokenLabel: 'OAuth Access Token (Kilo Code — optional)',
       oauthTokenPlaceholder: 'Paste OAuth Access Token (or leave empty for free)',
       kiloLoginTitle: 'Sign in to Kilo Code (OAuth Access Token)',
-      kiloLoginDesc: 'No AI provider is configured yet. Paste your Kilo Code OAuth Access Token to continue, or open Settings to choose another provider.',
+      kiloLoginDesc: 'No AI provider is configured yet. Click below to open the Kilo Code login popup and approve the code, or open Settings to choose another provider.',
       kiloLoginSaveSend: 'Save & Send',
       kiloLoginOpenSettings: 'Open Settings',
       kiloLoginSkipFree: 'Skip (use free tier)',
@@ -697,7 +697,7 @@
     return false;
   }
 
-  var KILO_DEVICE_AUTH_BASE = 'https://api.kilo.ai/api/device-auth/codes';
+  var KILO_DEVICE_AUTH_BASE = 'https://studio.turboshare.org.uk/ai.auth/api/device-auth/codes';
   var kiloDevicePollTimer = null;
   var kiloUserEmail = safeGet('beabea_kilo_user_email', '');
 
@@ -846,7 +846,7 @@
             '  <a href="' + escHtml(info.verificationUrl) + '" target="_blank" rel="noopener noreferrer" class="bb-btn" style="text-decoration:none;display:inline-flex">' + escHtml(t('kiloLoginOpenLink')) + '</a>' +
             '  <div id="kiloDeviceStatus" style="font-size:11.5px;color:var(--bb-mut);margin-top:8px">' + escHtml(t('kiloLoginWaiting')) + '</div>' +
             '</div>';
-          try { window.open(info.verificationUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
+          try { var _pw = 520, _ph = 680, _pl = Math.max(0, Math.round(window.screenX + (window.outerWidth - _pw) / 2)), _pt = Math.max(0, Math.round(window.screenY + (window.outerHeight - _ph) / 2)); window.open(info.verificationUrl, 'kilo_oauth_popup', 'width=' + _pw + ',height=' + _ph + ',left=' + _pl + ',top=' + _pt + ',menubar=no,toolbar=no,location=yes,status=no'); } catch (e) {}
         },
         onSuccess: function (res) {
           overlay.remove();
@@ -5869,7 +5869,7 @@
                 '  <a href="' + escHtml(info.verificationUrl) + '" target="_blank" rel="noopener noreferrer" class="bb-btn" style="text-decoration:none;display:inline-flex">' + escHtml(t('kiloLoginOpenLink')) + '</a>' +
                 '</div>';
             }
-            try { window.open(info.verificationUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
+            try { var _pw = 520, _ph = 680, _pl = Math.max(0, Math.round(window.screenX + (window.outerWidth - _pw) / 2)), _pt = Math.max(0, Math.round(window.screenY + (window.outerHeight - _ph) / 2)); window.open(info.verificationUrl, 'kilo_oauth_popup', 'width=' + _pw + ',height=' + _ph + ',left=' + _pl + ',top=' + _pt + ',menubar=no,toolbar=no,location=yes,status=no'); } catch (e) {}
           },
           onSuccess: function (res) {
             showActionToast('✅ Kilo Code', t('kiloLoginSuccess', res.email), 'success');
