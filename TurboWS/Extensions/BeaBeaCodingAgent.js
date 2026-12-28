@@ -226,7 +226,10 @@
       kiloManualFallback: 'Hoặc dán token thủ công (dự phòng)',
       kiloSignedInAs: 'Đã đăng nhập: $1',
       kiloSignOut: 'Đăng xuất',
-      kiloCancel: 'Hủy'
+      kiloCancel: 'Hủy',
+      maxStepsReachedTitle: 'Đã đạt giới hạn $1 bước tự động.',
+      continueStepsBtn: 'Tiếp tục (+10 bước)',
+      parseErrorRetrying: 'Phát hiện lỗi định dạng tool call, đang yêu cầu AI sửa lại...'
     },
     en: {
       title: 'BeaBea Coding Agent',
@@ -402,7 +405,10 @@
       kiloManualFallback: 'Or paste token manually (fallback)',
       kiloSignedInAs: 'Signed in: $1',
       kiloSignOut: 'Sign out',
-      kiloCancel: 'Cancel'
+      kiloCancel: 'Cancel',
+      maxStepsReachedTitle: 'Reached the limit of $1 automatic steps.',
+      continueStepsBtn: 'Continue (+10 steps)',
+      parseErrorRetrying: 'Malformed tool call detected, asking AI to fix...'
     }
   };
 
@@ -1473,8 +1479,8 @@
   var autoConfirmActions = safeGet('beabea_auto_confirm', 'true') === 'true';
   var autoMinimizeOnRun = safeGet('beabea_auto_minimize', 'false') === 'true';
   var enableHighlightEffects = safeGet('beabea_effects', 'true') === 'true';
-  var savedMaxAutoSteps = parseInt(safeGet('beabea_max_auto_steps', '10'), 10);
-  var maxAutoSteps = isNaN(savedMaxAutoSteps) || savedMaxAutoSteps < 1 || savedMaxAutoSteps > 50 ? 10 : savedMaxAutoSteps;
+  var savedMaxAutoSteps = parseInt(safeGet('beabea_max_auto_steps', '30'), 10);
+  var maxAutoSteps = isNaN(savedMaxAutoSteps) || savedMaxAutoSteps < 1 || savedMaxAutoSteps > 50 ? 30 : savedMaxAutoSteps;
 
   var currentMode = safeGet('beabea_mode', 'code'); // 'code' | 'ask' | 'debug' | 'plan'
   // Initialize multi-task sessions (migrates legacy single chatHistory automatically)
@@ -1609,20 +1615,39 @@
     return { content: raw, reasoning: '' };
   }
 
-  function extractActions(content) {
+  function extractActionsWithErrors(content) {
     var actions = [];
+    var errors = [];
+    var src = String(content || '');
     var regex = /<action>([\s\S]*?)<\/action>/g;
     var m;
-    while ((m = regex.exec(String(content || '')))) {
+    var idx = 0;
+    while ((m = regex.exec(src))) {
+      idx++;
+      var rawInner = m[1].replace(/```json/gi, '').replace(/```/g, '').trim();
       try {
-        var cleanJson = m[1].replace(/```json/gi, '').replace(/```/g, '').trim();
-        var parsed = JSON.parse(cleanJson);
+        var parsed = JSON.parse(rawInner);
         if (parsed && typeof parsed === 'object' && typeof parsed.type === 'string' && parsed.type.trim()) {
           actions.push(parsed);
+        } else {
+          errors.push('Action #' + idx + ' is missing a valid string "type" field.');
         }
-      } catch (e) { /* skip malformed action blocks */ }
+      } catch (e) {
+        errors.push('Action #' + idx + ' has invalid JSON: ' + (e && e.message ? e.message : String(e)) +
+          '. Tip: use add_blocks_dsl instead of raw XML inside JSON, or properly escape quotes/newlines.');
+      }
     }
-    return actions;
+    // Detect unclosed <action> tag (usually truncated output)
+    var openCount = (src.match(/<action>/g) || []).length;
+    var closeCount = (src.match(/<\/action>/g) || []).length;
+    if (openCount > closeCount) {
+      errors.push('Detected an unclosed <action> tag (output may have been truncated). Emit a shorter action or split it into smaller steps.');
+    }
+    return { actions: actions, errors: errors };
+  }
+
+  function extractActions(content) {
+    return extractActionsWithErrors(content).actions;
   }
   function extractAction(content) {
     var acts = extractActions(content);
@@ -1799,7 +1824,9 @@
       '- delete_sprite: {"sprite_name":"Enemy"}\n' +
       '- rename_sprite: {"sprite_name":"Sprite1","new_name":"Player"}\n' +
       '- select_sprite: {"sprite_name":"Player"}\n' +
-      '- add_blocks_xml: {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40}\n' +
+      '- add_blocks_dsl (PREFERRED — much shorter & safer than raw XML!): {"sprite_name":"Player","dsl":"when flag at 40,40 {\n  set var \"score\" = 0;\n  forever {\n    if key \"space\" pressed {\n      change y by 10;\n    }\n  }\n}"}\n' +
+      '  DSL syntax: when flag | when key "space" | when clicked | when receive "msg" | when clone starts (optional "at x, y") | forever { } | repeat 10 { } | every 1 seconds { } | if <cond> { } [else { }] | wait 1 | wait until <cond> | stop all | create clone | delete this clone | move 10 | turn right 15 | turn left 15 | go to x, y | change x by 5 | change y by 5 | set x 0 | set y 0 | point 90 | bounce | say "hi" [for 2] | think "hmm" [for 2] | switch costume "name" | next costume | show | hide | set size 100 | set var "score" = 0 | change var "score" by 1 | broadcast "msg" [and wait]. Expressions: +, -, *, /, <, >, =, and, or, not, key "space" pressed, touching "Pipe", mouse down, random 1 to 10, var "score".\n' +
+      '- add_blocks_xml (fallback for rare/extension blocks): {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40}\n' +
       '- delete_block: {"sprite_name":"Player","block_id":"..."}\n' +
       '- clear_sprite_scripts: {"sprite_name":"Player"}\n' +
       '- draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\">...</svg>"} (or "commands":[...])\n' +
@@ -3161,6 +3188,613 @@
     };
   };
 
+  // ==========================================
+  // SCRATCH DSL -> SCRATCH 3.0 XML COMPILER
+  // ==========================================
+  function dslEscXml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function dslUnquote(s) {
+    var t = String(s || '').trim();
+    if (t.length >= 2 && ((t.charAt(0) === '"' && t.charAt(t.length - 1) === '"') || (t.charAt(0) === "'" && t.charAt(t.length - 1) === "'"))) {
+      return t.slice(1, -1).replace(/\\"/g, '"').replace(/\\'/g, "'");
+    }
+    return t;
+  }
+
+  function dslIsQuoted(s) {
+    var t = String(s || '').trim();
+    return t.length >= 2 && ((t.charAt(0) === '"' && t.charAt(t.length - 1) === '"') || (t.charAt(0) === "'" && t.charAt(t.length - 1) === "'"));
+  }
+
+  function dslFindVarId(varName, target, wantList) {
+    var nm = String(varName || '').trim();
+    if (!nm) return '';
+    var sources = [target];
+    try {
+      var stage = Scratch.vm && Scratch.vm.runtime && Scratch.vm.runtime.getTargetForStage ? Scratch.vm.runtime.getTargetForStage() : null;
+      if (stage && stage !== target) sources.push(stage);
+    } catch (e) {}
+    for (var s = 0; s < sources.length; s++) {
+      var obj = sources[s];
+      if (!obj || !obj.variables) continue;
+      for (var vid in obj.variables) {
+        var v = obj.variables[vid];
+        var isList = Boolean(v && (v.isList === true || v.type === 'list'));
+        if (v && v.name === nm && isList === !!wantList) return vid;
+      }
+    }
+    return '';
+  }
+
+  function dslFindBroadcastId(msgName) {
+    var nm = String(msgName || '').trim();
+    if (!nm) return '';
+    try {
+      var stage = Scratch.vm && Scratch.vm.runtime && Scratch.vm.runtime.getTargetForStage ? Scratch.vm.runtime.getTargetForStage() : null;
+      if (stage && stage.variables) {
+        for (var vid in stage.variables) {
+          var v = stage.variables[vid];
+          if (v && v.type === 'broadcast_msg' && v.name === nm) return vid;
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function dslVarField(varName, target, wantList) {
+    var vid = dslFindVarId(varName, target, wantList);
+    return '<field name="' + (wantList ? 'LIST' : 'VARIABLE') + '"' + (vid ? ' id="' + dslEscXml(vid) + '"' : '') + '>' + dslEscXml(varName) + '</field>';
+  }
+
+  function dslBroadcastField(msgName) {
+    var bid = dslFindBroadcastId(msgName);
+    return '<field name="BROADCAST_OPTION"' +
+      (bid ? ' id="' + dslEscXml(bid) + '" variabletype="broadcast_msg"' : '') +
+      '>' + dslEscXml(msgName) + '</field>';
+  }
+
+  function dslNumOrExpr(expr, target) {
+    var e = String(expr === undefined ? '0' : expr).trim();
+    if (/^-?\d+(?:\.\d+)?$/.test(e)) {
+      return '<shadow type="math_number"><field name="NUM">' + e + '</field></shadow>';
+    }
+    return dslCompileReporter(e, target, 'num');
+  }
+
+  function dslTextOrExpr(expr, target) {
+    var e = String(expr === undefined ? '' : expr).trim();
+    if (dslIsQuoted(e) || /^-?\d+(?:\.\d+)?$/.test(e)) {
+      return '<shadow type="text"><field name="TEXT">' + dslEscXml(dslUnquote(e)) + '</field></shadow>';
+    }
+    return dslCompileReporter(e, target, 'text');
+  }
+
+  function dslPrevNonSpaceChar(str, idx) {
+    for (var k = idx - 1; k >= 0; k--) {
+      if (!/\s/.test(str.charAt(k))) return str.charAt(k);
+    }
+    return '';
+  }
+
+  function dslSplitBinaryOp(expr, ops) {
+    var s = String(expr || '').trim();
+    var depth = 0;
+    var quote = null;
+    for (var i = s.length - 1; i >= 0; i--) {
+      var ch = s.charAt(i);
+      if (quote) {
+        if (ch === quote && s.charAt(i - 1) !== '\\') quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === ')') { depth++; continue; }
+      if (ch === '(') { depth--; continue; }
+      if (depth !== 0) continue;
+      for (var o = 0; o < ops.length; o++) {
+        var op = ops[o];
+        var startIdx = i - op.length + 1;
+        if (startIdx < 0) continue;
+        if (s.slice(startIdx, i + 1) === op) {
+          // Guard unary minus / unary plus (e.g., "-5", "10 * -2", "5 + -3", "x - -5")
+          if ((op === '-' || op === '+') && startIdx >= 0) {
+            var prevCh = dslPrevNonSpaceChar(s, startIdx);
+            if (!prevCh || /[+\-*\/%=(,<>&|]/.test(prevCh)) continue;
+          }
+          // Guard partial match on multi-char comparison ops (>=, <=, !=, ==)
+          if (op === '=' && (s.charAt(startIdx - 1) === '=' || s.charAt(startIdx - 1) === '!' || s.charAt(startIdx - 1) === '<' || s.charAt(startIdx - 1) === '>')) continue;
+          if ((op === '<' || op === '>') && s.charAt(i + 1) === '=') continue;
+          // Ensure word ops like 'and'/'or'/'mod' have word boundaries
+          if (/^[a-z]+$/i.test(op)) {
+            var before = s.charAt(startIdx - 1);
+            var after = s.charAt(i + 1);
+            if (!before || !after || !/[\s)]/.test(before) || !/[\s(]/.test(after)) continue;
+          }
+          var left = s.slice(0, startIdx).trim();
+          var right = s.slice(i + 1).trim();
+          if (left && right) return { op: op, left: left, right: right };
+        }
+      }
+    }
+    return null;
+  }
+
+  function dslStripOuterParens(e) {
+    var s = String(e || '').trim();
+    while (s.length >= 2 && s.charAt(0) === '(' && s.charAt(s.length - 1) === ')') {
+      var d = 0, wraps = true, q = null;
+      for (var i = 0; i < s.length - 1; i++) {
+        var ch = s.charAt(i);
+        if (q) {
+          if (ch === q && s.charAt(i - 1) !== '\\') q = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'") { q = ch; continue; }
+        if (ch === '(') d++;
+        else if (ch === ')') d--;
+        if (d === 0) { wraps = false; break; }
+      }
+      if (!wraps) break;
+      s = s.slice(1, -1).trim();
+    }
+    return s;
+  }
+
+  function dslCompileReporter(expr, target, hint) {
+    var e = dslStripOuterParens(expr);
+    if (!e) return hint === 'text' ? '<shadow type="text"><field name="TEXT"></field></shadow>' : '<shadow type="math_number"><field name="NUM">0</field></shadow>';
+    if (dslIsQuoted(e)) return '<shadow type="text"><field name="TEXT">' + dslEscXml(dslUnquote(e)) + '</field></shadow>';
+    if (/^-?\d+(?:\.\d+)?$/.test(e)) return '<shadow type="math_number"><field name="NUM">' + e + '</field></shadow>';
+
+    // Split binary arithmetic FIRST so "random 1 to 5 + random 1 to 5" parses correctly!
+    var addSub = dslSplitBinaryOp(e, ['+', '-']);
+    if (addSub) {
+      var opAdd = addSub.op === '+' ? 'operator_add' : 'operator_subtract';
+      return '<block type="' + opAdd + '"><value name="NUM1">' + dslNumOrExpr(addSub.left, target) + '</value><value name="NUM2">' + dslNumOrExpr(addSub.right, target) + '</value></block>';
+    }
+    var mulDiv = dslSplitBinaryOp(e, ['*', '/', 'mod', '%']);
+    if (mulDiv) {
+      var opMul = mulDiv.op === '*' ? 'operator_multiply' : (mulDiv.op === '/' ? 'operator_divide' : 'operator_mod');
+      return '<block type="' + opMul + '"><value name="NUM1">' + dslNumOrExpr(mulDiv.left, target) + '</value><value name="NUM2">' + dslNumOrExpr(mulDiv.right, target) + '</value></block>';
+    }
+
+    var m;
+    if ((m = e.match(/^var\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+      return '<block type="data_variable">' + dslVarField(dslUnquote(m[1]), target, false) + '</block>';
+    }
+    if ((m = e.match(/^random\s+(.+?)\s+to\s+(.+)$/i))) {
+      return '<block type="operator_random"><value name="FROM">' + dslNumOrExpr(m[1], target) + '</value><value name="TO">' + dslNumOrExpr(m[2], target) + '</value></block>';
+    }
+    if ((m = e.match(/^round\s+(.+)$/i))) {
+      return '<block type="operator_round"><value name="NUM">' + dslNumOrExpr(m[1], target) + '</value></block>';
+    }
+    if ((m = e.match(/^abs\s+(.+)$/i))) {
+      return '<block type="operator_mathop"><field name="OPERATOR">abs</field><value name="NUM">' + dslNumOrExpr(m[1], target) + '</value></block>';
+    }
+    if ((m = e.match(/^join\s+("[^"]*"|'[^']*'|\S+)\s+(.+)$/i))) {
+      return '<block type="operator_join"><value name="STRING1">' + dslTextOrExpr(m[1], target) + '</value><value name="STRING2">' + dslTextOrExpr(m[2], target) + '</value></block>';
+    }
+    if ((m = e.match(/^length\s+of\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+      return '<block type="data_lengthoflist">' + dslVarField(dslUnquote(m[1]), target, true) + '</block>';
+    }
+    if ((m = e.match(/^item\s+(.+?)\s+of\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+      return '<block type="data_itemoflist">' + dslVarField(dslUnquote(m[2]), target, true) + '<value name="INDEX">' + dslNumOrExpr(m[1], target) + '</value></block>';
+    }
+    if (/^(x\s*pos|x\s*position)$/i.test(e)) return '<block type="motion_xposition"></block>';
+    if (/^(y\s*pos|y\s*position)$/i.test(e)) return '<block type="motion_yposition"></block>';
+    if (/^direction$/i.test(e)) return '<block type="motion_direction"></block>';
+    if (/^size$/i.test(e)) return '<block type="looks_size"></block>';
+    if (/^timer$/i.test(e)) return '<block type="sensing_timer"></block>';
+    if (/^mouse\s*x$/i.test(e)) return '<block type="sensing_mousex"></block>';
+    if (/^mouse\s*y$/i.test(e)) return '<block type="sensing_mousey"></block>';
+
+    // Fix Bug #8: in text contexts (say/think), only treat bare identifier as variable if it exists!
+    if (dslFindVarId(e, target, false)) {
+      return '<block type="data_variable">' + dslVarField(e, target, false) + '</block>';
+    }
+    if (hint === 'num' && /^[a-zA-Z_][\w]*$/.test(e)) {
+      return '<block type="data_variable">' + dslVarField(e, target, false) + '</block>';
+    }
+    return '<shadow type="text"><field name="TEXT">' + dslEscXml(e) + '</field></shadow>';
+  }
+
+  function dslCompileCondition(expr, target) {
+    var e = dslStripOuterParens(expr);
+    if (!e) return '';
+    var orSplit = dslSplitBinaryOp(e, ['or', '||']);
+    if (orSplit) {
+      return '<block type="operator_or"><value name="OPERAND1">' + dslCompileCondition(orSplit.left, target) + '</value><value name="OPERAND2">' + dslCompileCondition(orSplit.right, target) + '</value></block>';
+    }
+    var andSplit = dslSplitBinaryOp(e, ['and', '&&']);
+    if (andSplit) {
+      return '<block type="operator_and"><value name="OPERAND1">' + dslCompileCondition(andSplit.left, target) + '</value><value name="OPERAND2">' + dslCompileCondition(andSplit.right, target) + '</value></block>';
+    }
+    var m;
+    if ((m = e.match(/^not\s+(.+)$/i))) {
+      return '<block type="operator_not"><value name="OPERAND">' + dslCompileCondition(m[1], target) + '</value></block>';
+    }
+    if ((m = e.match(/^key\s+("[^"]*"|'[^']*'|\S+)\s+pressed$/i))) {
+      return '<block type="sensing_keypressed"><value name="KEY_OPTION"><shadow type="sensing_keyoptions"><field name="KEY_OPTION">' + dslEscXml(dslUnquote(m[1])) + '</field></shadow></value></block>';
+    }
+    if ((m = e.match(/^touching\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+      var tgt = dslUnquote(m[1]);
+      var lowerT = tgt.toLowerCase();
+      if (lowerT === 'edge') tgt = '_edge_';
+      else if (lowerT === 'mouse' || lowerT === 'mouse-pointer') tgt = '_mouse_';
+      return '<block type="sensing_touchingobject"><value name="TOUCHINGOBJECTMENU"><shadow type="sensing_touchingobjectmenu"><field name="TOUCHINGOBJECTMENU">' + dslEscXml(tgt) + '</field></shadow></value></block>';
+    }
+    if (/^mouse\s*down$/i.test(e)) return '<block type="sensing_mousedown"></block>';
+
+    // Fix Bug #2: support >=, <=, != via standard Scratch 3.0 not(<), not(>), not(=)
+    var cmp = dslSplitBinaryOp(e, ['>=', '<=', '!=', '==', '=', '<', '>']);
+    if (cmp) {
+      var leftXml = dslTextOrExpr(cmp.left, target);
+      var rightXml = dslTextOrExpr(cmp.right, target);
+      if (cmp.op === '>=') {
+        return '<block type="operator_not"><value name="OPERAND"><block type="operator_lt"><value name="OPERAND1">' + leftXml + '</value><value name="OPERAND2">' + rightXml + '</value></block></value></block>';
+      }
+      if (cmp.op === '<=') {
+        return '<block type="operator_not"><value name="OPERAND"><block type="operator_gt"><value name="OPERAND1">' + leftXml + '</value><value name="OPERAND2">' + rightXml + '</value></block></value></block>';
+      }
+      if (cmp.op === '!=') {
+        return '<block type="operator_not"><value name="OPERAND"><block type="operator_equals"><value name="OPERAND1">' + leftXml + '</value><value name="OPERAND2">' + rightXml + '</value></block></value></block>';
+      }
+      var opCmp = cmp.op === '<' ? 'operator_lt' : (cmp.op === '>' ? 'operator_gt' : 'operator_equals');
+      return '<block type="' + opCmp + '"><value name="OPERAND1">' + leftXml + '</value><value name="OPERAND2">' + rightXml + '</value></block>';
+    }
+    return '';
+  }
+
+  function dslStripLineComment(rawLine) {
+    // Fix Bug #4: respect quoted strings so "https://..." is never truncated!
+    var q = null;
+    for (var i = 0; i < rawLine.length; i++) {
+      var ch = rawLine.charAt(i);
+      if (q) {
+        if (ch === q && rawLine.charAt(i - 1) !== '\\') q = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { q = ch; continue; }
+      if (ch === '/' && rawLine.charAt(i + 1) === '/') {
+        return rawLine.slice(0, i);
+      }
+    }
+    return rawLine;
+  }
+
+  function dslTokenizeLines(dsl) {
+    var rawLines = String(dsl || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    var out = [];
+    for (var i = 0; i < rawLines.length; i++) {
+      var line = dslStripLineComment(rawLines[i]).trim();
+      if (!line) continue;
+      var buf = '';
+      var q = null;
+      for (var j = 0; j < line.length; j++) {
+        var ch = line.charAt(j);
+        if (q) {
+          buf += ch;
+          if (ch === q && line.charAt(j - 1) !== '\\') q = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'") { q = ch; buf += ch; continue; }
+        if (ch === '{') {
+          if (buf.trim()) out.push({ text: buf.trim() + ' {', line: i + 1 });
+          else out.push({ text: '{', line: i + 1 });
+          buf = '';
+        } else if (ch === '}') {
+          if (buf.trim()) out.push({ text: buf.trim(), line: i + 1 });
+          out.push({ text: '}', line: i + 1 });
+          buf = '';
+        } else if (ch === ';') {
+          if (buf.trim()) out.push({ text: buf.trim(), line: i + 1 });
+          buf = '';
+        } else {
+          buf += ch;
+        }
+      }
+      if (buf.trim()) out.push({ text: buf.trim(), line: i + 1 });
+    }
+    return out;
+  }
+
+  function dslIsCapBlock(xml) {
+    if (!xml) return false;
+    if (/^<block\s+type="control_forever"[\s>]/.test(xml)) return true;
+    if (/^<block\s+type="control_delete_this_clone"[\s>]/.test(xml)) return true;
+    if (/^<block\s+type="control_stop"[\s>]/.test(xml) && /<mutation\s+hasnext="false"/.test(xml)) return true;
+    return false;
+  }
+
+  function dslChainBlocks(blocksXml, errors) {
+    if (!blocksXml.length) return '';
+    // Fix Bug #3: never attach <next> after a cap block!
+    var trimmed = [];
+    for (var k = 0; k < blocksXml.length; k++) {
+      trimmed.push(blocksXml[k]);
+      if (dslIsCapBlock(blocksXml[k]) && k < blocksXml.length - 1) {
+        if (errors) errors.push('Cannot place statements directly after a cap block (forever / stop all / stop this script / delete this clone).');
+        break;
+      }
+    }
+    var acc = trimmed[trimmed.length - 1];
+    for (var i = trimmed.length - 2; i >= 0; i--) {
+      acc = trimmed[i].replace(/<\/block>$/, '<next>' + acc + '</next></block>');
+    }
+    return acc;
+  }
+
+  function compileScratchDslToXml(dsl, target) {
+    var tokens = dslTokenizeLines(dsl);
+    var pos = 0;
+    var errors = [];
+    var topStacks = [];
+    var pendingX = null;
+    var pendingY = null;
+
+    function parseBlockBody() {
+      var stmts = [];
+      while (pos < tokens.length) {
+        var tok = tokens[pos];
+        if (tok.text === '}') { pos++; return stmts; }
+        var compiled = parseStatement();
+        if (compiled) stmts.push(compiled);
+      }
+      errors.push('Missing closing brace "}" at end of script.');
+      return stmts;
+    }
+
+    function parseHeader(text, lineNum) {
+      var t = text.replace(/\s*\{\s*$/, '').trim();
+      var m;
+      var hx = null, hy = null;
+      var atMatch = t.match(/\s+at\s+(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/i);
+      if (atMatch) {
+        hx = Number(atMatch[1]);
+        hy = Number(atMatch[2]);
+        t = t.slice(0, atMatch.index).trim();
+      } else if (pendingX !== null) {
+        hx = pendingX; hy = pendingY;
+        pendingX = null; pendingY = null;
+      }
+      var posAttrs = (hx !== null ? ' x="' + hx + '"' : '') + (hy !== null ? ' y="' + hy + '"' : '');
+
+      if (/^when\s+(?:flag|green\s*flag)$/i.test(t)) return { open: '<block type="event_whenflagclicked"' + posAttrs + '></block>' };
+      if (/^when\s+(?:clicked|sprite\s*clicked)$/i.test(t)) return { open: '<block type="event_whenthisspriteclicked"' + posAttrs + '></block>' };
+      if (/^when\s+clone\s*starts?$/i.test(t)) return { open: '<block type="control_start_as_clone"' + posAttrs + '></block>' };
+      if ((m = t.match(/^when\s+key\s+("[^"]*"|'[^']*'|\S+)(?:\s+pressed)?$/i))) {
+        return { open: '<block type="event_whenkeypressed"' + posAttrs + '><field name="KEY_OPTION">' + dslEscXml(dslUnquote(m[1])) + '</field></block>' };
+      }
+      if ((m = t.match(/^when\s+(?:receive|broadcast)\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        // Fix Bug #7: auto-resolve broadcast ID when present on Stage
+        return { open: '<block type="event_whenbroadcastreceived"' + posAttrs + '>' + dslBroadcastField(dslUnquote(m[1])) + '</block>' };
+      }
+      errors.push('Line ' + lineNum + ': Unrecognized event/block header: "' + t + '"');
+      return null;
+    }
+
+    function parseIfChain(condExpr) {
+      var body = parseBlockBody();
+      var bodyXml = dslChainBlocks(body, errors);
+      var condXml = dslCompileCondition(condExpr, target);
+      if (!condXml) {
+        errors.push('Invalid condition in if statement: "' + condExpr + '"');
+      }
+      // Fix Bug #5: support else if <cond> { ... } recursively
+      if (pos < tokens.length) {
+        var nextTok = tokens[pos].text;
+        var elseIfMatch = nextTok.match(/^else\s+if\s+(.+?)\s*\{\s*$/i);
+        if (elseIfMatch) {
+          pos++;
+          var nestedIf = parseIfChain(elseIfMatch[1]);
+          return '<block type="control_if_else">' +
+            (condXml ? '<value name="CONDITION">' + condXml + '</value>' : '') +
+            (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') +
+            '<statement name="SUBSTACK2">' + nestedIf + '</statement>' +
+            '</block>';
+        }
+        if (/^else\s*\{\s*$/i.test(nextTok)) {
+          pos++;
+          var elseBody = dslChainBlocks(parseBlockBody(), errors);
+          return '<block type="control_if_else">' +
+            (condXml ? '<value name="CONDITION">' + condXml + '</value>' : '') +
+            (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') +
+            (elseBody ? '<statement name="SUBSTACK2">' + elseBody + '</statement>' : '') +
+            '</block>';
+        }
+      }
+      return '<block type="control_if">' +
+        (condXml ? '<value name="CONDITION">' + condXml + '</value>' : '') +
+        (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') +
+        '</block>';
+    }
+
+    function parseStatement() {
+      if (pos >= tokens.length) return null;
+      var tok = tokens[pos++];
+      var t = tok.text.trim();
+      var ln = tok.line;
+      var m;
+
+      if (/\{\s*$/.test(t)) {
+        var hdr = t.replace(/\s*\{\s*$/, '').trim();
+        if ((m = hdr.match(/^if\s+(.+)$/i))) {
+          return parseIfChain(m[1]);
+        }
+        var body = parseBlockBody();
+        var bodyXml = dslChainBlocks(body, errors);
+        if (/^forever$/i.test(hdr)) {
+          return '<block type="control_forever">' + (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') + '</block>';
+        }
+        if ((m = hdr.match(/^repeat\s+(.+)$/i))) {
+          return '<block type="control_repeat"><value name="TIMES">' + dslNumOrExpr(m[1], target) + '</value>' + (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') + '</block>';
+        }
+        if ((m = hdr.match(/^every\s+(.+?)\s*seconds?$/i))) {
+          var waitBlk = '<block type="control_wait"><value name="DURATION">' + dslNumOrExpr(m[1], target) + '</value></block>';
+          var inner = dslChainBlocks([waitBlk].concat(body), errors);
+          return '<block type="control_forever"><statement name="SUBSTACK">' + inner + '</statement></block>';
+        }
+        errors.push('Line ' + ln + ': Unrecognized block statement: "' + hdr + ' {"');
+        return null;
+      }
+
+      if ((m = t.match(/^wait\s+until\s+(.+)$/i))) {
+        var wu = dslCompileCondition(m[1], target);
+        return '<block type="control_wait_until">' + (wu ? '<value name="CONDITION">' + wu + '</value>' : '') + '</block>';
+      }
+      if ((m = t.match(/^wait\s+(.+?)(?:\s*seconds?)?$/i))) {
+        return '<block type="control_wait"><value name="DURATION">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^stop\s+(all|this\s*script|other\s*scripts(?:\s+in\s+sprite)?)$/i))) {
+        var opt = m[1].toLowerCase().replace(/\s+/g, ' ');
+        if (opt === 'other scripts') opt = 'other scripts in sprite';
+        var hasNext = (opt === 'other scripts in sprite') ? 'true' : 'false';
+        // Fix Bug #3: include Scratch 3.0 mutation hasnext attribute on control_stop
+        return '<block type="control_stop"><mutation hasnext="' + hasNext + '"></mutation><field name="STOP_OPTION">' + dslEscXml(opt) + '</field></block>';
+      }
+      if (/^create\s+clone$/i.test(t)) {
+        return '<block type="control_create_clone_of"><value name="CLONE_OPTION"><shadow type="control_create_clone_of_menu"><field name="CLONE_OPTION">_myself_</field></shadow></value></block>';
+      }
+      if (/^delete\s+this\s+clone$/i.test(t)) return '<block type="control_delete_this_clone"></block>';
+      if ((m = t.match(/^move\s+(.+?)(?:\s+steps?)?$/i))) {
+        return '<block type="motion_movesteps"><value name="STEPS">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^turn\s+(?:left|ccw)\s+(.+)$/i))) {
+        return '<block type="motion_turnleft"><value name="DEGREES">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^turn\s+(?:right|cw\s+)?(.+)$/i))) {
+        return '<block type="motion_turnright"><value name="DEGREES">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^go\s*to\s+(.+?)\s*,\s*(.+)$/i))) {
+        return '<block type="motion_gotoxy"><value name="X">' + dslNumOrExpr(m[1], target) + '</value><value name="Y">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^change\s+x\s+by\s+(.+)$/i))) {
+        return '<block type="motion_changexby"><value name="DX">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^change\s+y\s+by\s+(.+)$/i))) {
+        return '<block type="motion_changeyby"><value name="DY">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      // Fix Bug #6: support "set x = 10", "set x to 10", "set x 10" cleanly without leaving "= "
+      if ((m = t.match(/^set\s+x\s+(?:to\s+|=\s*)?(.+)$/i))) {
+        return '<block type="motion_setx"><value name="X">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^set\s+y\s+(?:to\s+|=\s*)?(.+)$/i))) {
+        return '<block type="motion_sety"><value name="Y">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^point\s+(?:in\s+direction\s+|=\s*)?(.+)$/i))) {
+        return '<block type="motion_pointindirection"><value name="DIRECTION">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if (/^(?:bounce|if\s+on\s+edge\s+bounce)$/i.test(t)) return '<block type="motion_ifonedgebounce"></block>';
+      if ((m = t.match(/^say\s+(.+?)\s+for\s+(.+?)(?:\s*seconds?|\s*secs?)?$/i))) {
+        return '<block type="looks_sayforsecs"><value name="MESSAGE">' + dslTextOrExpr(m[1], target) + '</value><value name="SECS">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^say\s+(.+)$/i))) {
+        return '<block type="looks_say"><value name="MESSAGE">' + dslTextOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^think\s+(.+?)\s+for\s+(.+?)(?:\s*seconds?|\s*secs?)?$/i))) {
+        return '<block type="looks_thinkforsecs"><value name="MESSAGE">' + dslTextOrExpr(m[1], target) + '</value><value name="SECS">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^think\s+(.+)$/i))) {
+        return '<block type="looks_think"><value name="MESSAGE">' + dslTextOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^switch\s+costume\s+(?:to\s+)?("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="looks_switchcostumeto"><value name="COSTUME"><shadow type="looks_costume"><field name="COSTUME">' + dslEscXml(dslUnquote(m[1])) + '</field></shadow></value></block>';
+      }
+      if (/^next\s+costume$/i.test(t)) return '<block type="looks_nextcostume"></block>';
+      if (/^show$/i.test(t)) return '<block type="looks_show"></block>';
+      if (/^hide$/i.test(t)) return '<block type="looks_hide"></block>';
+      if ((m = t.match(/^set\s+size\s+(?:to\s+|=\s*)?(.+)$/i))) {
+        return '<block type="looks_setsizeto"><value name="SIZE">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^change\s+size\s+by\s+(.+)$/i))) {
+        return '<block type="looks_changesizeby"><value name="CHANGE">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      // List statements
+      if ((m = t.match(/^add\s+(.+?)\s+to\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_addtolist">' + dslVarField(dslUnquote(m[2]), target, true) + '<value name="ITEM">' + dslTextOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^delete\s+all\s+of\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_deletealloflist">' + dslVarField(dslUnquote(m[1]), target, true) + '</block>';
+      }
+      if ((m = t.match(/^delete\s+(.+?)\s+of\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_deleteoflist">' + dslVarField(dslUnquote(m[2]), target, true) + '<value name="INDEX">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^set\s+(?:var\s+)?("[^"]*"|'[^']*'|\S+)\s*(?:=|to)\s*(.+)$/i))) {
+        var svName = dslUnquote(m[1]);
+        return '<block type="data_setvariableto">' + dslVarField(svName, target, false) + '<value name="VALUE">' + dslTextOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^change\s+(?:var\s+)?("[^"]*"|'[^']*'|\S+)\s+by\s+(.+)$/i))) {
+        var cvName = dslUnquote(m[1]);
+        return '<block type="data_changevariableby">' + dslVarField(cvName, target, false) + '<value name="VALUE">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^show\s+var\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_showvariable">' + dslVarField(dslUnquote(m[1]), target, false) + '</block>';
+      }
+      if ((m = t.match(/^hide\s+var\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_hidevariable">' + dslVarField(dslUnquote(m[1]), target, false) + '</block>';
+      }
+      if ((m = t.match(/^broadcast\s+("[^"]*"|'[^']*'|\S+)\s+and\s+wait$/i))) {
+        return '<block type="event_broadcastandwait"><value name="BROADCAST_INPUT"><shadow type="event_broadcast_menu">' + dslBroadcastField(dslUnquote(m[1])) + '</shadow></value></block>';
+      }
+      if ((m = t.match(/^broadcast\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="event_broadcast"><value name="BROADCAST_INPUT"><shadow type="event_broadcast_menu">' + dslBroadcastField(dslUnquote(m[1])) + '</shadow></value></block>';
+      }
+
+      errors.push('Line ' + ln + ': Unrecognized statement: "' + t + '"');
+      return null;
+    }
+
+    while (pos < tokens.length) {
+      var cur = tokens[pos];
+      var atDirective = cur.text.match(/^@?at\s+(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/i);
+      if (atDirective) {
+        pendingX = Number(atDirective[1]);
+        pendingY = Number(atDirective[2]);
+        pos++;
+        continue;
+      }
+      if (/^when\s+/i.test(cur.text) && /\{\s*$/.test(cur.text)) {
+        pos++;
+        var header = parseHeader(cur.text, cur.line);
+        var bodyStmts = parseBlockBody();
+        if (header) {
+          topStacks.push(dslChainBlocks([header.open].concat(bodyStmts), errors));
+        }
+        continue;
+      }
+      var loose = parseStatement();
+      if (loose) topStacks.push(loose);
+    }
+
+    if (errors.length) {
+      return { valid: false, errors: errors, xml: '' };
+    }
+    if (!topStacks.length) {
+      return { valid: false, errors: ['DSL produced no Scratch blocks.'], xml: '' };
+    }
+    return { valid: true, errors: [], xml: topStacks.join('\n') };
+  }
+
+  AGENT_ACTIONS.add_blocks_dsl = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    var dsl = String((args && (args.dsl || args.code)) || '').trim();
+    if (!dsl) return { error: 'Missing dsl argument.' };
+    var compiled = compileScratchDslToXml(dsl, res.target);
+    if (!compiled.valid) {
+      return { error: 'DSL syntax error:\n' + compiled.errors.join('\n') };
+    }
+    var xmlArgs = { sprite_name: res.spriteName, xml: compiled.xml };
+    if (args.x !== undefined) xmlArgs.x = args.x;
+    if (args.y !== undefined) xmlArgs.y = args.y;
+    return AGENT_ACTIONS.add_blocks_xml(xmlArgs);
+  };
+
   AGENT_ACTIONS.present_plan = function (args) {
     var title = String((args && args.title) || 'Execution Plan');
     var steps = (args && Array.isArray(args.steps)) ? args.steps : [];
@@ -4203,6 +4837,7 @@
   function doSend(userText, contentEl, agentHop) {
     var hop = agentHop || 0;
     if (hop === 0 && (!userText.trim() || isProcessing)) return;
+    if (hop === 0) doSend._nudgeCount = 0;
     isProcessing = true;
     retryCount = 0;
     updateMiniHudStatus('BeaBea đang suy nghĩ...');
@@ -4232,7 +4867,23 @@
             renderChat(contentEl);
             bindActionButtons(contentEl);
 
-            var actions = extractActions(streamingContent);
+            var extracted = extractActionsWithErrors(streamingContent);
+            var actions = extracted.actions;
+            var parseErrors = extracted.errors;
+
+            // 1) Never silently swallow malformed <action> JSON — feed back to AI to fix
+            if (parseErrors.length > 0 && actions.length === 0) {
+              if (hop < Math.min(maxAutoSteps, 50)) {
+                var parseErrMsg = '[TOOL_RESULT parse_error]: Your <action> tag could not be parsed:\n- ' +
+                  parseErrors.join('\n- ') + '\nPlease fix the JSON and retry the tool call now.';
+                addAgentLog('warn', 'action_parse', '-', parseErrors[0]);
+                chatHistory.push({ role: 'user', content: parseErrMsg, hiddenInUI: true });
+                updateMiniHudStatus(t('parseErrorRetrying'));
+                doSend('', contentEl, hop + 1);
+                return;
+              }
+            }
+
             if (actions.length > 0) {
               // Multi-action batch handling
               var mutatingActions = actions.filter(function (a) { return !READ_ONLY_ACTIONS[a.type]; });
@@ -4281,9 +4932,17 @@
                   });
                   return;
                 }
+                if ((autoConfirmActions || READ_ONLY_ACTIONS[action.type]) && hop >= maxAutoSteps) {
+                  isProcessing = false;
+                  updateMiniHudStatus(t('statusReady'));
+                  chatHistory.push({ role: 'assistant', content: '⏸ ' + t('maxStepsReachedTitle', maxAutoSteps), showContinueBtn: true });
+                  persistChatHistory();
+                  renderChat(contentEl);
+                  return;
+                }
                 // Single mutating action without autoConfirm → show action card (existing path via chatRowHTML)
                 isProcessing = false;
-                updateMiniHudStatus('Sẵn sàng');
+                updateMiniHudStatus(t('statusReady'));
                 renderChat(contentEl);
                 return;
               }
@@ -4315,8 +4974,30 @@
               }
             }
 
+            // 2) Auto-nudge: AI talked without calling any tool while checklist still has pending items
+            var hasPendingChecklist = (currentMode === 'code' || currentMode === 'debug') &&
+              agentChecklist && Array.isArray(agentChecklist.items) &&
+              agentChecklist.items.some(function (it) { return it.status === 'pending' || it.status === 'in_progress'; });
+            if (hasPendingChecklist && hop < maxAutoSteps && doSend._nudgeCount < 2) {
+              doSend._nudgeCount = (doSend._nudgeCount || 0) + 1;
+              var pendingList = agentChecklist.items
+                .filter(function (it) { return it.status === 'pending' || it.status === 'in_progress'; })
+                .slice(0, 5)
+                .map(function (it) { return '- [' + it.id + '] ' + it.text; })
+                .join('\n');
+              chatHistory.push({
+                role: 'user',
+                content: '[SYSTEM_NUDGE]: You did not emit any <action> tool call in your last reply, but your checklist still has unfinished tasks:\n' +
+                  pendingList + '\nDo not just describe what you plan to do — call the next tool NOW (prefer add_blocks_dsl for scripts), and mark finished items with update_checklist_item.',
+                hiddenInUI: true
+              });
+              doSend('', contentEl, hop + 1);
+              return;
+            }
+            doSend._nudgeCount = 0;
+
             isProcessing = false;
-            updateMiniHudStatus('Sẵn sàng');
+            updateMiniHudStatus(t('statusReady'));
             renderChat(contentEl);
             return;
           }
@@ -4555,6 +5236,17 @@
         var ms = contentEl.querySelector('#modeSelect');
         if (ms) { ms.value = 'code'; }
         executePlanSteps(planSteps, contentEl);
+      };
+    }
+    var contBtns = contentEl.querySelectorAll('[data-continue-steps]');
+    for (var cb = 0; cb < contBtns.length; cb++) {
+      contBtns[cb].onclick = function () {
+        if (isProcessing) return;
+        maxAutoSteps = Math.min(50, maxAutoSteps + 10);
+        safeSet('beabea_max_auto_steps', String(maxAutoSteps));
+        this.remove();
+        chatHistory.push({ role: 'user', content: 'Continue from where you stopped and finish the remaining tasks.', hiddenInUI: true });
+        doSend('', contentEl, 0);
       };
     }
     var planRevises = contentEl.querySelectorAll('[data-plan-revise]');
@@ -5104,9 +5796,13 @@
     var actionHtml = '';
     var allActions = extractActions(m.content);
     if (allActions.length === 1 && action && !autoConfirmActions && !READ_ONLY_ACTIONS[action.type]) {
-      var visualBlocksHtml = (action.type === 'add_blocks_xml' && action.args && action.args.xml)
-        ? renderVisualBlocksPreview(action.args.xml)
-        : '';
+      var visualBlocksHtml = '';
+      if (action.type === 'add_blocks_xml' && action.args && action.args.xml) {
+        visualBlocksHtml = renderVisualBlocksPreview(action.args.xml);
+      } else if (action.type === 'add_blocks_dsl' && action.args && (action.args.dsl || action.args.code)) {
+        var prevComp = compileScratchDslToXml(action.args.dsl || action.args.code, getTargetByName(action.args.sprite_name));
+        if (prevComp && prevComp.valid) visualBlocksHtml = renderVisualBlocksPreview(prevComp.xml);
+      }
       var targetHint = (action.args && action.args.sprite_name) ? (' → @' + escHtml(action.args.sprite_name)) : '';
       actionHtml = '<div class="bb-action-card bb-batch-card">' +
         '<div style="font-size:12px;color:var(--bb-accent);font-weight:600">' + escHtml(action.type) + targetHint + '</div>' +
@@ -5164,8 +5860,11 @@
     if (m.snapshotDataUrl) {
       thumbnailHtml = '<div style="margin-top:8px"><img class="bb-snapshot-thumb" src="' + escHtml(m.snapshotDataUrl) + '" alt="Stage snapshot"></div>';
     }
+    var continueHtml = m.showContinueBtn
+      ? '<div style="margin-top:8px"><button class="bb-btn" data-continue-steps="1">' + escHtml(t('continueStepsBtn')) + '</button></div>'
+      : '';
     var cursorHtml = m.streaming ? '<span class="bb-stream-cursor" aria-hidden="true"></span>' : '';
-    return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot' + (m.streaming ? ' bb-streaming' : '') + '">' + reasoningHtml + renderMarkdown(visibleContent) + cursorHtml + planHtml + thumbnailHtml + actionHtml + '</div></div>';
+    return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot' + (m.streaming ? ' bb-streaming' : '') + '">' + reasoningHtml + renderMarkdown(visibleContent) + cursorHtml + continueHtml + planHtml + thumbnailHtml + actionHtml + '</div></div>';
   }
 
   function buildEmptyStateHTML() {
