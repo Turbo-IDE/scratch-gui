@@ -213,7 +213,20 @@
       kiloLoginDesc: 'Bạn chưa cấu hình nhà cung cấp AI nào. Hãy dán OAuth Access Token của Kilo Code để bắt đầu, hoặc mở Cài đặt để chọn provider khác.',
       kiloLoginSaveSend: 'Lưu & Gửi ngay',
       kiloLoginOpenSettings: 'Mở Cài đặt',
-      kiloLoginSkipFree: 'Bỏ qua (dùng miễn phí)'
+      kiloLoginSkipFree: 'Bỏ qua (dùng miễn phí)',
+      kiloLoginBtn: 'Đăng nhập bằng Kilo Code',
+      kiloLoginOpening: 'Đang tạo mã đăng nhập Kilo Code...',
+      kiloLoginInstruction: 'Mở liên kết bên dưới, đăng nhập tài khoản Kilo Code và xác nhận mã:',
+      kiloLoginOpenLink: 'Mở trang đăng nhập Kilo Code ↗',
+      kiloLoginWaiting: 'Đang chờ bạn xác nhận trên trình duyệt...',
+      kiloLoginSuccess: 'Đã đăng nhập Kilo Code ($1)!',
+      kiloLoginDenied: 'Bạn đã từ chối đăng nhập.',
+      kiloLoginExpired: 'Mã đăng nhập đã hết hạn. Vui lòng thử lại.',
+      kiloLoginCorsHint: 'Trình duyệt chặn CORS khi gọi api.kilo.ai. Bạn có thể mở app.kilo.ai/profile lấy token và dán thủ công bên dưới.',
+      kiloManualFallback: 'Hoặc dán token thủ công (dự phòng)',
+      kiloSignedInAs: 'Đã đăng nhập: $1',
+      kiloSignOut: 'Đăng xuất',
+      kiloCancel: 'Hủy'
     },
     en: {
       title: 'BeaBea Coding Agent',
@@ -376,7 +389,20 @@
       kiloLoginDesc: 'No AI provider is configured yet. Paste your Kilo Code OAuth Access Token to continue, or open Settings to choose another provider.',
       kiloLoginSaveSend: 'Save & Send',
       kiloLoginOpenSettings: 'Open Settings',
-      kiloLoginSkipFree: 'Skip (use free tier)'
+      kiloLoginSkipFree: 'Skip (use free tier)',
+      kiloLoginBtn: 'Sign in with Kilo Code',
+      kiloLoginOpening: 'Requesting Kilo Code login code...',
+      kiloLoginInstruction: 'Open the link below, sign in to Kilo Code, and approve this code:',
+      kiloLoginOpenLink: 'Open Kilo Code Login ↗',
+      kiloLoginWaiting: 'Waiting for browser approval...',
+      kiloLoginSuccess: 'Signed in to Kilo Code ($1)!',
+      kiloLoginDenied: 'Login was denied.',
+      kiloLoginExpired: 'Login code expired. Please try again.',
+      kiloLoginCorsHint: 'Browser CORS blocked api.kilo.ai. You can copy a token from app.kilo.ai/profile and paste it below.',
+      kiloManualFallback: 'Or paste token manually (fallback)',
+      kiloSignedInAs: 'Signed in: $1',
+      kiloSignOut: 'Sign out',
+      kiloCancel: 'Cancel'
     }
   };
 
@@ -671,7 +697,106 @@
     return false;
   }
 
+  var KILO_DEVICE_AUTH_BASE = 'https://api.kilo.ai/api/device-auth/codes';
+  var kiloDevicePollTimer = null;
+  var kiloUserEmail = safeGet('beabea_kilo_user_email', '');
+
+  function stopKiloDeviceAuthPolling() {
+    if (kiloDevicePollTimer) {
+      clearTimeout(kiloDevicePollTimer);
+      kiloDevicePollTimer = null;
+    }
+  }
+
+  function startKiloDeviceAuthFlow(callbacks) {
+    stopKiloDeviceAuthPolling();
+    var onStatus = (callbacks && callbacks.onStatus) || function () {};
+    var onCode = (callbacks && callbacks.onCode) || function () {};
+    var onSuccess = (callbacks && callbacks.onSuccess) || function () {};
+    var onError = (callbacks && callbacks.onError) || function () {};
+
+    onStatus(t('kiloLoginOpening'));
+    fetch(KILO_DEVICE_AUTH_BASE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var code = data && (data.code || data.user_code || data.deviceCode);
+      var verificationUrl = (data && (data.verificationUrl || data.verification_uri_complete || data.verification_uri)) || 'https://kilo.ai/device';
+      var expiresIn = (data && Number(data.expiresIn || data.expires_in)) || 600;
+      if (!code) throw new Error('No device code returned by Kilo Code.');
+
+      onCode({ code: String(code), verificationUrl: String(verificationUrl), expiresIn: expiresIn });
+      onStatus(t('kiloLoginWaiting'));
+
+      var deadline = Date.now() + expiresIn * 1000;
+      var pollIntervalMs = 3000;
+
+      function poll() {
+        if (Date.now() > deadline) {
+          stopKiloDeviceAuthPolling();
+          onError(t('kiloLoginExpired'), false);
+          return;
+        }
+        fetch(KILO_DEVICE_AUTH_BASE + '/' + encodeURIComponent(code), {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        }).then(function (res) {
+          if (res.status === 202) {
+            kiloDevicePollTimer = setTimeout(poll, pollIntervalMs);
+            return null;
+          }
+          if (res.status === 403) {
+            stopKiloDeviceAuthPolling();
+            onError(t('kiloLoginDenied'), false);
+            return null;
+          }
+          if (res.status === 410) {
+            stopKiloDeviceAuthPolling();
+            onError(t('kiloLoginExpired'), false);
+            return null;
+          }
+          if (!res.ok) {
+            kiloDevicePollTimer = setTimeout(poll, pollIntervalMs);
+            return null;
+          }
+          return res.json();
+        }).then(function (json) {
+          if (!json) return;
+          if (json.status === 'pending') {
+            kiloDevicePollTimer = setTimeout(poll, pollIntervalMs);
+            return;
+          }
+          var token = json.token || json.accessToken || json.access_token || json.apiKey || '';
+          if (!token) {
+            kiloDevicePollTimer = setTimeout(poll, pollIntervalMs);
+            return;
+          }
+          stopKiloDeviceAuthPolling();
+          var email = json.userEmail || json.email || (json.user && json.user.email) || 'Kilo User';
+          kiloUserEmail = String(email);
+          safeSet('beabea_kilo_user_email', kiloUserEmail);
+          currentProvider = 'kilogateway';
+          safeSet('beabea_provider', 'kilogateway');
+          setProviderKey('kilogateway', token);
+          kiloOAuthPromptDismissed = true;
+          onSuccess({ token: token, email: kiloUserEmail });
+        }).catch(function () {
+          kiloDevicePollTimer = setTimeout(poll, pollIntervalMs);
+        });
+      }
+
+      kiloDevicePollTimer = setTimeout(poll, pollIntervalMs);
+    }).catch(function (err) {
+      var isCorsOrNetwork = !err || /Failed to fetch|NetworkError|CORS/i.test(String(err.message || err));
+      onError(isCorsOrNetwork ? t('kiloLoginCorsHint') : (err.message || String(err)), isCorsOrNetwork);
+    });
+  }
+
   function showKiloOAuthPromptModal(onProceed) {
+    stopKiloDeviceAuthPolling();
     var existing = document.getElementById('bbKiloOAuthModal');
     if (existing) existing.remove();
 
@@ -681,37 +806,90 @@
     overlay.innerHTML =
       '<div class="bb-modal-card">' +
       '  <div style="font-size:15px;font-weight:600;color:var(--bb-text,#1f1f1d);margin-bottom:6px">' + escHtml(t('kiloLoginTitle')) + '</div>' +
-      '  <div style="font-size:12.5px;color:var(--bb-mut,#6f6d66);line-height:1.5;margin-bottom:12px">' + escHtml(t('kiloLoginDesc')) + '</div>' +
-      '  <input id="kiloOAuthModalInput" type="password" placeholder="' + escHtml(t('oauthTokenPlaceholder')) + '" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--bb-line,#e6e4dc);background:var(--bb-input,#fff);color:var(--bb-text,#1f1f1d);font-size:13px;box-sizing:border-box;margin-bottom:12px" autocomplete="off">' +
+      '  <div style="font-size:12.5px;color:var(--bb-mut,#6f6d66);line-height:1.5;margin-bottom:14px">' + escHtml(t('kiloLoginDesc')) + '</div>' +
+      '  <div id="kiloDeviceArea" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">' +
+      '    <button class="bb-btn" id="kiloStartLoginBtn" style="width:100%;padding:10px 14px;font-size:13.5px">' + escHtml(t('kiloLoginBtn')) + '</button>' +
+      '  </div>' +
+      '  <details style="margin-bottom:12px;font-size:12px;color:var(--bb-mut)">' +
+      '    <summary style="cursor:pointer;user-select:none;margin-bottom:6px">' + escHtml(t('kiloManualFallback')) + '</summary>' +
+      '    <div style="display:flex;gap:6px;margin-top:6px">' +
+      '      <input id="kiloOAuthModalInput" type="password" placeholder="' + escHtml(t('oauthTokenPlaceholder')) + '" style="flex:1;padding:7px 10px;border-radius:8px;border:1px solid var(--bb-line,#e6e4dc);background:var(--bb-input,#fff);color:var(--bb-text,#1f1f1d);font-size:12px;box-sizing:border-box" autocomplete="off">' +
+      '      <button class="bb-btn bb-btn-secondary" id="kiloModalSaveBtn" style="padding:6px 10px;font-size:12px">' + escHtml(t('kiloLoginSaveSend')) + '</button>' +
+      '    </div>' +
+      '  </details>' +
       '  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">' +
       '    <button class="bb-btn bb-btn-secondary" id="kiloModalSkipBtn">' + escHtml(t('kiloLoginSkipFree')) + '</button>' +
       '    <button class="bb-btn bb-btn-secondary" id="kiloModalSettingsBtn">' + escHtml(t('kiloLoginOpenSettings')) + '</button>' +
-      '    <button class="bb-btn" id="kiloModalSaveBtn">' + escHtml(t('kiloLoginSaveSend')) + '</button>' +
+      '    <button class="bb-btn bb-btn-secondary" id="kiloModalCancelBtn">' + escHtml(t('kiloCancel')) + '</button>' +
       '  </div>' +
       '</div>';
 
     var host = (beabeaWindow && beabeaWindow.element) ? beabeaWindow.element : document.body;
     host.appendChild(overlay);
 
-    var inp = overlay.querySelector('#kiloOAuthModalInput');
-    if (inp) setTimeout(function () { inp.focus(); }, 20);
+    var deviceArea = overlay.querySelector('#kiloDeviceArea');
+    var startBtn = overlay.querySelector('#kiloStartLoginBtn');
+
+    function triggerDeviceFlow() {
+      startKiloDeviceAuthFlow({
+        onStatus: function (msg) {
+          var st = overlay.querySelector('#kiloDeviceStatus');
+          if (st) st.textContent = msg;
+          else if (deviceArea) deviceArea.innerHTML = '<div id="kiloDeviceStatus" style="font-size:12.5px;color:var(--bb-mut);text-align:center;padding:8px">' + escHtml(msg) + '</div>';
+        },
+        onCode: function (info) {
+          if (!deviceArea) return;
+          deviceArea.innerHTML =
+            '<div style="padding:12px;border-radius:12px;background:var(--bb-head);border:1px solid var(--bb-line);text-align:center">' +
+            '  <div style="font-size:12px;color:var(--bb-mut);margin-bottom:8px">' + escHtml(t('kiloLoginInstruction')) + '</div>' +
+            '  <div style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:22px;font-weight:700;letter-spacing:3px;color:var(--bb-accent);margin-bottom:10px">' + escHtml(info.code) + '</div>' +
+            '  <a href="' + escHtml(info.verificationUrl) + '" target="_blank" rel="noopener noreferrer" class="bb-btn" style="text-decoration:none;display:inline-flex">' + escHtml(t('kiloLoginOpenLink')) + '</a>' +
+            '  <div id="kiloDeviceStatus" style="font-size:11.5px;color:var(--bb-mut);margin-top:8px">' + escHtml(t('kiloLoginWaiting')) + '</div>' +
+            '</div>';
+          try { window.open(info.verificationUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
+        },
+        onSuccess: function (res) {
+          overlay.remove();
+          showActionToast('✅ Kilo Code', t('kiloLoginSuccess', res.email), 'success');
+          if (typeof onProceed === 'function') onProceed();
+        },
+        onError: function (msg, isCors) {
+          if (!deviceArea) return;
+          deviceArea.innerHTML =
+            '<div style="font-size:12px;color:#ef4444;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,.08);line-height:1.45">' + escHtml(msg) +
+            (isCors ? ' <a href="https://app.kilo.ai/profile" target="_blank" rel="noopener noreferrer" style="color:var(--bb-accent);font-weight:600">app.kilo.ai/profile ↗</a>' : '') +
+            '</div>' +
+            '<button class="bb-btn" id="kiloRetryLoginBtn" style="width:100%">' + escHtml(t('kiloLoginBtn')) + '</button>';
+          var retryBtn = deviceArea.querySelector('#kiloRetryLoginBtn');
+          if (retryBtn) retryBtn.onclick = triggerDeviceFlow;
+        }
+      });
+    }
+
+    if (startBtn) startBtn.onclick = triggerDeviceFlow;
 
     overlay.querySelector('#kiloModalSkipBtn').onclick = function () {
+      stopKiloDeviceAuthPolling();
       kiloOAuthPromptDismissed = true;
       overlay.remove();
       if (typeof onProceed === 'function') onProceed();
     };
     overlay.querySelector('#kiloModalSettingsBtn').onclick = function () {
+      stopKiloDeviceAuthPolling();
       overlay.remove();
       activeTab = 'settings';
       renderWindowContent();
     };
+    overlay.querySelector('#kiloModalCancelBtn').onclick = function () {
+      stopKiloDeviceAuthPolling();
+      overlay.remove();
+    };
+
+    var inp = overlay.querySelector('#kiloOAuthModalInput');
     var doSave = function () {
       var token = inp ? inp.value.trim() : '';
-      if (!token) {
-        if (inp) inp.focus();
-        return;
-      }
+      if (!token) { if (inp) inp.focus(); return; }
+      stopKiloDeviceAuthPolling();
       currentProvider = 'kilogateway';
       safeSet('beabea_provider', 'kilogateway');
       setProviderKey('kilogateway', token);
@@ -724,7 +902,7 @@
     if (inp) {
       inp.onkeydown = function (ev) {
         if (ev.key === 'Enter') doSave();
-        if (ev.key === 'Escape') overlay.remove();
+        if (ev.key === 'Escape') { stopKiloDeviceAuthPolling(); overlay.remove(); }
       };
     }
   }
@@ -5523,7 +5701,14 @@
           '  <div id="onDeviceStatusText" style="color:' + (onDeviceStatus.availability === 'available' ? '#22c55e' : 'var(--bb-mut)') + ';margin-bottom:8px">' + escHtml(onDeviceStatus.detail || t('onDeviceChecking')) + '</div>' +
           '  <button class="bb-btn bb-btn-secondary" id="checkOnDeviceBtn" style="font-size:11.5px;padding:5px 10px">' + escHtml(t('onDeviceCheckBtn')) + '</button>' +
           '</div>'
-        : '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customModelPlaceholder')) + '</label>' +
+        : (prov.isOAuth
+            ? '<div style="padding:12px;border-radius:12px;background:var(--bb-card);border:1px solid var(--bb-line);display:flex;flex-direction:column;gap:8px">' +
+              (currentKey
+                ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:12.5px;color:#22c55e;font-weight:600">✓ ' + escHtml(t('kiloSignedInAs', kiloUserEmail || 'Kilo User')) + '</span><button class="bb-btn bb-btn-secondary" id="kiloSignOutBtn" style="padding:5px 10px;font-size:11.5px">' + escHtml(t('kiloSignOut')) + '</button></div>'
+                : '<button class="bb-btn" id="kiloSettingsLoginBtn" style="width:100%;padding:9px 12px">' + escHtml(t('kiloLoginBtn')) + '</button><div id="kiloSettingsLoginArea" style="font-size:12px;color:var(--bb-mut)"></div>') +
+              '</div>'
+            : '') +
+          '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customModelPlaceholder')) + '</label>' +
           '  <input id="customModelInput" type="text" value="' + escHtml(customModelVal) + '" placeholder="' + escHtml(models[0] || 'gpt-4o-mini / llama3.2 / ...') + '"></div>' +
           '<div style="position:relative"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(prov.isOAuth ? t('oauthTokenLabel') : (prov.requiresKey ? t('apiKey', prov.name) : t('apiKeyOptional'))) + '</label>' +
           '  <input id="apiKeyInput" type="password" value="' + escHtml(currentKey) + '" placeholder="' + escHtml(prov.isOAuth ? t('oauthTokenPlaceholder') : (prov.requiresKey ? t('keyRequiredPlaceholder') : t('keyOptionalPlaceholder'))) + '" style="padding-right:38px">' +
@@ -5664,6 +5849,47 @@
       cmInp.onchange = function (e) {
         providerCustomModels[prov.id] = e.target.value.trim();
         safeSet('beabea_custom_models', JSON.stringify(providerCustomModels));
+      };
+    }
+    var kiloSettingsLoginBtn = content.querySelector('#kiloSettingsLoginBtn');
+    if (kiloSettingsLoginBtn) {
+      kiloSettingsLoginBtn.onclick = function () {
+        var area = content.querySelector('#kiloSettingsLoginArea');
+        kiloSettingsLoginBtn.disabled = true;
+        startKiloDeviceAuthFlow({
+          onStatus: function (msg) {
+            if (area) area.textContent = msg;
+          },
+          onCode: function (info) {
+            if (area) {
+              area.innerHTML =
+                '<div style="padding:10px;border-radius:10px;background:var(--bb-head);border:1px solid var(--bb-line);text-align:center">' +
+                '  <div style="margin-bottom:6px">' + escHtml(t('kiloLoginInstruction')) + '</div>' +
+                '  <div style="font-family:monospace;font-size:18px;font-weight:700;letter-spacing:2px;color:var(--bb-accent);margin-bottom:6px">' + escHtml(info.code) + '</div>' +
+                '  <a href="' + escHtml(info.verificationUrl) + '" target="_blank" rel="noopener noreferrer" class="bb-btn" style="text-decoration:none;display:inline-flex">' + escHtml(t('kiloLoginOpenLink')) + '</a>' +
+                '</div>';
+            }
+            try { window.open(info.verificationUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
+          },
+          onSuccess: function (res) {
+            showActionToast('✅ Kilo Code', t('kiloLoginSuccess', res.email), 'success');
+            renderWindowContent();
+          },
+          onError: function (msg) {
+            kiloSettingsLoginBtn.disabled = false;
+            if (area) area.innerHTML = '<span style="color:#ef4444">' + escHtml(msg) + '</span>';
+          }
+        });
+      };
+    }
+    var kiloSignOutBtn = content.querySelector('#kiloSignOutBtn');
+    if (kiloSignOutBtn) {
+      kiloSignOutBtn.onclick = function () {
+        stopKiloDeviceAuthPolling();
+        setProviderKey('kilogateway', '');
+        kiloUserEmail = '';
+        safeSet('beabea_kilo_user_email', '');
+        renderWindowContent();
       };
     }
     var keyInp = content.querySelector('#apiKeyInput');
