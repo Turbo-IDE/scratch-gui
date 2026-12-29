@@ -1474,9 +1474,13 @@
           }
           var rChunk = '';
           if (delta) {
-            if (typeof delta.reasoning_content === 'string' && delta.reasoning_content) rChunk += delta.reasoning_content;
-            if (typeof delta.reasoning === 'string' && delta.reasoning) rChunk += delta.reasoning;
-            if (Array.isArray(delta.reasoning_details)) {
+            // Take ONLY ONE reasoning field per SSE event (Kilo/OpenRouter send BOTH
+            // delta.reasoning and delta.reasoning_content with identical text).
+            if (typeof delta.reasoning_content === 'string' && delta.reasoning_content) {
+              rChunk = delta.reasoning_content;
+            } else if (typeof delta.reasoning === 'string' && delta.reasoning) {
+              rChunk = delta.reasoning;
+            } else if (Array.isArray(delta.reasoning_details)) {
               delta.reasoning_details.forEach(function (rd) {
                 if (typeof rd === 'string') rChunk += rd;
                 else if (rd && typeof rd.text === 'string') rChunk += rd.text;
@@ -4601,17 +4605,41 @@
       if ((m = t.match(/^turn\s+(?:right|cw\s+)?(.+)$/i))) {
         return '<block type="motion_turnright"><value name="DEGREES">' + dslNumOrExpr(m[1], target) + '</value></block>';
       }
-      if ((m = t.match(/^glide\s+(.+?)\s+(?:secs?|seconds?)\s+to\s+(.+?)\s*,\s*(.+)$/i))) {
-        return '<block type="motion_glidesecstoxy"><value name="SECS">' + dslNumOrExpr(m[1], target) + '</value><value name="X">' + dslNumOrExpr(m[2], target) + '</value><value name="Y">' + dslNumOrExpr(m[3], target) + '</value></block>';
+      if ((m = t.match(/^glide\s+(.+?)\s+(?:secs?|seconds?)\s+to\s+(.+)$/i))) {
+        var glideCoords = m[2].trim().replace(/^\(\s*([\s\S]*?)\s*\)$/, '$1');
+        var gxy = glideCoords.match(/^x\s*[:=]?\s*(.+?)\s*(?:,\s*|\s+)y\s*[:=]?\s*(.+)$/i) ||
+                  glideCoords.match(/^(.+?)\s*,\s*(.+)$/) ||
+                  glideCoords.match(/^(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)$/);
+        if (gxy) {
+          return '<block type="motion_glidesecstoxy"><value name="SECS">' + dslNumOrExpr(m[1], target) + '</value><value name="X">' + dslNumOrExpr(gxy[1].trim(), target) + '</value><value name="Y">' + dslNumOrExpr(gxy[2].trim(), target) + '</value></block>';
+        }
       }
-      if ((m = t.match(/^go\s*to\s+(.+?)\s*,\s*(.+)$/i))) {
-        return '<block type="motion_gotoxy"><value name="X">' + dslNumOrExpr(m[1], target) + '</value><value name="Y">' + dslNumOrExpr(m[2], target) + '</value></block>';
-      }
-      if ((m = t.match(/^go\s*to\s+("[^"]*"|'[^']*'|\S+)$/i))) {
-        var gt = dslUnquote(m[1]);
-        if (/^mouse/i.test(gt)) gt = '_mouse_';
-        else if (/^random/i.test(gt)) gt = '_random_';
-        return '<block type="motion_goto"><value name="TO"><shadow type="motion_goto_menu"><field name="TO">' + dslEscXml(gt) + '</field></shadow></value></block>';
+      // Flexible "go to x, y" parser for weaker models:
+      // Supports: go to 0, 0 | go to (0, 0) | go to x: 0, y: 0 | go to x: 0 y: 0 | go to 0 0 | gotoxy 0 0
+      if ((m = t.match(/^(?:go\s*to\s*(?:xy)?|gotoxy)\s+(.+)$/i))) {
+        var gtRaw = m[1].trim();
+        var gtUnwrapped = gtRaw.replace(/^\(\s*([\s\S]*?)\s*\)$/, '$1').trim();
+        // Check named targets first: random position / mouse-pointer / SpriteName
+        var gtNamed = gtUnwrapped.match(/^(?:"([^"]*)"|'([^']*)'|(mouse[- ]pointer|mouse|random[- ]position|random))$/i);
+        if (gtNamed) {
+          var gtVal = (gtNamed[1] || gtNamed[2] || gtNamed[3] || '').trim();
+          if (/^mouse/i.test(gtVal)) gtVal = '_mouse_';
+          else if (/^random/i.test(gtVal)) gtVal = '_random_';
+          return '<block type="motion_goto"><value name="TO"><shadow type="motion_goto_menu"><field name="TO">' + dslEscXml(gtVal) + '</field></shadow></value></block>';
+        }
+        // Check coordinate forms
+        var xyMatch = gtUnwrapped.match(/^x\s*[:=]?\s*(.+?)\s*(?:,\s*|\s+)y\s*[:=]?\s*(.+)$/i) ||
+                      gtUnwrapped.match(/^(.+?)\s*,\s*(.+)$/) ||
+                      gtUnwrapped.match(/^(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)$/);
+        if (xyMatch) {
+          var xExpr = xyMatch[1].trim().replace(/^x\s*[:=]\s*/i, '');
+          var yExpr = xyMatch[2].trim().replace(/^y\s*[:=]\s*/i, '');
+          return '<block type="motion_gotoxy"><value name="X">' + dslNumOrExpr(xExpr, target) + '</value><value name="Y">' + dslNumOrExpr(yExpr, target) + '</value></block>';
+        }
+        // Fallback single-token sprite name (e.g. go to Bear)
+        if (/^\S+$/.test(gtUnwrapped)) {
+          return '<block type="motion_goto"><value name="TO"><shadow type="motion_goto_menu"><field name="TO">' + dslEscXml(dslUnquote(gtUnwrapped)) + '</field></shadow></value></block>';
+        }
       }
       if ((m = t.match(/^point\s+towards\s+("[^"]*"|'[^']*'|\S+)$/i))) {
         var pt = dslUnquote(m[1]);
@@ -8645,16 +8673,36 @@
     var discovered = providerDiscoveredModels[prov.id];
     var discoveredModels = (discovered && discovered.models && discovered.models.length) ? discovered.models : models;
     var selectedModel = providerModels[prov.id] || (discoveredModels.length ? String(discoveredModels[0].id || discoveredModels[0]) : (models.length ? models[0] : ''));
-    var modelHtml = discoveredModels.length
-      ? discoveredModels.map(function (m) {
-          var mid = String(m.id || m);
-          var isFree = m.isFree || m.is_free || mid.indexOf(':free') !== -1;
-          var visCap = getModelVisionCapability(prov.id, mid);
-          var visMark = visCap.supported ? '👁 ' : (visCap.source === 'server' || visCap.source === 'learned_failure' || visCap.source === 'heuristic' ? '📝 ' : '');
-          var label = visMark + mid + (isFree ? ' ' + t('freeBadge') : '');
-          return '<option value="' + escHtml(mid) + '"' + (selectedModel === mid ? ' selected' : '') + '>' + escHtml(label) + '</option>';
-        }).join('')
-      : '<option value="custom">Custom Model ID</option>';
+    function buildModelOptionsHTML(list, curVal) {
+      if (!list || !list.length) return '<option value="custom">Custom Model ID</option>';
+      function optionTag(m) {
+        var mid = String(m.id || m);
+        var isFree = !!(m.isFree || m.is_free || mid.toLowerCase().indexOf('free') !== -1);
+        var visCap = getModelVisionCapability(prov.id, mid);
+        var visMark = visCap.supported ? '👁 ' : (visCap.source === 'server' || visCap.source === 'learned_failure' || visCap.source === 'heuristic' ? '📝 ' : '');
+        var label = visMark + mid + (isFree ? ' ' + t('freeBadge') : '');
+        return '<option value="' + escHtml(mid) + '"' + (curVal === mid ? ' selected' : '') + '>' + escHtml(label) + '</option>';
+      }
+      if (prov.id === 'kilogateway' || prov.id === 'kilogateway_apikey') {
+        var freeList = [];
+        var otherList = [];
+        list.forEach(function (m) {
+          var mid = String(m.id || m).toLowerCase();
+          if (mid.indexOf('free') !== -1 || m.isFree || m.is_free) freeList.push(m);
+          else otherList.push(m);
+        });
+        var grouped = '';
+        if (freeList.length) {
+          grouped += '<optgroup label="🆓 Free (' + freeList.length + ')">' + freeList.map(optionTag).join('') + '</optgroup>';
+        }
+        if (otherList.length) {
+          grouped += '<optgroup label="Other Models (' + otherList.length + ')">' + otherList.map(optionTag).join('') + '</optgroup>';
+        }
+        return grouped || list.map(optionTag).join('');
+      }
+      return list.map(optionTag).join('');
+    }
+    var modelHtml = buildModelOptionsHTML(discoveredModels, selectedModel);
     var activeVisModelId = getActiveModel(prov.id);
     var activeVisCap = getModelVisionCapability(prov.id, activeVisModelId);
     var activeVisOv = providerVisionOverrides[modelCapKey(prov.id, activeVisModelId)] || 'auto';
@@ -8811,14 +8859,7 @@
           return;
         }
         sel.disabled = false;
-        sel.innerHTML = filtered.map(function (m) {
-          var mid = String(m.id || m);
-          var isFree = m.isFree || m.is_free || mid.indexOf(':free') !== -1;
-          var visCap = getModelVisionCapability(prov.id, mid);
-          var visMark = visCap.supported ? '👁 ' : (visCap.source === 'server' || visCap.source === 'learned_failure' || visCap.source === 'heuristic' ? '📝 ' : '');
-          var label = visMark + mid + (isFree ? ' ' + t('freeBadge') : '');
-          return '<option value="' + escHtml(mid) + '"' + (curVal === mid ? ' selected' : '') + '>' + escHtml(label) + '</option>';
-        }).join('');
+        sel.innerHTML = buildModelOptionsHTML(filtered, curVal);
       };
     }
     content.querySelector('#modelSelect').onchange = function (e) {
