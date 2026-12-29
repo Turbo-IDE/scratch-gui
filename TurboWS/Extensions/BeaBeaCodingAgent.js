@@ -532,6 +532,7 @@
       format: 'openai',
       requiresKey: false,
       endpoint: 'https://text.pollinations.ai/openai',
+      modelsEndpoint: 'https://text.pollinations.ai/models',
       models: ['openai', 'qwen-coder', 'mistral', 'deepseek', 'llama']
     },
     ondevice: {
@@ -548,6 +549,7 @@
       format: 'openai',
       requiresKey: true,
       endpoint: 'https://api.openai.com/v1/chat/completions',
+      modelsEndpoint: 'https://api.openai.com/v1/models',
       models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1', 'o3-mini']
     },
     anthropic: {
@@ -556,6 +558,7 @@
       format: 'anthropic',
       requiresKey: true,
       endpoint: 'https://api.anthropic.com/v1/messages',
+      modelsEndpoint: 'https://api.anthropic.com/v1/models',
       models: ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest']
     },
     gemini: {
@@ -564,6 +567,7 @@
       format: 'openai',
       requiresKey: true,
       endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      modelsEndpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/models',
       models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']
     },
     deepseek: {
@@ -572,6 +576,7 @@
       format: 'openai',
       requiresKey: true,
       endpoint: 'https://api.deepseek.com/v1/chat/completions',
+      modelsEndpoint: 'https://api.deepseek.com/v1/models',
       models: ['deepseek-chat', 'deepseek-reasoner']
     },
     groq: {
@@ -580,6 +585,7 @@
       format: 'openai',
       requiresKey: true,
       endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+      modelsEndpoint: 'https://api.groq.com/openai/v1/models',
       models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768']
     },
     openrouter: {
@@ -588,6 +594,7 @@
       format: 'openai',
       requiresKey: true,
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+      modelsEndpoint: 'https://openrouter.ai/api/v1/models',
       models: ['anthropic/claude-3.5-sonnet', 'openai/gpt-4o-mini', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat']
     },
     xai: {
@@ -596,6 +603,7 @@
       format: 'openai',
       requiresKey: true,
       endpoint: 'https://api.x.ai/v1/chat/completions',
+      modelsEndpoint: 'https://api.x.ai/v1/models',
       models: ['grok-3-mini', 'grok-3', 'grok-2-latest']
     },
     mistral: {
@@ -604,6 +612,7 @@
       format: 'openai',
       requiresKey: true,
       endpoint: 'https://api.mistral.ai/v1/chat/completions',
+      modelsEndpoint: 'https://api.mistral.ai/v1/models',
       models: ['mistral-small-latest', 'codestral-latest', 'mistral-large-latest']
     },
     ollama: {
@@ -612,6 +621,7 @@
       format: 'openai',
       requiresKey: false,
       endpoint: 'http://localhost:11434/v1/chat/completions',
+      modelsEndpoint: 'http://localhost:11434/v1/models',
       models: ['qwen2.5-coder:7b', 'llama3.2', 'deepseek-r1:8b']
     },
     custom: {
@@ -620,6 +630,7 @@
       format: 'openai',
       requiresKey: false,
       endpoint: '',
+      modelsEndpoint: '',
       models: []
     },
     kilogateway: {
@@ -647,6 +658,7 @@
       format: 'openai',
       requiresKey: false,
       endpoint: 'http://localhost:1234/v1/chat/completions',
+      modelsEndpoint: 'http://localhost:1234/v1/models',
       models: ['local-model']
     }
   };
@@ -675,6 +687,94 @@
   var MAX_CHECKPOINT_BYTES = 150 * 1024 * 1024;
   var providerModels = {};
   var providerDiscoveredModels = {};
+  try {
+    var savedDiscovered = JSON.parse(safeGet('beabea_discovered_models', '{}'));
+    if (savedDiscovered && typeof savedDiscovered === 'object') providerDiscoveredModels = savedDiscovered;
+  } catch (e) {}
+
+  function persistDiscoveredModels() {
+    try { safeSet('beabea_discovered_models', JSON.stringify(providerDiscoveredModels)); } catch (e) {}
+  }
+
+  function getProviderModelsEndpoint(pid) {
+    var p = PROVIDERS[pid];
+    if (!p || p.format === 'ondevice') return '';
+    if (p.modelsEndpoint) return p.modelsEndpoint;
+    var ep = getProviderEndpoint(pid);
+    if (!ep) return '';
+    if (/\/chat\/completions\/?$/i.test(ep)) return ep.replace(/\/chat\/completions\/?$/i, '/models');
+    if (/\/messages\/?$/i.test(ep)) return ep.replace(/\/messages\/?$/i, '/models');
+    if (/\/v1\/?$/i.test(ep)) return ep.replace(/\/?$/, '/models');
+    return '';
+  }
+
+  function fetchModelsForProvider(pid, silent) {
+    var p = PROVIDERS[pid];
+    if (!p || p.format === 'ondevice') return Promise.resolve([]);
+    var modelsUrl = getProviderModelsEndpoint(pid);
+    if (!modelsUrl) return Promise.reject(new Error('No models endpoint for ' + (p.name || pid)));
+    var apiKey = getProviderKey(pid);
+    if (p.requiresKey && !apiKey) {
+      return Promise.reject(new Error(t('apiKeyMissing', p.name)));
+    }
+    var headers = { Accept: 'application/json' };
+    if (p.format === 'anthropic') {
+      headers['x-api-key'] = apiKey;
+      headers['anthropic-version'] = '2023-06-01';
+      headers['anthropic-dangerous-direct-browser-access'] = 'true';
+    } else if (apiKey) {
+      headers.Authorization = 'Bearer ' + apiKey;
+    }
+    return fetch(modelsUrl, { method: 'GET', headers: headers })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var arr = [];
+        if (Array.isArray(data)) arr = data;
+        else if (data && Array.isArray(data.data)) arr = data.data;
+        else if (data && Array.isArray(data.models)) arr = data.models;
+        var seen = {};
+        var models = [];
+        arr.forEach(function (item) {
+          if (!item) return;
+          var mid = typeof item === 'string' ? item : (item.id || item.name || '');
+          if (!mid) return;
+          mid = String(mid).replace(/^models\//, '');
+          if (seen[mid]) return;
+          seen[mid] = true;
+          var isFree = !!(item.isFree || item.is_free || mid.indexOf(':free') !== -1 ||
+            (item.pricing && Number(item.pricing.prompt) === 0 && Number(item.pricing.completion) === 0) ||
+            pid === 'pollinations' || pid === 'ollama' || pid === 'lmstudio');
+          var displayName = (typeof item === 'object' && item.display_name) ? item.display_name : '';
+          models.push({ id: mid, name: displayName, isFree: isFree });
+        });
+        if (!models.length) throw new Error('Server returned empty model list');
+        providerDiscoveredModels[pid] = { models: models, fetchedAt: Date.now(), error: null };
+        persistDiscoveredModels();
+        if (!providerModels[pid] || !seen[providerModels[pid]]) {
+          // Keep current model if still valid, otherwise preserve user's custom or default to first server model
+          if (!providerModels[pid]) {
+            providerModels[pid] = models[0].id;
+            safeSet('beabea_provider_models', JSON.stringify(providerModels));
+          }
+        }
+        return models;
+      })
+      .catch(function (err) {
+        if (!silent) {
+          var prev = providerDiscoveredModels[pid];
+          providerDiscoveredModels[pid] = {
+            models: (prev && Array.isArray(prev.models)) ? prev.models : [],
+            fetchedAt: Date.now(),
+            error: err && err.message ? err.message : 'Failed to load models'
+          };
+          persistDiscoveredModels();
+        }
+        throw err;
+      });
+  }
   var mcpServers = [];
   var mcpSessions = {};
   var runtimeErrors = [];
@@ -1320,9 +1420,21 @@
             contentAccumulated += delta.content;
             onChunk({ content: delta.content, contentAccumulated: contentAccumulated });
           }
-          if (delta && delta.reasoning_content) {
-            reasoningAccumulated += delta.reasoning_content;
-            onChunk({ reasoning: delta.reasoning_content, reasoningAccumulated: reasoningAccumulated });
+          var rChunk = '';
+          if (delta) {
+            if (typeof delta.reasoning_content === 'string' && delta.reasoning_content) rChunk += delta.reasoning_content;
+            if (typeof delta.reasoning === 'string' && delta.reasoning) rChunk += delta.reasoning;
+            if (Array.isArray(delta.reasoning_details)) {
+              delta.reasoning_details.forEach(function (rd) {
+                if (typeof rd === 'string') rChunk += rd;
+                else if (rd && typeof rd.text === 'string') rChunk += rd.text;
+                else if (rd && typeof rd.summary === 'string') rChunk += rd.summary;
+              });
+            }
+          }
+          if (rChunk) {
+            reasoningAccumulated += rChunk;
+            onChunk({ reasoning: rChunk, reasoningAccumulated: reasoningAccumulated });
           }
         }
       } catch (e) { /* skip malformed SSE data lines safely */ }
@@ -1606,6 +1718,14 @@
           if (Array.isArray(obj.choices) && obj.choices[0] && obj.choices[0].message) obj = obj.choices[0].message;
           var content = typeof obj.content === 'string' ? obj.content : (typeof obj.text === 'string' ? obj.text : '');
           var reasoning = typeof obj.reasoning === 'string' ? obj.reasoning : (typeof obj.reasoning_content === 'string' ? obj.reasoning_content : '');
+          if (!reasoning && Array.isArray(obj.reasoning_details)) {
+            reasoning = obj.reasoning_details.map(function (rd) {
+              if (typeof rd === 'string') return rd;
+              if (rd && typeof rd.text === 'string') return rd.text;
+              if (rd && typeof rd.summary === 'string') return rd.summary;
+              return '';
+            }).join('');
+          }
           if (content || reasoning) return { content: content, reasoning: reasoning };
         }
       } catch (e) {
@@ -1778,46 +1898,40 @@
         '- Inspect scripts, runtime errors, and sprite state first, track fixes with set_checklist / update_checklist_item, then fix and verify with test_project.';
     } else if (currentMode === 'plan') {
       modeBlock = 'CURRENT MODE: PLAN\n' +
-        '- Do NOT mutate the project. You may call read-only tools first (list_sprites, inspect_project_tree, get_sprite_data, get_runtime_errors, capture_stage_snapshot).\n' +
+        '- Do NOT mutate the project. You may call read-only tools first (list_sprites, list_extensions, search_blocks, check_project, inspect_project_tree, get_sprite_data, get_runtime_errors, get_agent_logs, capture_stage_snapshot).\n' +
         '- Once your plan is ready, ALWAYS call the present_plan tool so the user can review it and click "Accept Plan & Switch to Code":\n' +
         '  <action>{"type":"present_plan","args":{"title":"Short plan title","steps":[{"step":1,"tool":"tool_name","args":{...},"description":"Clear step description"}]}}</action>';
     }
 
     return projectSummary + modeBlock + '\n\n' +
-      'You are BeaBea, a precise, calm, reliable AI Coding Agent inside TurboWarp / MistWarp.\n' +
-      'Language: Write your final reply to the user in ' + lang + '. Keep reasoning concise, structured, and factual.\n' +
+      'You are BeaBea, a precise, reliable AI Coding Agent inside TurboWarp / MistWarp.\n' +
+      'Language: Reply to the user in ' + lang + '. Keep reasoning concise, structured, and factual.\n' +
       'Always specify "sprite_name" explicitly in sprite tools ("Stage" for the stage, or exact sprite name).\n\n' +
-      'WORKFLOW & REASONING RULES:\n' +
-      '1. Think step-by-step coherently: briefly state what you observed, what you will do next, and why.\n' +
-      '2. Inspect before mutating when sprite structure, variable names, or block IDs are unknown.\n' +
-      '3. Emit tool calls strictly as valid JSON inside <action>...</action> tags (ONE JSON object per tag):\n' +
+      'CORE WORKFLOW (Gandi-CLI style):\n' +
+      '1. Inspect first when structure/IDs are unknown: use lightweight tools (`get_sprite_scripts`, `list_costumes`, `get_costume`) instead of pulling full `get_sprite_data` when you only need one slice.\n' +
+      '2. Create data before using it: call `create_variable` / `create_list` (with initial value/items) before `set_variable` / `set_list` if they do not exist yet.\n' +
+      '3. Emit tool calls strictly as valid JSON inside `<action>...</action>` tags (ONE JSON object per tag). You MAY emit MULTIPLE `<action>` tags in one reply — BeaBea runs them sequentially in order (batch mode) and returns all results together.\n' +
       '   <action>{"type":"tool_name","args":{...}}</action>\n' +
-      '4. If a tool returns an error (especially XML line/column diagnostics and snippet), carefully read the exact line, column, Hint, and Snippet, fix the faulty part, and retry.\n' +
-      '5. In PLAN mode, call present_plan when ready so the user can review and accept the plan to switch to CODE mode.\n' +
-      '6. In CODE/DEBUG mode, for tasks with 2+ steps, create a live checklist with set_checklist and mark each item done with update_checklist_item.\n' +
-      '7. Never just describe edits you intend to make — emit the <action> tool call in the same turn (or next step) until the task is complete.\n' +
-      '8. When removing or replacing scripts: call get_sprite_data / inspect_project_tree first to obtain exact top-level block IDs, then use delete_block({"sprite_name":"...","block_id":"..."}) for targeted removal (or clear_sprite_scripts ONLY when intentionally wiping all scripts on that sprite).\n\n' +
-      'STRICT SCRATCH 3.0 XML RULES FOR add_blocks_xml:\n' +
-      '- Provide clean XML starting with <block ...> (or <xml>...</xml>). NO markdown fences, NO <?xml?> header.\n' +
-      '- Escape double quotes ONLY ONCE for JSON (valid JSON string — never double-escape inside the XML itself).\n' +
-      '- Escape special text characters in <field> values: & as &amp;, < as &lt;, > as &gt;.\n' +
-      '- Every opening tag (<block>, <value>, <shadow>, <statement>, <next>, <field>) MUST have a matching closing tag.\n' +
-      '- Put numeric/text inputs inside <value name="..."><shadow type="math_number"><field name="NUM">10</field></shadow></value> or <shadow type="text"><field name="TEXT">hi</field></shadow>.\n' +
-      '- Chain sequential blocks with <next><block type="...">...</block></next>.\n' +
-      '- Place loop/if inner stacks inside <statement name="SUBSTACK"><block ...>...</block></statement>.\n' +
-      '- For variables/lists use <field name="VARIABLE">score</field> (missing id is auto-resolved from sprite/Stage).\n' +
-      '- Valid example:\n' +
-      '  <block type="event_whenflagclicked"><next><block type="control_forever"><statement name="SUBSTACK"><block type="motion_movesteps"><value name="STEPS"><shadow type="math_number"><field name="NUM">10</field></shadow></value><next><block type="motion_ifonedgebounce"></block></next></block></statement></block></next></block>\n' +
-      '- Common opcodes: event_whenflagclicked, event_whenkeypressed (field KEY_OPTION), event_whenthisspriteclicked, control_forever, control_repeat (value TIMES), control_if (value CONDITION, statement SUBSTACK), control_if_else (value CONDITION, statement SUBSTACK, statement SUBSTACK2), control_wait (value DURATION), motion_movesteps (value STEPS), motion_gotoxy (value X, value Y), motion_changexby (value DX), motion_changeyby (value DY), looks_sayforsecs (value MESSAGE, value SECS), looks_switchcostumeto (value COSTUME -> shadow looks_costume field COSTUME), looks_show, looks_hide, data_setvariableto (field VARIABLE, value VALUE), data_changevariableby (field VARIABLE, value VALUE), sensing_keypressed (value KEY_OPTION -> shadow sensing_keyoptions field KEY_OPTION), operator_add/subtract/multiply/divide/gt/lt/equals.\n\n' +
+      '4. Prefer `add_blocks_dsl` for new scripts and `replace_script` (atomic, keeps x/y) when editing an existing script by `block_id`. Only fall back to `add_blocks_xml` for rare or extension blocks.\n' +
+      '5. For unfamiliar/extension blocks: call `search_blocks` first, or `load_extension` (it returns ALL blocks of the newly loaded extension immediately!).\n' +
+      '6. After big edits, verify with `check_project` (static check) -> `test_project` (runtime) -> `capture_stage_snapshot` (visual check of the Stage). Use `add_comment` to briefly explain complex scripts when helpful.\n' +
+      '7. If a tool returns an error, read the exact line, hint, and snippet, fix it, and retry. Never just describe edits you intend to make — emit the `<action>` call(s) right away.\n' +
+      '8. In PLAN mode, call `present_plan` when ready so the user can review and accept the plan to switch to CODE mode. In CODE/DEBUG mode, track 2+ step tasks with `set_checklist` / `update_checklist_item`.\n\n' +
       'READ-ONLY, PLANNING & CHECKLIST TOOLS (allowed in ALL modes including Ask & Plan):\n' +
       '- list_sprites: {}\n' +
+      '- list_extensions: {} -> Lists currently loaded extensions (id, name, blockCount) + built-in Scratch extension IDs you can load.\n' +
+      '- search_blocks: {"query":"pen"} -> Discovers exact opcodes, inputs, fields & syntax from live ScratchBlocks + loaded extensions (like `gandi blocks`).\n' +
+      '- check_project: {"sprite_name":"optional"} -> Validates scripts for unknown opcodes, missing vars/lists/costumes & broken refs (like `gandi check`).\n' +
       '- inspect_project_tree: {} -> Full Stage + sprites tree (props, script IDs, vars, lists, costumes, sounds).\n' +
-      '- get_sprite_data: {"sprite_name":"Player"} -> Scripts, block IDs, vars, lists, costumes, props.\n' +
+      '- get_sprite_data: {"sprite_name":"Player"} -> Full summary (scripts, block IDs, vars, lists, costume names, props).\n' +
+      '- get_sprite_scripts: {"sprite_name":"Player"} -> ONLY scripts (id, x, y, compact code) + comments.\n' +
+      '- list_costumes: {"sprite_name":"Player"} -> ONLY costume list (index, name, format, isCurrent).\n' +
+      '- get_costume: {"sprite_name":"Player","costume_name":"costume1"} (or costume_index: 0) -> Specific costume details; includes SVG source for vector costumes so you can inspect/edit it directly.\n' +
       '- get_variable: {"sprite_name":"Player","name":"score"}\n' +
       '- get_list: {"sprite_name":"Player","name":"items"}\n' +
       '- get_runtime_errors: {"clear":false}\n' +
       '- get_agent_logs: {"limit":20,"level":"error|warn|success|info"} -> Reads recent agent action logs.\n' +
-      '- capture_stage_snapshot: {} -> Compact metadata + thumbnail preview.\n' +
+      '- capture_stage_snapshot: {} -> Captures a live PNG screenshot of the Stage (like `gandi view`). Multimodal/vision models receive the actual image directly so you can visually inspect layout, sprite placement, costumes, colors, and bugs!\n' +
       '- present_plan: {"title":"Plan title","steps":[{"step":1,"tool":"add_blocks_dsl","args":{...},"description":"..."}]} -> Interactive Plan Review card.\n' +
       '- set_checklist: {"title":"Task title","items":[{"id":"1","text":"Step 1","status":"pending"}]} -> Creates/replaces live checklist.\n' +
       '- update_checklist_item: {"id":"1","status":"in_progress|done|failed|pending","text":"optional"} -> Updates a checklist item.\n\n' +
@@ -1826,34 +1940,40 @@
       '- delete_sprite: {"sprite_name":"Enemy"}\n' +
       '- rename_sprite: {"sprite_name":"Sprite1","new_name":"Player"}\n' +
       '- select_sprite: {"sprite_name":"Player"}\n' +
-      '- add_blocks_dsl (PREFERRED — much shorter & safer than raw XML!): {"sprite_name":"Player","dsl":"when flag at 40,40 {\n  set var \"score\" = 0;\n  forever {\n    if key \"space\" pressed {\n      change y by 10;\n    }\n  }\n}"}\n' +
+      '- add_blocks_dsl (PREFERRED — shorter & safer than raw XML!): {"sprite_name":"Player","dsl":"when flag at 40,40 {\n  set var \"score\" = 0;\n  forever {\n    if key \"space\" pressed {\n      change y by 10;\n    }\n  }\n}","dry_run":false,"expected_revision":"optional"}\n' +
       '  DSL syntax:\n' +
       '  * Headers (optional "at x, y" or "@at x, y" line): when flag | when key "space" | when clicked | when receive "msg" | when broadcast "msg" | when clone starts\n' +
-      '  * Control: forever { } | repeat N { } | every N seconds { } | if <cond> { } [else if <cond> { }] [else { }] | wait N | wait until <cond> | stop all | stop this script | stop other scripts | create clone | delete this clone\n' +
+      '  * Control: forever { } | repeat N { } | repeat until <cond> { } | every N seconds { } | if <cond> { } [else if <cond> { }] [else { }] | wait N | wait until <cond> | stop all | stop this script | stop other scripts | create clone | delete this clone\n' +
       '    (Do NOT place statements after cap blocks: forever, stop all, stop this script, delete this clone.)\n' +
-      '  * Motion: move N | turn right N | turn left N | go to x, y | change x by N | change y by N | set x [=] N | set y [=] N | point [=] N | bounce\n' +
-      '  * Looks: say "hi" [for N] | think "hmm" [for N] | switch costume "name" | next costume | show | hide | set size [=] N | change size by N\n' +
-      '  * Vars / Lists / Events: set var "score" = val | change var "score" by N | show var "score" | hide var "score" | add val to list "items" | delete N of list "items" | delete all of list "items" | broadcast "msg" [and wait]\n' +
+      '  * Motion: move N | turn right N | turn left N | go to x, y | go to "mouse-pointer"|"random position"|"Sprite" | glide N secs to x, y | point towards "mouse-pointer"|"Sprite" | change x by N | change y by N | set x [=] N | set y [=] N | point [=] N | set rotation style "left-right"|"don\'t rotate"|"all around" | bounce\n' +
+      '  * Looks: say "hi" [for N] | think "hmm" [for N] | switch costume "name" | next costume | switch backdrop "name" | next backdrop | show | hide | set size [=] N | change size by N | set effect "ghost" = N | change effect "ghost" by N | clear effects | go to front|back layer | go forward|backward N layers\n' +
+      '  * Sound & Pen: play sound "name" [until done] | stop all sounds | set volume [=] N | change volume by N | pen down | pen up | erase all | stamp | set pen color "#ff0000" | set pen size [=] N | change pen size by N\n' +
+      '  * Sensing: ask "question" | reset timer\n' +
+      '  * Vars / Lists / Events: set var "score" = val | change var "score" by N | show var "score" | hide var "score" | add val to list "items" | insert val at N of list "items" | replace item N of list "items" with val | delete N of list "items" | delete all of list "items" | show list "items" | hide list "items" | broadcast "msg" [and wait]\n' +
       '  * Expressions & Conditions: +, -, *, /, mod/% (unary minus supported, e.g. velocity * -1), round N, abs N, join "a" "b", random A to B, length of list "items", item N of list "items", var "score", x pos, y pos, direction, size, timer, mouse x, mouse y | =, ==, !=, <, <=, >, >=, and, or, not, key "space" pressed, touching "Pipe"|"edge"|"mouse", mouse down\n' +
       '  * Comments: // note (safe inside quotes like "https://...")\n' +
-      '- add_blocks_xml (fallback for rare/extension blocks): {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40}\n' +
-      '- delete_block: {"sprite_name":"Player","block_id":"..."} -> Deletes a block/stack by exact block_id (get IDs via get_sprite_data or inspect_project_tree first).\n' +
-      '- clear_sprite_scripts: {"sprite_name":"Player"} -> Removes ALL scripts on that sprite (use only when intentionally rebuilding/wiping the whole sprite).\n' +
+      '- replace_script (PREFERRED for editing an existing script): {"sprite_name":"Player","block_id":"...","dsl":"when flag { ... }","dry_run":false,"expected_revision":"optional"} (or "xml":"...") -> Atomically replaces ONE top-level script in place (preserves its x, y position). Pass expected_revision from get_sprite_scripts to prevent overwriting user edits!\n' +
+      '- add_blocks_xml (fallback ONLY for rare/extension blocks): {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40,"dry_run":false,"expected_revision":"optional"}\n' +
+      '  * XML rules: no <?xml?> header, no markdown fences, escape JSON quotes once, escape &/< /> in <field>, wrap numbers/text in <value name="..."><shadow type="math_number"><field name="NUM">10</field></shadow></value> or <shadow type="text">, chain blocks with <next>, loop bodies in <statement name="SUBSTACK">.\n' +
+      '- delete_block: {"sprite_name":"Player","block_id":"..."} -> Deletes one block/stack by exact block_id.\n' +
+      '- clear_sprite_scripts: {"sprite_name":"Player"} -> Removes ALL scripts on that sprite (use only when intentionally wiping the whole sprite).\n' +
       '- draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\">...</svg>"} (or "commands":[...])\n' +
       '- switch_costume: {"sprite_name":"Player","costume":"Hero"}\n' +
       '- set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}\n' +
       '- create_variable: {"sprite_name":"Player","name":"score","value":0,"is_global":false}\n' +
       '- set_variable: {"sprite_name":"Player","name":"score","value":10}\n' +
-      '- create_list: {"sprite_name":"Player","name":"items","value":["a"],"is_global":false}\n' +
-      '- set_list: {"sprite_name":"Player","name":"items","value":["a"]}\n' +
+      '- create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false} (supports initial items via "value" or "items" array)\n' +
+      '- set_list: {"sprite_name":"Player","name":"items","value":["a","b"]}\n' +
+      '- load_extension: {"id_or_url":"pen"} -> Loads a built-in extension ID (e.g. "pen", "music", "translate", "text2speech", "videoSensing", "makeymakey") or URL, and immediately returns ALL of its blocks (opcode, type, text, arguments).\n' +
+      '- remove_extension: {"extension_id":"pen"} -> Unloads an extension from the project (cannot remove "beabeaCodingAgent").\n' +
+      '- add_comment: {"sprite_name":"Player","text":"Explain this script","block_id":"optional_id","x":40,"y":40,"width":200,"height":100,"minimized":false} -> Adds a comment to a sprite workspace.\n' +
       '- run_project: {} | stop_project: {}\n' +
       '- clear_runtime_errors: {}\n' +
-      '- test_project: {"duration_ms":2000,"watch_sprites":["Player"],"watch_vars":["score"]}\n\n' +
+      '- test_project: {"duration_ms":1500,"frames":60,"inputs":[{"type":"key_down","key":"ArrowRight","at_frame":0},{"type":"key_up","key":"ArrowRight","at_frame":30},{"type":"click_stage","x":0,"y":0,"at_frame":10}],"watch_sprites":["Player"],"watch_vars":["score","Player.hp"],"capture_snapshot":false} -> Runs the project with simulated keyboard/mouse inputs for N frames or ms, reports before/after positions, variables, runtime errors & optional Stage screenshot!\n' +
+      '- simulate_input: {"type":"key_press|key_down|key_up|click_stage|mouse_down|mouse_up","key":"space","x":0,"y":0,"duration_ms":150} -> Sends live keyboard/mouse input into the running project.\n\n' +
       'MCP TOOLS:\n' +
       'Call MCP tools via <action>{"type":"mcp__<serverId>__<toolName>","args":{...}}</action>. Server IDs use [a-z0-9-] only.\n' +
       formatMcpToolsForPrompt() + '\n' +
-      'AUTONOMOUS DECISIONS:\n' +
-      '<decision>{"action":"continue|replan|finish","reason":"..."}</decision>\n\n' +
       'KNOWN EXTENSIONS:\n' + extList;
   }
 
@@ -1918,6 +2038,158 @@
     return out.join(' -> ');
   }
 
+  // Standardized error helper + sprite revision hashing (Gandi CLI sync/check style)
+  function makeAgentError(code, message, hint, extra) {
+    var out = { error: String(message || code), code: code };
+    if (hint) out.hint = hint;
+    if (extra && typeof extra === 'object') {
+      Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
+    }
+    return out;
+  }
+
+  function enrichAgentError(res) {
+    if (!res || !res.error || res.code) return res;
+    var msg = String(res.error);
+    var code = 'E_TOOL_ERROR';
+    var hint = '';
+    if (/unknown action/i.test(msg)) {
+      code = 'E_UNKNOWN_ACTION';
+      hint = 'Use only documented tool names from the system prompt.';
+    } else if (/mutations disabled|blocked/i.test(msg)) {
+      code = 'E_MODE_BLOCKED';
+      hint = 'Switch to Code or Debug mode (or use present_plan in Plan mode).';
+    } else if (/revision/i.test(msg)) {
+      code = 'E_REVISION_CONFLICT';
+      hint = 'Call get_sprite_scripts to fetch the latest revision and block IDs before retrying.';
+    } else if (/variable not found/i.test(msg)) {
+      code = 'E_MISSING_VAR';
+      hint = 'Call create_variable first, then retry set_variable.';
+    } else if (/list not found/i.test(msg)) {
+      code = 'E_MISSING_LIST';
+      hint = 'Call create_list first, then retry set_list.';
+    } else if (/sprite not found|block not found|costume not found|not found/i.test(msg)) {
+      code = 'E_NOT_FOUND';
+      hint = 'Inspect the project first (list_sprites, get_sprite_scripts, or list_costumes) to get exact names/IDs.';
+    } else if (/dsl syntax error/i.test(msg)) {
+      code = 'E_BAD_DSL';
+      hint = 'Fix the DSL line mentioned above and retry (or test first with dry_run: true).';
+    } else if (/invalid xml|xml\/block error/i.test(msg)) {
+      code = 'E_BAD_XML';
+      hint = 'Prefer add_blocks_dsl instead of raw XML, or fix the reported XML line/column.';
+    } else if (/missing /i.test(msg)) {
+      code = 'E_MISSING_ARG';
+      hint = 'Provide all required arguments for this tool call.';
+    } else if (/cannot remove beabea/i.test(msg)) {
+      code = 'E_PROTECTED';
+      hint = 'Choose a different extension_id.';
+    } else if (/workspace|code tab/i.test(msg)) {
+      code = 'E_WORKSPACE_UNAVAILABLE';
+      hint = 'Ensure the editor is open and retry.';
+    }
+    var copy = Object.assign({}, res, { code: code });
+    if (hint && !copy.hint) copy.hint = hint;
+    return copy;
+  }
+
+  function computeSpriteRevision(target) {
+    if (!target) return null;
+    var blocksMap = (target.blocks && target.blocks._blocks) ? target.blocks._blocks : {};
+    var blockKeys = Object.keys(blocksMap).sort();
+    var parts = [];
+    for (var i = 0; i < blockKeys.length; i++) {
+      var id = blockKeys[i];
+      var b = blocksMap[id];
+      if (!b) continue;
+      parts.push(id + ':' + (b.opcode || '') + ':' + (b.next || '') + ':' + (b.parent || '') + ':' +
+        Math.round(b.x || 0) + ',' + Math.round(b.y || 0));
+    }
+    if (target.comments) {
+      Object.keys(target.comments).sort().forEach(function (cid) {
+        var c = target.comments[cid];
+        if (c) parts.push('C:' + cid + ':' + (c.text || '').length);
+      });
+    }
+    var str = parts.join('|');
+    var h = 2166136261;
+    for (var j = 0; j < str.length; j++) {
+      h ^= str.charCodeAt(j);
+      h = Math.imul(h, 16777619);
+    }
+    return 'rev_' + ((h >>> 0).toString(16));
+  }
+
+  function checkExpectedRevision(target, args, spriteName) {
+    if (!args || !args.expected_revision) return null;
+    var currentRev = computeSpriteRevision(target);
+    if (String(args.expected_revision) !== String(currentRev)) {
+      return makeAgentError(
+        'E_REVISION_CONFLICT',
+        'Sprite "' + spriteName + '" changed since revision ' + args.expected_revision + ' (current: ' + currentRev + ').',
+        'Call get_sprite_scripts({"sprite_name":"' + spriteName + '"}) to read the latest state and retry.',
+        { expectedRevision: args.expected_revision, currentRevision: currentRev }
+      );
+    }
+    return null;
+  }
+
+  function postSimulatedInput(vm, evt) {
+    if (!vm || typeof vm.postIOData !== 'function' || !evt || !evt.type) return false;
+    var type = String(evt.type).toLowerCase();
+    var canvas = null;
+    try { canvas = (vm.runtime && vm.runtime.renderer && vm.runtime.renderer.canvas) || document.querySelector('[class*="stage_stage"] canvas'); } catch (e) {}
+    var cw = (canvas && canvas.clientWidth) || 480;
+    var ch = (canvas && canvas.clientHeight) || 360;
+
+    function toCanvasXY(sx, sy) {
+      return {
+        x: Math.round(((Number(sx) || 0) + 240) / 480 * cw),
+        y: Math.round((180 - (Number(sy) || 0)) / 360 * ch)
+      };
+    }
+
+    if (type === 'key_down' || type === 'keydown') {
+      vm.postIOData('keyboard', { key: String(evt.key || 'space'), isDown: true });
+      return true;
+    }
+    if (type === 'key_up' || type === 'keyup') {
+      vm.postIOData('keyboard', { key: String(evt.key || 'space'), isDown: false });
+      return true;
+    }
+    if (type === 'key_press' || type === 'keypress') {
+      var k = String(evt.key || 'space');
+      vm.postIOData('keyboard', { key: k, isDown: true });
+      setTimeout(function () {
+        try { vm.postIOData('keyboard', { key: k, isDown: false }); } catch (e) {}
+      }, Math.max(30, Math.min(2000, Number(evt.duration_ms) || 120)));
+      return true;
+    }
+    if (type === 'mouse_move' || type === 'mousemove') {
+      var mv = toCanvasXY(evt.x, evt.y);
+      vm.postIOData('mouse', { x: mv.x, y: mv.y, canvasWidth: cw, canvasHeight: ch });
+      return true;
+    }
+    if (type === 'mouse_down' || type === 'mousedown') {
+      var md = toCanvasXY(evt.x, evt.y);
+      vm.postIOData('mouse', { x: md.x, y: md.y, isDown: true, canvasWidth: cw, canvasHeight: ch });
+      return true;
+    }
+    if (type === 'mouse_up' || type === 'mouseup') {
+      var mu = toCanvasXY(evt.x, evt.y);
+      vm.postIOData('mouse', { x: mu.x, y: mu.y, isDown: false, canvasWidth: cw, canvasHeight: ch });
+      return true;
+    }
+    if (type === 'click_stage' || type === 'click') {
+      var cl = toCanvasXY(evt.x, evt.y);
+      vm.postIOData('mouse', { x: cl.x, y: cl.y, isDown: true, canvasWidth: cw, canvasHeight: ch });
+      setTimeout(function () {
+        try { vm.postIOData('mouse', { x: cl.x, y: cl.y, isDown: false, canvasWidth: cw, canvasHeight: ch }); } catch (e) {}
+      }, Math.max(30, Math.min(1000, Number(evt.duration_ms) || 80)));
+      return true;
+    }
+    return false;
+  }
+
   function extractSpriteContext(spriteName) {
     var target = getTargetByName(spriteName);
     if (!target) return null;
@@ -1966,6 +2238,7 @@
     return {
       id: target.id,
       name: target.getName ? target.getName() : target.sprite.name,
+      revision: computeSpriteRevision(target),
       isStage: !!target.isStage,
       x: target.x,
       y: target.y,
@@ -2621,11 +2894,28 @@
 
       var validation = validateBlocksXml(rawXml, res.target);
       if (!validation.valid) {
+        return Promise.resolve(makeAgentError(
+          'E_BAD_XML',
+          'Invalid XML:\n' + validation.errors.join('\n'),
+          'Fix the reported XML line/column or use add_blocks_dsl instead.',
+          { line: validation.errorLine || null, column: validation.errorColumn || null, snippet: validation.snippet || '' }
+        ));
+      }
+
+      var revConflict = checkExpectedRevision(res.target, args, res.spriteName);
+      if (revConflict) return Promise.resolve(revConflict);
+
+      if (args && args.dry_run) {
+        var dryBlockMatches = (validation.innerXml || rawXml).match(/<block\b/gi) || [];
         return Promise.resolve({
-          error: 'Invalid XML:\n' + validation.errors.join('\n'),
-          line: validation.errorLine || null,
-          column: validation.errorColumn || null,
-          snippet: validation.snippet || ''
+          success: true,
+          dryRun: true,
+          valid: true,
+          sprite: res.spriteName,
+          currentRevision: computeSpriteRevision(res.target),
+          blockCount: dryBlockMatches.length,
+          warnings: validation.warnings || [],
+          message: 'Dry-run OK: ' + dryBlockMatches.length + ' block(s) validated for ' + res.spriteName + ' (not written to workspace).'
         });
       }
 
@@ -2656,14 +2946,24 @@
           }
 
           var newIds = sb.Xml.domToWorkspace(dom, ws) || [];
-          if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) {
-            Scratch.vm.emitWorkspaceUpdate();
-          }
+          // Let Blockly finish syncing BLOCK_CREATE events to VM before emitting workspace update
+          setTimeout(function () {
+            try {
+              if (res.target && res.target.blocks && typeof res.target.blocks.resetCache === 'function') {
+                res.target.blocks.resetCache();
+              }
+              if (ws && typeof ws.render === 'function') ws.render();
+              if (ws && typeof ws.resizeContents === 'function') ws.resizeContents();
+              if (Scratch.vm && Scratch.vm.emitTargetsUpdate) Scratch.vm.emitTargetsUpdate();
+              if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+            } catch (syncErr) {}
+            highlightBlocks(newIds);
+          }, 30);
 
-          highlightBlocks(newIds);
           showActionToast('✨ Đã thêm khối lệnh', res.spriteName + ' (+' + newIds.length + ' blocks)', 'success');
           var ret = {
             success: true,
+            revision: computeSpriteRevision(res.target),
             message: 'Added ' + newIds.length + ' block(s) to ' + res.spriteName,
             blockIds: newIds
           };
@@ -2689,8 +2989,10 @@
 
       var existsInTarget = Boolean(res.target.blocks && res.target.blocks._blocks && res.target.blocks._blocks[blockId]);
       if (!existsInTarget) {
-        return { error: 'Block not found on ' + res.spriteName + ': ' + blockId + '. Call get_sprite_data to list valid block IDs.' };
+        return makeAgentError('E_NOT_FOUND', 'Block not found on ' + res.spriteName + ': ' + blockId, 'Call get_sprite_scripts to list valid block IDs.');
       }
+      var delRevErr = checkExpectedRevision(res.target, args, res.spriteName);
+      if (delRevErr) return delRevErr;
 
       var sb = getScratchBlocks();
       var ws = sb && sb.getMainWorkspace ? sb.getMainWorkspace() : null;
@@ -2699,13 +3001,21 @@
         var b = ws.getBlockById(blockId);
         if (b) {
           b.dispose(false, true);
-          if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+          setTimeout(function () {
+            try {
+              if (res.target.blocks && typeof res.target.blocks.resetCache === 'function') res.target.blocks.resetCache();
+              if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+              if (ws.resizeContents) ws.resizeContents();
+            } catch (e) {}
+          }, 20);
           showActionToast('🗑 Đã xóa khối lệnh', res.spriteName + ' (' + blockId + ')', 'info');
           return { success: true, message: 'Deleted block ' + blockId + ' from ' + res.spriteName };
         }
       }
       res.target.blocks.deleteBlock(blockId);
+      if (typeof res.target.blocks.resetCache === 'function') res.target.blocks.resetCache();
       if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+      if (ws && ws.render) { try { ws.render(); } catch (e) {} }
       showActionToast('🗑 Đã xóa khối lệnh', res.spriteName + ' (' + blockId + ')', 'info');
       return { success: true, message: 'Deleted block ' + blockId + ' from ' + res.spriteName };
     },
@@ -2713,9 +3023,17 @@
     clear_sprite_scripts: function (args) {
       var res = resolveTarget(args);
       if (res.error) return { error: res.error };
+      var clrRevErr = checkExpectedRevision(res.target, args, res.spriteName);
+      if (clrRevErr) return clrRevErr;
       if (res.target.blocks && res.target.blocks.deleteAllBlocks) {
         res.target.blocks.deleteAllBlocks();
+        if (typeof res.target.blocks.resetCache === 'function') res.target.blocks.resetCache();
         if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+        var sbClr = getScratchBlocks();
+        var wsClr = sbClr && sbClr.getMainWorkspace ? sbClr.getMainWorkspace() : null;
+        if (wsClr && wsClr.clear) {
+          try { if (Scratch.vm.editingTarget && Scratch.vm.editingTarget.id === res.target.id) wsClr.clear(); } catch (e) {}
+        }
         showActionToast('🧹 Đã dọn script', res.spriteName, 'info');
         return { success: true, message: 'Cleared all scripts on ' + res.spriteName };
       }
@@ -2868,16 +3186,24 @@
       var name = args && args.name;
       if (!name) return { error: 'Missing list name' };
       var scopeTarget = args.is_global ? Scratch.vm.runtime.getTargetForStage() : res.target;
+      var initItems = Array.isArray(args.value) ? args.value : (Array.isArray(args.items) ? args.items : null);
       var existing = getList(scopeTarget, name);
-      if (existing) return { success: true, message: 'List "' + name + '" already exists' };
+      if (existing) {
+        if (initItems) {
+          existing.value = initItems.map(function (x) { return x === null || x === undefined ? '' : String(x); });
+          if (Scratch.vm && Scratch.vm.runtime) Scratch.vm.runtime.requestRedraw();
+          return { success: true, message: 'List "' + name + '" already exists (updated with ' + existing.value.length + ' items)' };
+        }
+        return { success: true, message: 'List "' + name + '" already exists' };
+      }
       var id = 'bb_list_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       scopeTarget.createVariable(id, name, 'list', false);
-      if (Array.isArray(args.value) && scopeTarget.variables[id]) {
-        scopeTarget.variables[id].value = args.value;
+      if (initItems && scopeTarget.variables[id]) {
+        scopeTarget.variables[id].value = initItems.map(function (x) { return x === null || x === undefined ? '' : String(x); });
       }
       if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
-      showActionToast('✨ Tạo List mới', name, 'success');
-      return { success: true, message: 'Created list "' + name + '"' };
+      showActionToast('✨ Tạo List mới', name + (initItems ? ' (' + initItems.length + ' items)' : ''), 'success');
+      return { success: true, message: 'Created list "' + name + '"' + (initItems ? ' with ' + initItems.length + ' initial item(s)' : '') };
     },
 
     set_list: function (args) {
@@ -3012,62 +3338,139 @@
 
     test_project: function (args) {
       args = args || {};
-      var durationMs = Math.min(Math.max(parseInt(args.duration_ms, 10) || 1500, 200), 10000);
+      var vm = Scratch.vm;
+      if (!vm || !vm.runtime) return makeAgentError('E_WORKSPACE_UNAVAILABLE', 'Scratch runtime unavailable');
+      var useFrames = args.frames !== undefined && Number(args.frames) > 0;
+      var targetFrames = useFrames ? Math.min(Math.max(parseInt(args.frames, 10) || 30, 1), 600) : 0;
+      var durationMs = Math.min(Math.max(parseInt(args.duration_ms, 10) || 1500, 150), 10000);
       var watchSprites = Array.isArray(args.watch_sprites) ? args.watch_sprites : [];
       var watchVars = Array.isArray(args.watch_vars) ? args.watch_vars : [];
-      if (!Scratch.vm || !Scratch.vm.runtime) return { error: 'Scratch runtime unavailable' };
+      var inputQueue = Array.isArray(args.inputs) ? args.inputs.slice() : [];
+      var captureSnap = !!args.capture_snapshot;
+
+      function readSnapshotState() {
+        var out = {};
+        var stage = vm.runtime.getTargetForStage ? vm.runtime.getTargetForStage() : null;
+        watchSprites.forEach(function (name) {
+          var t = getTargetByName(name);
+          if (t) {
+            out[name] = {
+              x: Math.round(t.x * 100) / 100,
+              y: Math.round(t.y * 100) / 100,
+              size: t.size,
+              direction: Math.round(t.direction * 100) / 100,
+              visible: t.visible,
+              costume: t.getCurrentCostume ? (t.getCurrentCostume() && t.getCurrentCostume().name) : null
+            };
+          }
+        });
+        watchVars.forEach(function (ref) {
+          var parts = String(ref).split('.');
+          var targetName = parts.length > 1 ? parts[0] : '';
+          var varName = parts.length > 1 ? parts.slice(1).join('.') : parts[0];
+          var t = targetName ? getTargetByName(targetName) : (vm.editingTarget || stage);
+          var v = (t && getVariable(t, varName)) || (stage && getVariable(stage, varName));
+          if (v) out[ref] = v.value;
+        });
+        return out;
+      }
 
       var beforeErrors = getRuntimeErrors().length;
-      var before = {};
-      watchSprites.forEach(function (name) {
-        var t = getTargetByName(name);
-        if (t) before[name] = { x: t.x, y: t.y, size: t.size, direction: t.direction, visible: t.visible, currentCostume: t.getCostume ? t.getCostume() : null };
-      });
-      watchVars.forEach(function (ref) {
-        var parts = String(ref).split('.');
-        var targetName = parts[0], varName = parts.slice(1).join('.');
-        var t = getTargetByName(targetName) || Scratch.vm.runtime.getTargetForStage();
-        var v = t && t.variables ? t.variables[varName] : null;
-        if (v) before[ref] = v.value;
-      });
+      var before = readSnapshotState();
+      var executedInputs = 0;
 
       return new Promise(function (resolve) {
         var timer = null;
+        var rafId = null;
+        var frameCount = 0;
         var done = false;
+
         function finish() {
           if (done) return;
           done = true;
           if (timer) clearTimeout(timer);
-          try { Scratch.vm.stopAll(); } catch (e) {}
+          if (rafId) clearTimeout(rafId);
+          // Release any keys left down
+          inputQueue.forEach(function (ev) {
+            if (ev && ev.type === 'key_down' && ev.key) {
+              try { vm.postIOData('keyboard', { key: String(ev.key), isDown: false }); } catch (e) {}
+            }
+          });
+          var after = readSnapshotState();
           var afterErrors = getRuntimeErrors().length;
-          var after = {};
-          watchSprites.forEach(function (name) {
-            var t = getTargetByName(name);
-            if (t) after[name] = { x: t.x, y: t.y, size: t.size, direction: t.direction, visible: t.visible, currentCostume: t.getCostume ? t.getCostume() : null };
-          });
-          watchVars.forEach(function (ref) {
-            var parts = String(ref).split('.');
-            var targetName = parts[0], varName = parts.slice(1).join('.');
-            var t = getTargetByName(targetName) || Scratch.vm.runtime.getTargetForStage();
-            var v = t && t.variables ? t.variables[varName] : null;
-            if (v) after[ref] = v.value;
-          });
-          resolve({
+          var baseResult = {
             success: true,
-            duration_ms: durationMs,
+            mode: useFrames ? 'frames' : 'time',
+            frames_run: frameCount,
+            duration_ms: useFrames ? Math.round(frameCount * 1000 / 60) : durationMs,
+            inputs_sent: executedInputs,
             before: before,
             after: after,
             errors_before: beforeErrors,
             errors_after: afterErrors,
             new_errors: Math.max(0, afterErrors - beforeErrors)
-          });
+          };
+          if (captureSnap && AGENT_ACTIONS.capture_stage_snapshot) {
+            Promise.resolve(AGENT_ACTIONS.capture_stage_snapshot()).then(function (snap) {
+              try { vm.stopAll(); } catch (e) {}
+              if (snap && snap.snapshotDataUrl) {
+                baseResult.snapshotDataUrl = snap.snapshotDataUrl;
+                baseResult.metadata = snap.metadata;
+              }
+              resolve(baseResult);
+            }).catch(function () {
+              try { vm.stopAll(); } catch (e) {}
+              resolve(baseResult);
+            });
+          } else {
+            try { vm.stopAll(); } catch (e) {}
+            resolve(baseResult);
+          }
         }
-        Scratch.vm.greenFlag();
-        timer = setTimeout(finish, durationMs);
+
+        vm.greenFlag();
+
+        if (useFrames) {
+          function tick() {
+            if (done) return;
+            inputQueue.forEach(function (ev) {
+              if (ev && Number(ev.at_frame || 0) === frameCount) {
+                if (postSimulatedInput(vm, ev)) executedInputs++;
+              }
+            });
+            if (vm.runtime && typeof vm.runtime._step === 'function') {
+              try { vm.runtime._step(); } catch (e) {}
+            }
+            frameCount++;
+            if (frameCount >= targetFrames) { finish(); return; }
+            rafId = setTimeout(tick, 16);
+          }
+          tick();
+        } else {
+          inputQueue.forEach(function (ev) {
+            var delay = ev && ev.at_ms !== undefined ? Number(ev.at_ms) : (ev && ev.at_frame !== undefined ? Math.round(Number(ev.at_frame) * 1000 / 60) : 0);
+            setTimeout(function () {
+              if (!done && postSimulatedInput(vm, ev)) executedInputs++;
+            }, Math.max(0, delay));
+          });
+          timer = setTimeout(finish, durationMs);
+        }
       }).catch(function (e) {
-        try { Scratch.vm.stopAll(); } catch (e2) {}
-        return { error: 'test_project failed: ' + e.message };
+        try { vm.stopAll(); } catch (e2) {}
+        return makeAgentError('E_TOOL_ERROR', 'test_project failed: ' + e.message);
       });
+    },
+
+    simulate_input: function (args) {
+      var vm = Scratch.vm;
+      if (!vm || typeof vm.postIOData !== 'function') {
+        return makeAgentError('E_WORKSPACE_UNAVAILABLE', 'VM postIOData unavailable');
+      }
+      var ok = postSimulatedInput(vm, args || {});
+      if (!ok) {
+        return makeAgentError('E_MISSING_ARG', 'Invalid input type. Use key_press, key_down, key_up, click_stage, mouse_down, mouse_up, or mouse_move.');
+      }
+      return { success: true, message: 'Simulated input: ' + (args.type || '') + (args.key ? ' key=' + args.key : '') };
     }
   };
 
@@ -3646,6 +4049,10 @@
         if (/^forever$/i.test(hdr)) {
           return '<block type="control_forever">' + (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') + '</block>';
         }
+        if ((m = hdr.match(/^repeat\s+until\s+(.+)$/i))) {
+          var ruCond = dslCompileCondition(m[1], target);
+          return '<block type="control_repeat_until">' + (ruCond ? '<value name="CONDITION">' + ruCond + '</value>' : '') + (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') + '</block>';
+        }
         if ((m = hdr.match(/^repeat\s+(.+)$/i))) {
           return '<block type="control_repeat"><value name="TIMES">' + dslNumOrExpr(m[1], target) + '</value>' + (bodyXml ? '<statement name="SUBSTACK">' + bodyXml + '</statement>' : '') + '</block>';
         }
@@ -3685,8 +4092,26 @@
       if ((m = t.match(/^turn\s+(?:right|cw\s+)?(.+)$/i))) {
         return '<block type="motion_turnright"><value name="DEGREES">' + dslNumOrExpr(m[1], target) + '</value></block>';
       }
+      if ((m = t.match(/^glide\s+(.+?)\s+(?:secs?|seconds?)\s+to\s+(.+?)\s*,\s*(.+)$/i))) {
+        return '<block type="motion_glidesecstoxy"><value name="SECS">' + dslNumOrExpr(m[1], target) + '</value><value name="X">' + dslNumOrExpr(m[2], target) + '</value><value name="Y">' + dslNumOrExpr(m[3], target) + '</value></block>';
+      }
       if ((m = t.match(/^go\s*to\s+(.+?)\s*,\s*(.+)$/i))) {
         return '<block type="motion_gotoxy"><value name="X">' + dslNumOrExpr(m[1], target) + '</value><value name="Y">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^go\s*to\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        var gt = dslUnquote(m[1]);
+        if (/^mouse/i.test(gt)) gt = '_mouse_';
+        else if (/^random/i.test(gt)) gt = '_random_';
+        return '<block type="motion_goto"><value name="TO"><shadow type="motion_goto_menu"><field name="TO">' + dslEscXml(gt) + '</field></shadow></value></block>';
+      }
+      if ((m = t.match(/^point\s+towards\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        var pt = dslUnquote(m[1]);
+        if (/^mouse/i.test(pt)) pt = '_mouse_';
+        return '<block type="motion_pointtowards"><value name="TOWARDS"><shadow type="motion_pointtowards_menu"><field name="TOWARDS">' + dslEscXml(pt) + '</field></shadow></value></block>';
+      }
+      if ((m = t.match(/^set\s+rotation\s+style\s+("[^"]*"|'[^']*'|.+$)/i))) {
+        var rs = dslUnquote(m[1].trim()).toLowerCase();
+        return '<block type="motion_setrotationstyle"><field name="STYLE">' + dslEscXml(rs) + '</field></block>';
       }
       if ((m = t.match(/^change\s+x\s+by\s+(.+)$/i))) {
         return '<block type="motion_changexby"><value name="DX">' + dslNumOrExpr(m[1], target) + '</value></block>';
@@ -3728,6 +4153,69 @@
       }
       if ((m = t.match(/^change\s+size\s+by\s+(.+)$/i))) {
         return '<block type="looks_changesizeby"><value name="CHANGE">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^switch\s+backdrop\s+(?:to\s+)?("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="looks_switchbackdropto"><value name="BACKDROP"><shadow type="looks_backdrops"><field name="BACKDROP">' + dslEscXml(dslUnquote(m[1])) + '</field></shadow></value></block>';
+      }
+      if (/^next\s+backdrop$/i.test(t)) return '<block type="looks_nextbackdrop"></block>';
+      if ((m = t.match(/^set\s+effect\s+("[^"]*"|'[^']*'|\S+)\s*(?:to|=)\s*(.+)$/i))) {
+        return '<block type="looks_seteffectto"><field name="EFFECT">' + dslEscXml(dslUnquote(m[1]).toUpperCase()) + '</field><value name="VALUE">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^change\s+effect\s+("[^"]*"|'[^']*'|\S+)\s+by\s+(.+)$/i))) {
+        return '<block type="looks_changeeffectby"><field name="EFFECT">' + dslEscXml(dslUnquote(m[1]).toUpperCase()) + '</field><value name="CHANGE">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if (/^clear\s+(?:graphic\s+)?effects$/i.test(t)) return '<block type="looks_cleargraphiceffects"></block>';
+      if ((m = t.match(/^go\s+to\s+(front|back)(?:\s+layer)?$/i))) {
+        return '<block type="looks_gotofrontback"><field name="FRONT_BACK">' + m[1].toLowerCase() + '</field></block>';
+      }
+      if ((m = t.match(/^go\s+(forward|backward)\s+(.+?)\s+layers?$/i))) {
+        return '<block type="looks_goforwardbackwardlayers"><field name="FORWARD_BACKWARD">' + m[1].toLowerCase() + '</field><value name="NUM">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      // Sound statements
+      if ((m = t.match(/^play\s+sound\s+("[^"]*"|'[^']*'|\S+)\s+until\s+done$/i))) {
+        return '<block type="sound_playuntildone"><value name="SOUND_MENU"><shadow type="sound_sounds_menu"><field name="SOUND_MENU">' + dslEscXml(dslUnquote(m[1])) + '</field></shadow></value></block>';
+      }
+      if ((m = t.match(/^play\s+sound\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="sound_play"><value name="SOUND_MENU"><shadow type="sound_sounds_menu"><field name="SOUND_MENU">' + dslEscXml(dslUnquote(m[1])) + '</field></shadow></value></block>';
+      }
+      if (/^stop\s+all\s+sounds$/i.test(t)) return '<block type="sound_stopallsounds"></block>';
+      if ((m = t.match(/^set\s+volume\s+(?:to\s+|=\s*)?(.+)$/i))) {
+        return '<block type="sound_setvolumeto"><value name="VOLUME">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^change\s+volume\s+by\s+(.+)$/i))) {
+        return '<block type="sound_changevolumeby"><value name="VOLUME">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      // Pen statements
+      if (/^pen\s+down$/i.test(t)) return '<block type="pen_penDown"></block>';
+      if (/^pen\s+up$/i.test(t)) return '<block type="pen_penUp"></block>';
+      if (/^(?:erase\s+all|clear\s+pen)$/i.test(t)) return '<block type="pen_clear"></block>';
+      if (/^stamp$/i.test(t)) return '<block type="pen_stamp"></block>';
+      if ((m = t.match(/^set\s+pen\s+color\s+(?:to\s+|=\s*)?("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="pen_setPenColorToColor"><value name="COLOR"><shadow type="colour_picker"><field name="COLOUR">' + dslEscXml(dslUnquote(m[1])) + '</field></shadow></value></block>';
+      }
+      if ((m = t.match(/^set\s+pen\s+size\s+(?:to\s+|=\s*)?(.+)$/i))) {
+        return '<block type="pen_setPenSizeTo"><value name="SIZE">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      if ((m = t.match(/^change\s+pen\s+size\s+by\s+(.+)$/i))) {
+        return '<block type="pen_changePenSizeBy"><value name="SIZE">' + dslNumOrExpr(m[1], target) + '</value></block>';
+      }
+      // Sensing statements
+      if ((m = t.match(/^ask\s+(.+?)(?:\s+and\s+wait)?$/i))) {
+        return '<block type="sensing_askandwait"><value name="QUESTION">' + dslTextOrExpr(m[1], target) + '</value></block>';
+      }
+      if (/^reset\s+timer$/i.test(t)) return '<block type="sensing_resettimer"></block>';
+      // Extended List statements
+      if ((m = t.match(/^insert\s+(.+?)\s+at\s+(.+?)\s+of\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_insertatlist">' + dslVarField(dslUnquote(m[3]), target, true) + '<value name="ITEM">' + dslTextOrExpr(m[1], target) + '</value><value name="INDEX">' + dslNumOrExpr(m[2], target) + '</value></block>';
+      }
+      if ((m = t.match(/^replace\s+item\s+(.+?)\s+of\s+list\s+("[^"]*"|'[^']*'|\S+)\s+with\s+(.+)$/i))) {
+        return '<block type="data_replaceitemoflist">' + dslVarField(dslUnquote(m[2]), target, true) + '<value name="INDEX">' + dslNumOrExpr(m[1], target) + '</value><value name="ITEM">' + dslTextOrExpr(m[3], target) + '</value></block>';
+      }
+      if ((m = t.match(/^show\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_showlist">' + dslVarField(dslUnquote(m[1]), target, true) + '</block>';
+      }
+      if ((m = t.match(/^hide\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
+        return '<block type="data_hidelist">' + dslVarField(dslUnquote(m[1]), target, true) + '</block>';
       }
       // List statements
       if ((m = t.match(/^add\s+(.+?)\s+to\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
@@ -3797,16 +4285,19 @@
 
   AGENT_ACTIONS.add_blocks_dsl = function (args) {
     var res = resolveTarget(args);
-    if (res.error) return { error: res.error };
+    if (res.error) return res;
     var dsl = String((args && (args.dsl || args.code)) || '').trim();
-    if (!dsl) return { error: 'Missing dsl argument.' };
+    if (!dsl) return makeAgentError('E_MISSING_ARG', 'Missing dsl argument.');
+    var revErr = checkExpectedRevision(res.target, args, res.spriteName);
+    if (revErr) return revErr;
     var compiled = compileScratchDslToXml(dsl, res.target);
     if (!compiled.valid) {
-      return { error: 'DSL syntax error:\n' + compiled.errors.join('\n') };
+      return makeAgentError('E_BAD_DSL', 'DSL syntax error:\n' + compiled.errors.join('\n'), 'Check the DSL syntax and retry (you can test with dry_run: true).');
     }
-    var xmlArgs = { sprite_name: res.spriteName, xml: compiled.xml };
+    var xmlArgs = { sprite_name: res.spriteName, xml: compiled.xml, dry_run: !!(args && args.dry_run) };
     if (args.x !== undefined) xmlArgs.x = args.x;
     if (args.y !== undefined) xmlArgs.y = args.y;
+    if (args.expected_revision !== undefined) xmlArgs.expected_revision = args.expected_revision;
     return AGENT_ACTIONS.add_blocks_xml(xmlArgs);
   };
 
@@ -3851,9 +4342,522 @@
     return { success: true, message: 'Checklist item "' + item.text + '" -> ' + status, item: item };
   };
 
+  AGENT_ACTIONS.search_blocks = function (args) {
+    var query = String((args && (args.query || args.q || args.keyword)) || '').toLowerCase().trim();
+    var tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+    var limit = Math.max(1, Math.min(40, Number(args && args.limit) || 20));
+    var matches = [];
+    var seen = {};
+
+    // 1. Live extension block info from VM (exact args, text, opcode)
+    try {
+      var blockInfoList = (Scratch.vm && Scratch.vm.runtime && Scratch.vm.runtime._blockInfo) || [];
+      blockInfoList.forEach(function (cat) {
+        if (!cat || !Array.isArray(cat.blocks)) return;
+        cat.blocks.forEach(function (blk) {
+          if (!blk || !blk.info || !blk.info.opcode) return;
+          var fullOp = blk.info.opcode;
+          if (seen[fullOp]) return;
+          var text = String(blk.info.text || '');
+          var hay = (fullOp + ' ' + text + ' ' + (cat.name || '')).toLowerCase();
+          if (tokens.length && !tokens.every(function (tok) { return hay.indexOf(tok) !== -1; })) return;
+          seen[fullOp] = true;
+          var argKeys = blk.info.arguments ? Object.keys(blk.info.arguments) : [];
+          matches.push({
+            opcode: fullOp,
+            category: cat.name || cat.id || 'extension',
+            type: blk.info.blockType || 'COMMAND',
+            text: text,
+            args: argKeys
+          });
+        });
+      });
+    } catch (e) {}
+
+    // 2. Live ScratchBlocks registry (all built-in Scratch 3.0 blocks & menus)
+    try {
+      var sb = getScratchBlocks();
+      var sbBlocks = (sb && sb.Blocks) || {};
+      Object.keys(sbBlocks).forEach(function (op) {
+        if (seen[op] || matches.length >= limit * 2) return;
+        var hay = op.toLowerCase();
+        if (tokens.length && !tokens.every(function (tok) { return hay.indexOf(tok) !== -1; })) return;
+        seen[op] = true;
+        var spec = { opcode: op, category: op.split('_')[0] || 'core' };
+        try {
+          // Inspect existing instances in workspace or static json if available
+          var json = sbBlocks[op] && sbBlocks[op].jsonInit_ ? null : null;
+          if (json) spec.args = json.args0;
+        } catch (e2) {}
+        matches.push(spec);
+      });
+    } catch (e) {}
+
+    var sliced = matches.slice(0, limit);
+    return {
+      success: true,
+      query: query,
+      totalFound: matches.length,
+      blocks: sliced,
+      message: 'Found ' + matches.length + ' block(s)' + (query ? ' matching "' + query + '"' : '') + ' (showing ' + sliced.length + ').'
+    };
+  };
+
+  AGENT_ACTIONS.check_project = function (args) {
+    var runtime = Scratch.vm && Scratch.vm.runtime;
+    if (!runtime || !runtime.targets) return { error: 'VM runtime unavailable.' };
+    var filterName = args && args.sprite_name ? String(args.sprite_name).toLowerCase() : null;
+    var sb = getScratchBlocks();
+    var sbBlocks = (sb && sb.Blocks) || {};
+    var knownExtOps = {};
+    try {
+      (runtime._blockInfo || []).forEach(function (cat) {
+        (cat && cat.blocks || []).forEach(function (b) {
+          if (b && b.info && b.info.opcode) knownExtOps[b.info.opcode] = true;
+        });
+      });
+    } catch (e) {}
+
+    var issues = [];
+    var checkedSprites = 0;
+    var checkedBlocks = 0;
+    var stage = runtime.getTargetForStage ? runtime.getTargetForStage() : null;
+
+    runtime.targets.forEach(function (tgt) {
+      if (!tgt.isOriginal || !tgt.sprite) return;
+      var sName = tgt.getName ? tgt.getName() : tgt.sprite.name;
+      if (filterName && sName.toLowerCase() !== filterName) return;
+      checkedSprites++;
+      var blocksMap = (tgt.blocks && tgt.blocks._blocks) || {};
+      var costumeNames = {};
+      (tgt.sprite.costumes || []).forEach(function (c) { costumeNames[c.name] = true; });
+      var varNames = {};
+      var listNames = {};
+      function collectVars(source) {
+        if (!source || !source.variables) return;
+        Object.values(source.variables).forEach(function (v) {
+          if (v.isList) listNames[v.name] = true;
+          else varNames[v.name] = true;
+        });
+      }
+      collectVars(tgt);
+      if (stage && stage !== tgt) collectVars(stage);
+
+      Object.keys(blocksMap).forEach(function (id) {
+        var b = blocksMap[id];
+        if (!b || !b.opcode) return;
+        checkedBlocks++;
+        if (Object.keys(sbBlocks).length > 0 && !sbBlocks[b.opcode] && !knownExtOps[b.opcode]) {
+          issues.push({ severity: 'error', sprite: sName, blockId: id, opcode: b.opcode, message: 'Unknown/unloaded opcode: ' + b.opcode });
+        }
+        if (b.opcode === 'data_setvariableto' || b.opcode === 'data_changevariableby') {
+          var vField = b.fields && b.fields.VARIABLE && b.fields.VARIABLE.value;
+          if (vField && !varNames[vField]) {
+            issues.push({ severity: 'warn', sprite: sName, blockId: id, opcode: b.opcode, message: 'Variable not found: "' + vField + '"' });
+          }
+        }
+        if ((b.opcode === 'data_addtolist' || b.opcode === 'data_deleteoflist' || b.opcode === 'data_insertatlist') && b.fields && b.fields.LIST) {
+          var lField = b.fields.LIST.value;
+          if (lField && !listNames[lField]) {
+            issues.push({ severity: 'warn', sprite: sName, blockId: id, opcode: b.opcode, message: 'List not found: "' + lField + '"' });
+          }
+        }
+      });
+    });
+
+    return {
+      success: true,
+      valid: issues.filter(function (x) { return x.severity === 'error'; }).length === 0,
+      checkedSprites: checkedSprites,
+      checkedBlocks: checkedBlocks,
+      issueCount: issues.length,
+      issues: issues.slice(0, 30),
+      message: issues.length === 0
+        ? 'Project check passed (' + checkedSprites + ' sprite(s), ' + checkedBlocks + ' block(s), 0 issues).'
+        : 'Project check found ' + issues.length + ' issue(s) across ' + checkedSprites + ' sprite(s).'
+    };
+  };
+
+  function extractExtensionBlocksFromInfo(cat) {
+    if (!cat || !Array.isArray(cat.blocks)) return [];
+    return cat.blocks.filter(function (b) { return b && b.info && b.info.opcode; }).map(function (b) {
+      var info = b.info;
+      var argsObj = {};
+      if (info.arguments && typeof info.arguments === 'object') {
+        Object.keys(info.arguments).forEach(function (k) {
+          var a = info.arguments[k] || {};
+          argsObj[k] = { type: a.type || 'string', defaultValue: a.defaultValue !== undefined ? a.defaultValue : '' };
+        });
+      }
+      return {
+        opcode: info.opcode,
+        type: info.blockType || 'command',
+        text: String(info.text || ''),
+        args: argsObj
+      };
+    });
+  }
+
+  var BUILTIN_EXTENSION_IDS = [
+    { id: 'pen', name: 'Pen', desc: 'Draw with sprites' },
+    { id: 'music', name: 'Music', desc: 'Play instruments and drums' },
+    { id: 'videoSensing', name: 'Video Sensing', desc: 'Sense motion with the camera' },
+    { id: 'text2speech', name: 'Text to Speech', desc: 'Make projects talk' },
+    { id: 'translate', name: 'Translate', desc: 'Translate text into many languages' },
+    { id: 'makeymakey', name: 'Makey Makey', desc: 'Make anything into a key' },
+    { id: 'ev3', name: 'LEGO MINDSTORMS EV3', desc: 'Build interactive robots' },
+    { id: 'wedo2', name: 'LEGO Education WeDo 2.0', desc: 'Build with motors and sensors' },
+    { id: 'boost', name: 'LEGO BOOST', desc: 'Bring robotic creations to life' },
+    { id: 'gdxfor', name: 'Go Direct Force & Acceleration', desc: 'Sense push, pull, motion, and spin' }
+  ];
+
+  AGENT_ACTIONS.list_extensions = function () {
+    var em = Scratch.vm && Scratch.vm.extensionManager;
+    var rt = Scratch.vm && Scratch.vm.runtime;
+    if (!em || !rt) return { error: 'VM extensionManager/runtime unavailable.' };
+
+    var loadedIds = [];
+    if (em._loadedExtensions && typeof em._loadedExtensions.keys === 'function') {
+      loadedIds = Array.from(em._loadedExtensions.keys());
+    }
+    var blockInfoMap = {};
+    (rt._blockInfo || []).forEach(function (cat) {
+      if (cat && cat.id) blockInfoMap[cat.id] = cat;
+    });
+
+    var loaded = loadedIds.map(function (id) {
+      var cat = blockInfoMap[id];
+      var blks = cat ? extractExtensionBlocksFromInfo(cat) : [];
+      return {
+        id: id,
+        name: (cat && cat.name) || id,
+        blockCount: blks.length
+      };
+    });
+
+    var loadedSet = {};
+    loadedIds.forEach(function (id) { loadedSet[id] = true; });
+    var availableBuiltin = BUILTIN_EXTENSION_IDS.filter(function (e) { return !loadedSet[e.id]; });
+
+    return {
+      success: true,
+      loaded: loaded,
+      availableBuiltin: availableBuiltin,
+      knownExtensions: Object.keys(KNOWN_EXTENSIONS).map(function (k) {
+        return { key: k, id: KNOWN_EXTENSIONS[k].id, name: KNOWN_EXTENSIONS[k].name, desc: KNOWN_EXTENSIONS[k].desc };
+      }),
+      message: 'Loaded ' + loaded.length + ' extension(s): ' + (loadedIds.join(', ') || 'none')
+    };
+  };
+
+  AGENT_ACTIONS.load_extension = function (args) {
+    var em = Scratch.vm && Scratch.vm.extensionManager;
+    var rt = Scratch.vm && Scratch.vm.runtime;
+    if (!em || typeof em.loadExtensionURL !== 'function' || !rt) {
+      return { error: 'VM extensionManager.loadExtensionURL unavailable.' };
+    }
+    var target = String((args && (args.id_or_url || args.url || args.extension_url || args.id || args.extension_id)) || '').trim();
+    if (!target) return { error: 'Missing id_or_url argument (e.g. "pen", "music", or "https://...js").' };
+
+    var beforeIds = {};
+    (rt._blockInfo || []).forEach(function (cat) { if (cat && cat.id) beforeIds[cat.id] = true; });
+
+    var isUrl = /^(https?:|data:|blob:)/i.test(target);
+    var sm = em.securityManager;
+    var prevGetSandboxMode = null;
+    if (isUrl && args && args.unsandboxed && sm && typeof sm.getSandboxMode === 'function') {
+      prevGetSandboxMode = sm.getSandboxMode;
+      sm.getSandboxMode = function (u) {
+        if (u === target) return 'unsandboxed';
+        return prevGetSandboxMode.call(sm, u);
+      };
+    }
+
+    return Promise.resolve(em.loadExtensionURL(target)).then(function () {
+      if (prevGetSandboxMode && sm) sm.getSandboxMode = prevGetSandboxMode;
+      if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+
+      // Find newly loaded extension(s) or exact matching ID
+      var blockInfos = rt._blockInfo || [];
+      var matched = blockInfos.filter(function (cat) {
+        return cat && cat.id && (cat.id === target || !beforeIds[cat.id]);
+      });
+
+      var loadedExtensions = matched.map(function (cat) {
+        var blocks = extractExtensionBlocksFromInfo(cat);
+        return {
+          id: cat.id,
+          name: cat.name || cat.id,
+          blockCount: blocks.length,
+          blocks: blocks.slice(0, 60)
+        };
+      });
+
+      var primary = loadedExtensions[0] || { id: target, name: target, blockCount: 0, blocks: [] };
+      showActionToast('🧩 Đã nạp Extension', primary.name + ' (' + primary.blockCount + ' blocks)', 'success');
+      return {
+        success: true,
+        extension: primary,
+        allMatched: loadedExtensions,
+        message: 'Loaded extension "' + primary.name + '" (id: ' + primary.id + ') with ' + primary.blockCount + ' block(s).'
+      };
+    }).catch(function (err) {
+      if (prevGetSandboxMode && sm) sm.getSandboxMode = prevGetSandboxMode;
+      return { error: 'Failed to load extension "' + target + '": ' + (err && err.message ? err.message : String(err)) };
+    });
+  };
+
+  AGENT_ACTIONS.remove_extension = function (args) {
+    var em = Scratch.vm && Scratch.vm.extensionManager;
+    var rt = Scratch.vm && Scratch.vm.runtime;
+    if (!em || typeof em.removeExtension !== 'function' || !rt) {
+      return { error: 'VM extensionManager.removeExtension unavailable.' };
+    }
+    var extId = String((args && (args.extension_id || args.id || args.id_or_url)) || '').trim();
+    if (!extId) return { error: 'Missing extension_id argument.' };
+    if (extId === 'beabeaCodingAgent') {
+      return { error: 'Cannot remove BeaBea Coding Agent itself.' };
+    }
+    if (typeof em.isExtensionLoaded === 'function' && !em.isExtensionLoaded(extId)) {
+      return { error: 'Extension is not loaded: ' + extId };
+    }
+
+    // Warn if blocks from this extension are still used in the project
+    var usedCount = 0;
+    var prefix = extId + '_';
+    (rt.targets || []).forEach(function (t) {
+      if (!t || !t.isOriginal || !t.blocks || !t.blocks._blocks) return;
+      Object.values(t.blocks._blocks).forEach(function (b) {
+        if (b && b.opcode && b.opcode.indexOf(prefix) === 0) usedCount++;
+      });
+    });
+
+    try {
+      em.removeExtension(extId);
+      if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+      if (Scratch.vm && Scratch.vm.emitTargetsUpdate) Scratch.vm.emitTargetsUpdate();
+      showActionToast('🗑 Đã gỡ Extension', extId, 'info');
+      return {
+        success: true,
+        removedId: extId,
+        warning: usedCount > 0 ? ('Warning: ' + usedCount + ' block(s) from "' + extId + '" still exist in sprites.') : null,
+        message: 'Removed extension "' + extId + '"' + (usedCount > 0 ? ' (note: ' + usedCount + ' block(s) still referenced).' : '.')
+      };
+    } catch (err) {
+      return { error: 'Failed to remove extension "' + extId + '": ' + (err && err.message ? err.message : String(err)) };
+    }
+  };
+
+  AGENT_ACTIONS.add_comment = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    var text = String((args && args.text) || '').trim();
+    if (!text) return { error: 'Missing comment text.' };
+    var tgt = res.target;
+    if (typeof tgt.createComment !== 'function') {
+      return { error: 'target.createComment API is unavailable.' };
+    }
+    var blockId = (args && args.block_id) ? String(args.block_id) : null;
+    if (blockId && (!tgt.blocks || !tgt.blocks._blocks || !tgt.blocks._blocks[blockId])) {
+      return { error: 'Block not found for comment: ' + blockId + ' on ' + res.spriteName };
+    }
+    var x = (args && args.x !== undefined) ? Number(args.x) : 40;
+    var y = (args && args.y !== undefined) ? Number(args.y) : 40;
+    var width = (args && args.width !== undefined) ? Number(args.width) : 200;
+    var height = (args && args.height !== undefined) ? Number(args.height) : 110;
+    var minimized = !!(args && args.minimized);
+    var commentId = 'bb_cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+    try {
+      if (Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.id !== tgt.id && Scratch.vm.setEditingTarget) {
+        Scratch.vm.setEditingTarget(tgt.id);
+      }
+      tgt.createComment(commentId, blockId, text, x, y, width, height, minimized);
+      if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
+      showActionToast('💬 Đã thêm comment', res.spriteName + (blockId ? ' (attached)' : ''), 'success');
+      return {
+        success: true,
+        commentId: commentId,
+        sprite: res.spriteName,
+        blockId: blockId,
+        message: 'Added comment to ' + res.spriteName + (blockId ? ' (attached to block ' + blockId + ')' : ' at (' + x + ', ' + y + ')') + '.'
+      };
+    } catch (err) {
+      return { error: 'Failed to add comment: ' + (err && err.message ? err.message : String(err)) };
+    }
+  };
+
+  AGENT_ACTIONS.get_sprite_scripts = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    var tgt = res.target;
+    var blocksMap = (tgt.blocks && tgt.blocks._blocks) ? tgt.blocks._blocks : {};
+    var scripts = [];
+    Object.keys(blocksMap).forEach(function (id) {
+      var b = blocksMap[id];
+      if (!b || !b.topLevel) return;
+      scripts.push({
+        id: id,
+        x: Math.round(b.x || 0),
+        y: Math.round(b.y || 0),
+        code: serializeChain(blocksMap, id, 0)
+      });
+    });
+    var comments = [];
+    if (tgt.comments) {
+      Object.values(tgt.comments).forEach(function (c) {
+        if (!c) return;
+        comments.push({ id: c.id, blockId: c.blockId || null, text: c.text || '' });
+      });
+    }
+    return {
+      success: true,
+      sprite: res.spriteName,
+      revision: computeSpriteRevision(tgt),
+      scriptCount: scripts.length,
+      scripts: scripts,
+      comments: comments
+    };
+  };
+
+  AGENT_ACTIONS.list_costumes = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    var tgt = res.target;
+    var list = (tgt.sprite && Array.isArray(tgt.sprite.costumes)) ? tgt.sprite.costumes : [];
+    return {
+      success: true,
+      sprite: res.spriteName,
+      currentCostumeIndex: tgt.currentCostume,
+      costumes: list.map(function (c, idx) {
+        return {
+          index: idx,
+          name: c.name,
+          format: c.dataFormat,
+          isCurrent: idx === tgt.currentCostume
+        };
+      })
+    };
+  };
+
+  AGENT_ACTIONS.get_costume = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    var tgt = res.target;
+    var list = (tgt.sprite && Array.isArray(tgt.sprite.costumes)) ? tgt.sprite.costumes : [];
+    if (!list.length) return { error: 'Sprite has no costumes: ' + res.spriteName };
+
+    var idx = -1;
+    if (args && args.costume_index !== undefined && args.costume_index !== null) {
+      idx = Number(args.costume_index);
+    } else if (args && args.costume_name) {
+      var targetName = String(args.costume_name).toLowerCase();
+      idx = list.findIndex(function (c) { return c && String(c.name || '').toLowerCase() === targetName; });
+    } else {
+      idx = tgt.currentCostume || 0;
+    }
+
+    if (isNaN(idx) || idx < 0 || idx >= list.length) {
+      return { error: 'Costume not found on ' + res.spriteName };
+    }
+    var c = list[idx];
+    var out = {
+      success: true,
+      sprite: res.spriteName,
+      index: idx,
+      name: c.name,
+      format: c.dataFormat,
+      isCurrent: idx === tgt.currentCostume,
+      rotationCenterX: c.rotationCenterX,
+      rotationCenterY: c.rotationCenterY,
+      bitmapResolution: c.bitmapResolution || 1
+    };
+    if (c.size && Array.isArray(c.size)) {
+      out.width = c.size[0];
+      out.height = c.size[1];
+    }
+    if (c.dataFormat === 'svg' && c.asset && typeof c.asset.decodeText === 'function') {
+      try {
+        var svgText = c.asset.decodeText();
+        out.svgLength = svgText.length;
+        out.svg = svgText.length > 4000 ? svgText.slice(0, 4000) + '\n<!-- truncated -->' : svgText;
+      } catch (e) {}
+    } else if (c.dataFormat === 'svg' && c.asset && c.asset.data) {
+      try {
+        var dec = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(c.asset.data) : '';
+        if (dec) {
+          out.svgLength = dec.length;
+          out.svg = dec.length > 4000 ? dec.slice(0, 4000) + '\n<!-- truncated -->' : dec;
+        }
+      } catch (e2) {}
+    }
+    return out;
+  };
+
+  AGENT_ACTIONS.replace_script = function (args) {
+    var res = resolveTarget(args);
+    if (res.error) return { error: res.error };
+    var blockId = args && args.block_id;
+    if (!blockId) return { error: 'Missing block_id argument. Call get_sprite_scripts first to get exact script IDs.' };
+    var tgt = res.target;
+    var existingBlock = tgt.blocks && tgt.blocks._blocks && tgt.blocks._blocks[blockId];
+    if (!existingBlock) return { error: 'Script/block not found: ' + blockId + ' on ' + res.spriteName };
+
+    var posX = existingBlock.x !== undefined ? existingBlock.x : 40;
+    var posY = existingBlock.y !== undefined ? existingBlock.y : 40;
+
+    var hasDsl = args && (args.dsl || args.code);
+    var hasXml = args && args.xml;
+    if (!hasDsl && !hasXml) {
+      return { error: 'Provide either "dsl" or "xml" for the replacement script.' };
+    }
+
+    var compiledXml = '';
+    if (hasDsl) {
+      var comp = compileScratchDslToXml(String(args.dsl || args.code), tgt);
+      if (!comp.valid) return { error: 'DSL syntax error:\n' + comp.errors.join('\n') };
+      compiledXml = comp.xml;
+    } else {
+      compiledXml = String(args.xml);
+    }
+
+    var revErr = checkExpectedRevision(tgt, args, res.spriteName);
+    if (revErr) return revErr;
+
+    if (args && args.dry_run) {
+      return AGENT_ACTIONS.add_blocks_xml({
+        sprite_name: res.spriteName,
+        xml: compiledXml,
+        dry_run: true
+      });
+    }
+
+    // Delete old script stack first, then place new script at the same (x, y)
+    var delRes = AGENT_ACTIONS.delete_block({ sprite_name: res.spriteName, block_id: blockId });
+    if (delRes && delRes.error) return delRes;
+
+    return Promise.resolve(AGENT_ACTIONS.add_blocks_xml({
+      sprite_name: res.spriteName,
+      xml: compiledXml,
+      x: posX,
+      y: posY
+    })).then(function (addRes) {
+      if (addRes && addRes.success) {
+        addRes.message = 'Replaced script ' + blockId + ' on ' + res.spriteName + ' at (' + Math.round(posX) + ', ' + Math.round(posY) + ').';
+      }
+      return addRes;
+    });
+  };
+
   var READ_ONLY_ACTIONS = {
     list_sprites: true,
+    list_extensions: true,
+    search_blocks: true,
+    check_project: true,
     get_sprite_data: true,
+    get_sprite_scripts: true,
+    list_costumes: true,
+    get_costume: true,
     get_variable: true,
     get_list: true,
     inspect_project_tree: true,
@@ -4303,15 +5307,16 @@
     var spriteLabel = (action.args && action.args.sprite_name) || selectedSpriteName || '-';
     updateMiniHudStatus('Đang thực hiện: ' + action.type + ' (' + spriteLabel + ')');
     try {
-      return Promise.resolve(handler(action.args || {})).then(function (result) {
+      return Promise.resolve(handler(action.args || {})).then(function (rawResult) {
         releaseVmLock();
+        var result = enrichAgentError(rawResult);
         actionHistory.push({ action: action, result: result, timestamp: Date.now() });
         persistActionHistory();
         addAgentLog(
           result && result.success ? 'success' : 'error',
           action.type,
           spriteLabel,
-          (result && (result.message || result.error)) || 'Done',
+          (result && (result.message || (result.code ? '[' + result.code + '] ' : '') + result.error)) || 'Done',
           JSON.stringify(action.args || {})
         );
         return result;
@@ -4759,8 +5764,23 @@
       var systemParts = [];
       var anthMessages = [];
       messages.forEach(function (m) {
-        if (m.role === 'system') systemParts.push(m.content);
-        else anthMessages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content });
+        if (m.role === 'system') {
+          systemParts.push(typeof m.content === 'string' ? m.content : JSON.stringify(m.content));
+          return;
+        }
+        var anthContent = m.content;
+        if (Array.isArray(m.content)) {
+          anthContent = m.content.map(function (part) {
+            if (part && part.type === 'image_url' && part.image_url && part.image_url.url) {
+              var dm = String(part.image_url.url).match(/^data:([^;]+);base64,(.+)$/);
+              if (dm) {
+                return { type: 'image', source: { type: 'base64', media_type: dm[1], data: dm[2] } };
+              }
+            }
+            return part && part.type === 'text' ? { type: 'text', text: String(part.text || '') } : { type: 'text', text: '' };
+          });
+        }
+        anthMessages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: anthContent });
       });
       body = {
         model: useModel,
@@ -4940,9 +5960,25 @@
                       renderChat(contentEl);
                       return;
                     }
-                    var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(result).slice(0, 1800) +
+                    var cleanResultForText = result;
+                    if (result && result.snapshotDataUrl) {
+                      cleanResultForText = Object.assign({}, result);
+                      delete cleanResultForText.snapshotDataUrl;
+                    }
+                    var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(cleanResultForText).slice(0, 1800) +
                       '\nContinue if more steps are needed, or summarize what was done for the user.';
-                    chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+                    if (result && result.snapshotDataUrl && PROVIDERS[currentProvider] && PROVIDERS[currentProvider].format !== 'ondevice') {
+                      chatHistory.push({
+                        role: 'user',
+                        content: [
+                          { type: 'text', text: nextUserPrompt + '\nAttached is the live Stage screenshot:' },
+                          { type: 'image_url', image_url: { url: result.snapshotDataUrl } }
+                        ],
+                        hiddenInUI: true
+                      });
+                    } else {
+                      chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+                    }
                     doSend('', contentEl, hop + 1);
                   });
                   return;
@@ -4970,7 +6006,9 @@
               }
               if (autoConfirmActions && hasMutating && hop >= maxAutoSteps) {
                 isProcessing = false;
-                updateMiniHudStatus('Sẵn sàng');
+                updateMiniHudStatus(t('statusReady'));
+                chatHistory.push({ role: 'assistant', content: '⏸ ' + t('maxStepsReachedTitle', maxAutoSteps), showContinueBtn: true });
+                persistChatHistory();
                 renderChat(contentEl);
                 return;
               }
@@ -5068,19 +6106,38 @@
     var results = [];
     var hop = startHop || 0;
     var autoCheckpointDone = false;
+    var pausedForPlan = false;
+    var hitStepLimit = false;
 
     function runNext() {
-      if (idx >= actions.length) {
-        // Aggregate into ONE [TOOL_RESULT]
-        var aggregated = results.map(function (r, i) {
-          return '[' + actions[i].type + '] ' + (r.success ? (r.message || 'ok') : ('ERR: ' + (r.error || 'failed')));
+      if (pausedForPlan || hitStepLimit || idx >= actions.length) {
+        var summaryLines = results.map(function (r, i) {
+          var icon = r.success ? '✅' : '❌';
+          return icon + ' **' + actions[i].type + '**: ' + (r.message || r.error || (r.success ? 'ok' : 'failed'));
         }).join('\n');
-        chatHistory.push({ role: 'assistant', content: '[TOOL_RESULT batch]: ' + aggregated, isToolResult: true, hiddenInUI: true });
-        persistChatHistory();
-        renderChat(contentEl);
-        var nextUserPrompt = '[TOOL_RESULT batch]: ' + JSON.stringify(results).slice(0, 2500) +
+        if (summaryLines) {
+          chatHistory.push({ role: 'assistant', content: summaryLines, isToolResult: true });
+        }
+        if (pausedForPlan) {
+          isProcessing = false;
+          updateMiniHudStatus(t('statusReady'));
+          persistChatHistory();
+          renderChat(contentEl);
+          return;
+        }
+        if (hitStepLimit) {
+          isProcessing = false;
+          updateMiniHudStatus(t('statusReady'));
+          chatHistory.push({ role: 'assistant', content: '⏸ ' + t('maxStepsReachedTitle', maxAutoSteps), showContinueBtn: true });
+          persistChatHistory();
+          renderChat(contentEl);
+          return;
+        }
+        var nextUserPrompt = '[TOOL_RESULT batch (' + results.length + ' actions)]: ' + JSON.stringify(results).slice(0, 2800) +
           '\nContinue if more steps are needed, or summarize what was done for the user.';
         chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+        persistChatHistory();
+        renderChat(contentEl);
         doSend('', contentEl, hop + 1);
         return;
       }
@@ -5090,13 +6147,15 @@
         autoCheckpointDone = true;
       }
       if (hop + idx >= maxAutoSteps) {
-        results.push({ error: 'Max auto steps reached' });
-        idx++;
+        hitStepLimit = true;
         runNext();
         return;
       }
       executeAction(action).then(function (result) {
         results.push(result);
+        if (action.type === 'present_plan' && result && result.success) {
+          pausedForPlan = true;
+        }
         idx++;
         runNext();
       }).catch(function (e) {
@@ -5799,7 +6858,13 @@
       return '<div class="bb-chat-row bb-chat-row-user"><div class="bb-bubble bb-bubble-user">' + escHtml(m.content) + '</div></div>';
     }
     if (m.isThinking) {
-      return '<div class="bb-chat-row"><img class="bb-avatar bb-avatar-pulse" src="' + BEABEA_AVATAR + '"><div class="bb-thinking-bubble"><span>' + escHtml(m.content) + '</span><span class="bb-thinking-dots"><span></span><span></span><span></span></span></div></div>';
+      var liveReasoningHtml = m.reasoning
+        ? '<details class="bb-reasoning-card streaming" open>' +
+            '<summary>✦ ' + escHtml(t('thoughtStreaming')) + '</summary>' +
+            '<div class="bb-reasoning-body">' + escHtml(m.reasoning) + '</div>' +
+          '</details>'
+        : '';
+      return '<div class="bb-chat-row"><img class="bb-avatar bb-avatar-pulse" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot" style="max-width:100%">' + liveReasoningHtml + '<div class="bb-thinking-bubble"><span>' + escHtml(m.content || t('aiThinking')) + '</span><span class="bb-thinking-dots"><span></span><span></span><span></span></span></div></div></div>';
     }
     var reasoningHtml = m.reasoning
       ? '<details class="bb-reasoning-card' + (m.streaming ? ' streaming' : '') + '"' + (m.streaming ? ' open' : '') + '>' +
@@ -6108,10 +7173,21 @@
     if (!tabContent) return;
     var box = tabContent.querySelector('#chatBox');
     if (box) {
+      // Preserve user scroll position if they scrolled up while AI is replying/streaming
+      var prevScrollTop = box.scrollTop;
+      var distFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
+      var wasNearBottom = distFromBottom <= 80;
+      var isEmptyBefore = box.querySelector('.bb-empty-state') !== null;
+
       box.innerHTML = chatHistory.length === 0
         ? buildEmptyStateHTML()
         : chatHistory.map(chatRowHTML).join('');
-      box.scrollTop = box.scrollHeight;
+
+      if (wasNearBottom || isEmptyBefore) {
+        box.scrollTop = box.scrollHeight;
+      } else {
+        box.scrollTop = prevScrollTop;
+      }
       var dynChips = box.querySelectorAll('[data-quick]');
       for (var dc = 0; dc < dynChips.length; dc++) {
         dynChips[dc].onclick = function () {
@@ -6399,8 +7475,8 @@
       '  <div><label style="font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span>' + escHtml(t('aiModel')) + '</span><span id="modelMatchCount" style="font-weight:400;font-size:11px;color:var(--bb-mut)">' + discoveredModels.length + '</span></label>' +
       '    <input id="modelSearchInput" type="search" placeholder="' + escHtml(t('searchModelsPlaceholder')) + '" style="margin-bottom:6px;padding:6px 10px;font-size:12px" autocomplete="off">' +
       '    <select id="modelSelect"' + (!discoveredModels.length ? ' disabled' : '') + '>' + modelHtml + '</select></div>' +
-      ((prov.id === 'kilogateway' || prov.id === 'kilogateway_apikey')
-        ? '  <div><button class="bb-btn bb-btn-secondary" id="refreshModelsBtn" style="margin-top:22px;font-size:11.5px;padding:6px 10px">' + escHtml(t('refreshModels')) + '</button><div id="refreshModelsStatus" style="font-size:11px;color:var(--bb-mut);margin-top:4px">' + escHtml((function () { var d = providerDiscoveredModels[prov.id]; if (!d) return ''; if (d.error) return 'Lỗi: ' + d.error; if (d.models && d.models.length) return 'Đã tải ' + d.models.length + ' models.'; return ''; })()) + '</div></div>'
+      (prov.id !== 'ondevice'
+        ? '  <div><button class="bb-btn bb-btn-secondary" id="refreshModelsBtn" style="margin-top:22px;font-size:11.5px;padding:6px 10px">' + escHtml(t('refreshModels')) + '</button><div id="refreshModelsStatus" style="font-size:11px;color:var(--bb-mut);margin-top:4px">' + escHtml((function () { var d = providerDiscoveredModels[prov.id]; if (!d) return 'Tải từ server...'; if (d.error) return 'Lỗi: ' + d.error; if (d.models && d.models.length) return 'Đã tải ' + d.models.length + ' models từ server.'; return ''; })()) + '</div></div>'
         : '') +
       '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Max Auto Steps</label>' +
       '    <input id="maxAutoStepsInput" type="number" min="1" max="50" value="' + maxAutoSteps + '"></div>' +
@@ -6477,43 +7553,36 @@
     var refreshBtn = content.querySelector('#refreshModelsBtn');
     if (refreshBtn) {
       refreshBtn.onclick = function () {
-        var p = PROVIDERS[currentProvider];
-        if (!p || !p.modelsEndpoint) return;
         var btn = this;
         var statusEl = content.querySelector('#refreshModelsStatus');
         btn.disabled = true;
-        if (statusEl) statusEl.textContent = 'Đang tải models...';
-        var apiKey = getProviderKey(currentProvider);
-        var headers = { Accept: 'application/json' };
-        if (apiKey) headers.Authorization = 'Bearer ' + apiKey;
-        fetch(p.modelsEndpoint, { method: 'GET', headers: headers })
-          .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          }).then(function (data) {
-            var models = [];
-            var arr = (data && data.data) ? data.data : (Array.isArray(data) ? data : []);
-            arr.forEach(function (item) {
-              if (!item) return;
-              var mid = item.id || item;
-              var isFree = item.isFree || item.is_free || String(mid).indexOf(':free') !== -1;
-              models.push({ id: mid, isFree: !!isFree });
-            });
-            if (models.length) {
-              providerDiscoveredModels[currentProvider] = { models: models, fetchedAt: Date.now(), error: null };
-              if (statusEl) statusEl.textContent = 'Đã tải ' + models.length + ' models.';
-              renderWindowContent();
-            } else {
-              throw new Error('Không có model nào');
-            }
+        if (statusEl) statusEl.textContent = 'Đang tải models từ server...';
+        fetchModelsForProvider(currentProvider, false)
+          .then(function (models) {
+            if (statusEl) statusEl.textContent = 'Đã tải ' + models.length + ' models từ server.';
+            renderWindowContent();
           }).catch(function (err) {
-            providerDiscoveredModels[currentProvider] = { models: [], fetchedAt: Date.now(), error: err.message };
             if (statusEl) statusEl.textContent = 'Lỗi: ' + (err && err.message ? err.message : 'Không tải được models');
           }).finally(function () {
             btn.disabled = false;
           });
       };
     }
+    // Auto-fetch live models from server when opening Settings if missing or stale (> 1h)
+    (function () {
+      var pObj = PROVIDERS[currentProvider];
+      if (!pObj || pObj.format === 'ondevice') return;
+      if (pObj.requiresKey && !getProviderKey(currentProvider)) return;
+      var cached = providerDiscoveredModels[currentProvider];
+      var isStale = !cached || !cached.fetchedAt || (Date.now() - cached.fetchedAt > 3600000) || (!cached.models || !cached.models.length);
+      if (isStale && getProviderModelsEndpoint(currentProvider)) {
+        var stEl = content.querySelector('#refreshModelsStatus');
+        if (stEl) stEl.textContent = 'Đang tải models từ server...';
+        fetchModelsForProvider(currentProvider, true).then(function () {
+          if (beabeaWindow && activeTab === 'settings') renderWindowContent();
+        }).catch(function () {});
+      }
+    })();
     var modelSearchInp = content.querySelector('#modelSearchInput');
     if (modelSearchInp) {
       modelSearchInp.oninput = function () {
