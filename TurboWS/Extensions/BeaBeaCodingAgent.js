@@ -1974,6 +1974,25 @@
       'MCP TOOLS:\n' +
       'Call MCP tools via <action>{"type":"mcp__<serverId>__<toolName>","args":{...}}</action>. Server IDs use [a-z0-9-] only.\n' +
       formatMcpToolsForPrompt() + '\n' +
+      'CONCRETE EXAMPLES:\n' +
+      'Example A — Create a new jumping mechanic with data, art, script & live test in ONE batch:\n' +
+      '<action>{"type":"create_variable","args":{"sprite_name":"Player","name":"vy","value":0,"is_global":false}}</action>\n' +
+      '<action>{"type":"create_list","args":{"sprite_name":"Player","name":"items","value":["coin","gem"],"is_global":false}}</action>\n' +
+      '<action>{"type":"add_blocks_dsl","args":{"sprite_name":"Player","dsl":"when flag at 40,40 {\\n  set var \\"vy\\" = 0;\\n  go to 0, -80;\\n  forever {\\n    if key \\"space\\" pressed {\\n      set var \\"vy\\" = 12;\\n    }\\n    change y by var \\"vy\\";\\n    change var \\"vy\\" by -1;\\n    if y pos < -80 {\\n      set y = -80;\\n      set var \\"vy\\" = 0;\\n    }\\n  }\\n}"}}</action>\n' +
+      '<action>{"type":"test_project","args":{"frames":40,"inputs":[{"type":"key_down","key":"space","at_frame":2},{"type":"key_up","key":"space","at_frame":10}],"watch_sprites":["Player"],"watch_vars":["Player.vy"],"capture_snapshot":true}}</action>\n\n' +
+      'Example B — Safely edit ONE existing script without overwriting user edits:\n' +
+      'Step 1: <action>{"type":"get_sprite_scripts","args":{"sprite_name":"Player"}}</action>\n' +
+      'Step 2 (using returned block id & revision): <action>{"type":"replace_script","args":{"sprite_name":"Player","block_id":"abc123","expected_revision":"rev_1a2b3c4d","dsl":"when flag {\\n  go to 0, 0;\\n  say \\"Ready!\\" for 1;\\n}"}}</action>\n\n' +
+      'COMPLEX SCENARIOS PLAYBOOK:\n' +
+      '- Unloaded extension (e.g. Pen, Music, Translate, Text to Speech): call `list_extensions` -> `load_extension({"id_or_url":"pen"})` -> read the returned `blocks` list (exact opcodes, inputs, fields) -> build blocks with DSL or `add_blocks_xml` -> verify with `check_project`.\n' +
+      '- Multi-sprite coordination: use `is_global: true` variables/lists for shared state (score, lives, gameOver) and `broadcast "event"` / `when receive "event"` to synchronize sprites. Always pass explicit `sprite_name` on every sprite tool call.\n' +
+      '- Visual or gameplay bugs: run `test_project` with `frames`, `inputs`, `watch_sprites`, `watch_vars`, and `capture_snapshot: true`. Visually inspect the attached Stage image, compare before/after values, fix the faulty script with `replace_script`, and re-test.\n' +
+      '- Safe validation before big edits: pass `"dry_run": true` to `add_blocks_dsl`, `replace_script`, or `add_blocks_xml` first to verify syntax without modifying the workspace.\n' +
+      '- Error & conflict recovery: always follow the returned `code` and `hint`:\n' +
+      '  * `E_REVISION_CONFLICT`: call `get_sprite_scripts` again to refresh `revision` and `block_id`, merge your change, and retry.\n' +
+      '  * `E_MISSING_VAR` / `E_MISSING_LIST`: call `create_variable` / `create_list` first, then retry.\n' +
+      '  * `E_BAD_DSL` / `E_BAD_XML`: fix the exact line/column reported in the error message and retry.\n' +
+      '  * `E_NOT_FOUND`: inspect via `list_sprites`, `get_sprite_scripts`, or `list_costumes` to obtain exact names/IDs.\n\n' +
       'KNOWN EXTENSIONS:\n' + extList;
   }
 
@@ -5419,7 +5438,7 @@
   function requestPlan(goal) {
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: 'MỤC TIÊU: ' + goal + '\n\nHãy tạo kế hoạch chi tiết để hoàn thành mục tiêu này. Trả về JSON array trong thẻ <plan>.' }
+      { role: 'user', content: 'GOAL: ' + goal + '\n\nCreate a detailed, minimal step-by-step execution plan to achieve this goal. Return a JSON array inside a <plan> tag.' }
     ];
     return sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
       var extracted = extractPlanAndDecision(parsed.content);
@@ -5430,7 +5449,7 @@
   function requestReplan(reason) {
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: 'Kế hoạch trước đó cần điều chỉnh. Lý do: ' + reason + '\nMục tiêu gốc: ' + currentTask.goal + '\n\nHãy tạo kế hoạch mới trong thẻ <plan>.' }
+      { role: 'user', content: 'The previous plan needs adjustment. Reason: ' + reason + '\nOriginal goal: ' + currentTask.goal + '\n\nCreate a revised plan as a JSON array inside a <plan> tag.' }
     ];
     return sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
       return extractPlanAndDecision(parsed.content).plan;
@@ -5496,11 +5515,11 @@
   }
 
   function sendObservationToAI(step, result) {
-    var observationMsg = 'Bước ' + currentTask.currentStep + '/' + currentTask.plan.length + ' hoàn thành:\n' +
-      'Hành động: ' + step.tool + '\nKết quả: ' + JSON.stringify(result).slice(0, 600);
+    var observationMsg = 'Step ' + currentTask.currentStep + '/' + currentTask.plan.length + ' completed:\n' +
+      'Tool: ' + step.tool + '\nResult: ' + JSON.stringify(result).slice(0, 600);
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: observationMsg + '\n\nQuyết định tiếp theo trong thẻ <decision>: {"action":"continue|replan|finish","reason":"..."}' }
+      { role: 'user', content: observationMsg + '\n\nDecide the next action inside a <decision> tag: {"action":"continue|replan|finish","reason":"..."}' }
     ];
     return sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
       return { decision: extractPlanAndDecision(parsed.content).decision };
@@ -5511,12 +5530,12 @@
     step.error = errorMsg;
     step.status = 'failed';
     if (consecutiveFailures >= maxConsecutiveFailures) {
-      finishTask('max_failures', 'Quá nhiều lỗi liên tiếp (' + consecutiveFailures + '). Dừng tự động.');
+      finishTask('max_failures', 'Too many consecutive failures (' + consecutiveFailures + '). Stopped autonomous mode.');
       return;
     }
     var messages = [
       { role: 'system', content: buildSystemPrompt() },
-      { role: 'user', content: 'Bước ' + (currentTask.currentStep + 1) + ' thất bại: ' + errorMsg + '\nChọn retry, skip, replan, hoặc finish trong thẻ <decision>.' }
+      { role: 'user', content: 'Step ' + (currentTask.currentStep + 1) + ' failed: ' + errorMsg + '\nChoose retry, skip, replan, or finish inside a <decision> tag.' }
     ];
     sendToAI('', { stream: false, messages: messages }).then(function (parsed) {
       if (!isAutonomousMode || !currentTask) return;
@@ -7014,7 +7033,11 @@
       '</div>';
 
     var box = content.querySelector('#chatBox');
-    if (box) box.scrollTop = box.scrollHeight;
+    if (box) {
+      ensureChatScrollListener(box);
+      box.scrollTop = box.scrollHeight;
+      chatAutoFollow = true;
+    }
 
     var chips = content.querySelectorAll('[data-quick]');
     for (var c = 0; c < chips.length; c++) {
@@ -7168,32 +7191,86 @@
     }
   }
 
+  var chatAutoFollow = true;
+
+  function ensureChatScrollListener(box) {
+    if (!box || box.__bbScrollBound) return;
+    box.__bbScrollBound = true;
+    box.addEventListener('scroll', function () {
+      var dist = box.scrollHeight - box.scrollTop - box.clientHeight;
+      chatAutoFollow = dist <= 72;
+    }, { passive: true });
+  }
+
   function renderChat(content) {
     var tabContent = beabeaWindow && beabeaWindow.getContentElement() ? beabeaWindow.getContentElement().querySelector('#tabContent') : null;
     if (!tabContent) return;
     var box = tabContent.querySelector('#chatBox');
     if (box) {
-      // Preserve user scroll position if they scrolled up while AI is replying/streaming
-      var prevScrollTop = box.scrollTop;
-      var distFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
-      var wasNearBottom = distFromBottom <= 80;
-      var isEmptyBefore = box.querySelector('.bb-empty-state') !== null;
+      ensureChatScrollListener(box);
+      var lastIdx = chatHistory.length - 1;
+      var lastMsg = lastIdx >= 0 ? chatHistory[lastIdx] : null;
+      var isLiveStreaming = !!(lastMsg && (lastMsg.streaming || lastMsg.isThinking));
+      var existingStreamEl = box.querySelector('[data-bb-stream-idx="' + lastIdx + '"]');
 
-      box.innerHTML = chatHistory.length === 0
-        ? buildEmptyStateHTML()
-        : chatHistory.map(chatRowHTML).join('');
-
-      if (wasNearBottom || isEmptyBefore) {
-        box.scrollTop = box.scrollHeight;
+      // In-place DOM update while streaming so user scroll/touch/wheel momentum is NEVER interrupted!
+      if (isLiveStreaming && existingStreamEl) {
+        var wrapper = document.createElement('div');
+        wrapper.innerHTML = chatRowHTML(lastMsg);
+        var nextNode = wrapper.firstElementChild;
+        if (nextNode) {
+          nextNode.setAttribute('data-bb-stream-idx', String(lastIdx));
+          // Preserve whether user collapsed/expanded the reasoning card
+          var oldDetails = existingStreamEl.querySelector('.bb-reasoning-card');
+          var newDetails = nextNode.querySelector('.bb-reasoning-card');
+          if (oldDetails && newDetails) {
+            newDetails.open = oldDetails.open;
+            var oldBody = oldDetails.querySelector('.bb-reasoning-body');
+            var newBody = newDetails.querySelector('.bb-reasoning-body');
+            if (oldBody && newBody && oldBody.scrollTop !== undefined) {
+              var oldNearEnd = (oldBody.scrollHeight - oldBody.scrollTop - oldBody.clientHeight) <= 32;
+              existingStreamEl.replaceWith(nextNode);
+              var liveNewBody = nextNode.querySelector('.bb-reasoning-body');
+              if (liveNewBody) liveNewBody.scrollTop = oldNearEnd ? liveNewBody.scrollHeight : oldBody.scrollTop;
+            } else {
+              existingStreamEl.replaceWith(nextNode);
+            }
+          } else {
+            existingStreamEl.replaceWith(nextNode);
+          }
+        }
+        if (chatAutoFollow) {
+          box.scrollTop = box.scrollHeight;
+        }
       } else {
-        box.scrollTop = prevScrollTop;
-      }
-      var dynChips = box.querySelectorAll('[data-quick]');
-      for (var dc = 0; dc < dynChips.length; dc++) {
-        dynChips[dc].onclick = function () {
-          var inp = tabContent.querySelector('#chatInput');
-          if (inp) { inp.value = this.getAttribute('data-quick'); inp.focus(); }
-        };
+        var prevScrollTop = box.scrollTop;
+        var isEmptyBefore = box.querySelector('.bb-empty-state') !== null;
+
+        if (chatHistory.length === 0) {
+          box.innerHTML = buildEmptyStateHTML();
+          chatAutoFollow = true;
+        } else {
+          box.innerHTML = chatHistory.map(function (m, i) {
+            var html = chatRowHTML(m);
+            if (i === lastIdx && isLiveStreaming && html) {
+              return html.replace(/^<div /, '<div data-bb-stream-idx="' + i + '" ');
+            }
+            return html;
+          }).join('');
+        }
+
+        if (chatAutoFollow || isEmptyBefore) {
+          box.scrollTop = box.scrollHeight;
+        } else {
+          box.scrollTop = prevScrollTop;
+        }
+        var dynChips = box.querySelectorAll('[data-quick]');
+        for (var dc = 0; dc < dynChips.length; dc++) {
+          dynChips[dc].onclick = function () {
+            var inp = tabContent.querySelector('#chatInput');
+            if (inp) { inp.value = this.getAttribute('data-quick'); inp.focus(); }
+          };
+        }
       }
     }
     var sendBtn = tabContent.querySelector('#sendBtn');
