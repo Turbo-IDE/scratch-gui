@@ -229,7 +229,31 @@
       kiloCancel: 'Hủy',
       maxStepsReachedTitle: 'Đã đạt giới hạn $1 bước tự động.',
       continueStepsBtn: 'Tiếp tục (+10 bước)',
-      parseErrorRetrying: 'Phát hiện lỗi định dạng tool call, đang yêu cầu AI sửa lại...'
+      parseErrorRetrying: 'Phát hiện lỗi định dạng tool call, đang yêu cầu AI sửa lại...',
+      visionLabel: 'Hỗ trợ ảnh (Vision / Multimodal)',
+      visionAuto: 'Tự động phát hiện',
+      visionOn: 'Luôn bật (gửi ảnh cho model)',
+      visionOff: 'Luôn tắt (chỉ gửi text)',
+      visionSupported: 'Có hỗ trợ ảnh',
+      visionUnsupported: 'Chỉ text (không gửi ảnh)',
+      visionUnknown: 'Chưa rõ (mặc định an toàn: chỉ text)',
+      visionFallbackToast: 'Model không hỗ trợ ảnh — đã chuyển sang chỉ text',
+      autoTranslateEnLabel: 'Tự dịch yêu cầu người dùng sang tiếng Anh trước khi AI xử lý',
+      translatingToEn: 'Đang dịch yêu cầu sang tiếng Anh...',
+      translatedEnBadge: 'EN',
+      msgCopy: 'Sao chép',
+      msgDelete: 'Xóa tin nhắn này',
+      msgTruncate: 'Xóa từ đây trở xuống',
+      confirmTruncate: 'Xóa tin nhắn này và $1 tin nhắn phía sau?',
+      planOverview: 'Tổng quan',
+      planSprites: 'Sprites & Vai trò',
+      planData: 'Biến & List',
+      planScripts: 'Kiến trúc Script',
+      planSteps: 'Các bước triển khai',
+      planVerify: 'Tiêu chí kiểm thử',
+      planApproveBtn: '🚀 Triển khai kế hoạch',
+      planImplementedBadge: '✓ Đã bắt đầu triển khai',
+      retryingTextOnly: 'Đang thử lại (bỏ ảnh)...'
     },
     en: {
       title: 'BeaBea Coding Agent',
@@ -408,7 +432,31 @@
       kiloCancel: 'Cancel',
       maxStepsReachedTitle: 'Reached the limit of $1 automatic steps.',
       continueStepsBtn: 'Continue (+10 steps)',
-      parseErrorRetrying: 'Malformed tool call detected, asking AI to fix...'
+      parseErrorRetrying: 'Malformed tool call detected, asking AI to fix...',
+      visionLabel: 'Image Input (Vision / Multimodal)',
+      visionAuto: 'Auto-detect',
+      visionOn: 'Force ON (send screenshots)',
+      visionOff: 'Force OFF (text-only)',
+      visionSupported: 'Vision supported',
+      visionUnsupported: 'Text-only (no images)',
+      visionUnknown: 'Unknown (safe text-only)',
+      visionFallbackToast: 'Model rejected image — retried text-only',
+      autoTranslateEnLabel: 'Auto-translate user requests to English before reasoning',
+      translatingToEn: 'Translating request to English...',
+      translatedEnBadge: 'EN',
+      msgCopy: 'Copy',
+      msgDelete: 'Delete message',
+      msgTruncate: 'Delete from here down',
+      confirmTruncate: 'Delete this message and $1 following message(s)?',
+      planOverview: 'Overview',
+      planSprites: 'Sprites & Roles',
+      planData: 'Variables & Lists',
+      planScripts: 'Script Architecture',
+      planSteps: 'Implementation Steps',
+      planVerify: 'Verification Criteria',
+      planApproveBtn: '🚀 Implement Plan',
+      planImplementedBadge: '✓ Implementation started',
+      retryingTextOnly: 'Retrying without image...'
     }
   };
 
@@ -748,7 +796,8 @@
             (item.pricing && Number(item.pricing.prompt) === 0 && Number(item.pricing.completion) === 0) ||
             pid === 'pollinations' || pid === 'ollama' || pid === 'lmstudio');
           var displayName = (typeof item === 'object' && item.display_name) ? item.display_name : '';
-          models.push({ id: mid, name: displayName, isFree: isFree });
+          var visionMeta = extractModelVisionMeta(item, pid, mid);
+          models.push({ id: mid, name: displayName, isFree: isFree, vision: visionMeta });
         });
         if (!models.length) throw new Error('Server returned empty model list');
         providerDiscoveredModels[pid] = { models: models, fetchedAt: Date.now(), error: null };
@@ -1019,8 +1068,11 @@
       .map(function (m) {
         var c = Object.assign({}, m);
         delete c.snapshotDataUrl;
+        delete c.pendingImageUrl;
         delete c.thumbnail;
-        if (c && typeof c.content === 'string') {
+        if (Array.isArray(c.content)) {
+          c.content = c.content.map(function (p) { return (p && p.type === 'text') ? p.text : ''; }).join('\n').trim();
+        } else if (c && typeof c.content === 'string') {
           c.content = c.content.replace(/data:image\/[^;]+;base64,[A-Za-z0-9+\/=]+/g, '');
         }
         return c;
@@ -1591,6 +1643,152 @@
   var autoConfirmActions = safeGet('beabea_auto_confirm', 'true') === 'true';
   var autoMinimizeOnRun = safeGet('beabea_auto_minimize', 'false') === 'true';
   var enableHighlightEffects = safeGet('beabea_effects', 'true') === 'true';
+  var autoTranslateToEn = safeGet('beabea_auto_translate_en', 'true') === 'true';
+  var providerVisionOverrides = {};
+  var visionFailedModels = {};
+  try { providerVisionOverrides = JSON.parse(safeGet('beabea_vision_overrides', '{}')) || {}; } catch (e) {}
+  try { visionFailedModels = JSON.parse(safeGet('beabea_vision_failed', '{}')) || {}; } catch (e) {}
+  var lastToolErrorSig = '';
+  var consecutiveSameErrors = 0;
+
+  function modelCapKey(pid, modelId) {
+    return String(pid || '') + '::' + String(modelId || '').toLowerCase();
+  }
+
+  function extractModelVisionMeta(item, pid, modelId) {
+    if (item && typeof item === 'object') {
+      var inputMods = (item.architecture && item.architecture.input_modalities) || item.input_modalities || item.modalities;
+      if (Array.isArray(inputMods)) {
+        var modsLower = inputMods.map(function (x) { return String(x).toLowerCase(); });
+        if (modsLower.indexOf('image') !== -1 || modsLower.indexOf('vision') !== -1) return true;
+        if (modsLower.length > 0 && modsLower.indexOf('text') !== -1) return false;
+      }
+      var modalityStr = String((item.architecture && item.architecture.modality) || item.modality || '').toLowerCase();
+      if (modalityStr) {
+        var inputPart = modalityStr.split('->')[0] || modalityStr;
+        if (inputPart.indexOf('image') !== -1 || inputPart.indexOf('vision') !== -1) return true;
+        if (inputPart.indexOf('text') !== -1) return false;
+      }
+      if (typeof item.supports_vision === 'boolean') return item.supports_vision;
+      if (typeof item.vision === 'boolean') return item.vision;
+      if (item.capabilities && typeof item.capabilities.vision === 'boolean') return item.capabilities.vision;
+      if (item.capabilities && Array.isArray(item.capabilities.input_modalities)) {
+        return item.capabilities.input_modalities.map(function (x) { return String(x).toLowerCase(); }).indexOf('image') !== -1;
+      }
+    }
+    return null;
+  }
+
+  function guessVisionFromModelId(pid, modelId) {
+    if (pid === 'ondevice') return false;
+    var m = String(modelId || '').toLowerCase();
+    if (!m) return null;
+    // Clearly text-only / router models — do NOT assume vision
+    if (/(^|\/|:|-)(kilo-auto|deepseek-chat|deepseek-reasoner|deepseek-r1|deepseek-v\d|qwen.*coder|codestral|devstral|starcoder|llama-3\.[0123]|mixtral|mistral-small|mistral-large|o1-mini|o3-mini|command-r|phi-|gemma-2|yi-coder|nemotron|gpt-3\.5|openai-fast|reasoning)/.test(m)) {
+      return false;
+    }
+    // Well-known multimodal / vision model families
+    if (/(vision|multimodal|\bvl\b|-vl\b|pixtral|llava|moondream|gpt-4o|gpt-4\.1|gpt-4\.5|gpt-5|claude-3|claude-4|claude-sonnet|claude-opus|claude-haiku|gemini-|gemma-3|llama-4|grok-2-vision|grok-3|grok-4|qwen.*vl|omni|internvl|minicpm-v|sonar)/.test(m)) {
+      return true;
+    }
+    return null;
+  }
+
+  function getModelVisionCapability(pid, modelId) {
+    pid = pid || currentProvider;
+    modelId = modelId || getActiveModel(pid);
+    if (pid === 'ondevice') {
+      return { supported: false, source: 'provider', override: 'off' };
+    }
+    var key = modelCapKey(pid, modelId);
+    var ov = providerVisionOverrides[key] || 'auto';
+    if (ov === 'on') return { supported: true, source: 'override', override: 'on' };
+    if (ov === 'off') return { supported: false, source: 'override', override: 'off' };
+
+    var discovered = providerDiscoveredModels[pid];
+    var serverMeta = null;
+    if (discovered && Array.isArray(discovered.models)) {
+      var found = discovered.models.find(function (m) { return String(m.id || m) === String(modelId); });
+      if (found && typeof found === 'object' && typeof found.vision === 'boolean') {
+        serverMeta = found.vision;
+      }
+    }
+    // If model previously failed specifically on image input, respect learned failure
+    if (visionFailedModels[key]) {
+      return { supported: false, source: 'learned_failure', override: 'auto' };
+    }
+    if (serverMeta === true) return { supported: true, source: 'server', override: 'auto' };
+    if (serverMeta === false) return { supported: false, source: 'server', override: 'auto' };
+
+    var guessed = guessVisionFromModelId(pid, modelId);
+    if (guessed === true) return { supported: true, source: 'heuristic', override: 'auto' };
+    if (guessed === false) return { supported: false, source: 'heuristic', override: 'auto' };
+    // Safe default for unknown models: text-only until server confirms or user enables
+    return { supported: false, source: 'unknown', override: 'auto' };
+  }
+
+  function setModelVisionOverride(pid, modelId, val) {
+    var key = modelCapKey(pid, modelId);
+    if (val === 'auto') {
+      delete providerVisionOverrides[key];
+      delete visionFailedModels[key];
+      safeSet('beabea_vision_failed', JSON.stringify(visionFailedModels));
+    } else {
+      providerVisionOverrides[key] = val;
+      if (val === 'on') {
+        delete visionFailedModels[key];
+        safeSet('beabea_vision_failed', JSON.stringify(visionFailedModels));
+      }
+    }
+    safeSet('beabea_vision_overrides', JSON.stringify(providerVisionOverrides));
+  }
+
+  function markModelVisionFailed(pid, modelId, reason) {
+    var key = modelCapKey(pid, modelId);
+    visionFailedModels[key] = { at: Date.now(), reason: String(reason || '') };
+    safeSet('beabea_vision_failed', JSON.stringify(visionFailedModels));
+  }
+
+  function compressSnapshotForAI(dataUrl) {
+    return new Promise(function (resolve) {
+      if (!dataUrl || typeof Image === 'undefined') return resolve(dataUrl);
+      try {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var maxW = 480, maxH = 360;
+            var w = img.naturalWidth || img.width || 480;
+            var h = img.naturalHeight || img.height || 360;
+            var ratio = Math.min(1, maxW / w, maxH / h);
+            var tw = Math.max(1, Math.round(w * ratio));
+            var th = Math.max(1, Math.round(h * ratio));
+            var c = document.createElement('canvas');
+            c.width = tw; c.height = th;
+            var ctx = c.getContext('2d');
+            if (!ctx) return resolve(dataUrl);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, tw, th);
+            ctx.drawImage(img, 0, 0, tw, th);
+            var jpeg = c.toDataURL('image/jpeg', 0.78);
+            resolve(jpeg && jpeg.length < dataUrl.length ? jpeg : dataUrl);
+          } catch (e) { resolve(dataUrl); }
+        };
+        img.onerror = function () { resolve(dataUrl); };
+        img.src = dataUrl;
+      } catch (e) { resolve(dataUrl); }
+    });
+  }
+
+  function needsEnglishTranslation(text) {
+    var s = String(text || '').trim();
+    if (s.length < 4) return false;
+    // Skip short control words / confirmations
+    if (/^(ok|okay|yes|no|continue|next|done|stop|go|hi|hello|hey|tiếp|tiếp tục|có|không|được|xong|làm đi|triển khai|bắt đầu|thử lại|retry)[\s!?.]*$/i.test(s)) {
+      return false;
+    }
+    // Check Vietnamese diacritics or any non-ASCII script (CJK, Cyrillic, Arabic, Thai, Korean, etc.)
+    return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ\u0400-\u04FF\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(s);
+  }
   var savedMaxAutoSteps = parseInt(safeGet('beabea_max_auto_steps', '30'), 10);
   var maxAutoSteps = isNaN(savedMaxAutoSteps) || savedMaxAutoSteps < 1 || savedMaxAutoSteps > 50 ? 30 : savedMaxAutoSteps;
 
@@ -1735,35 +1933,306 @@
     return { content: raw, reasoning: '' };
   }
 
+  var TOOL_ALIASES = {
+    list_sprite: 'list_sprites',
+    get_sprites: 'list_sprites',
+    get_sprite: 'get_sprite_data',
+    sprite_data: 'get_sprite_data',
+    sprite_scripts: 'get_sprite_scripts',
+    get_scripts: 'get_sprite_scripts',
+    list_costume: 'list_costumes',
+    get_costumes: 'list_costumes',
+    inspect_project: 'inspect_project_tree',
+    project_tree: 'inspect_project_tree',
+    list_blocks: 'search_blocks',
+    find_blocks: 'search_blocks',
+    find_block: 'search_blocks',
+    check_blocks: 'check_project',
+    validate_project: 'check_project',
+    lint_project: 'check_project',
+    add_block: 'add_blocks_dsl',
+    add_blocks: 'add_blocks_dsl',
+    write_dsl: 'add_blocks_dsl',
+    write_script: 'add_blocks_dsl',
+    edit_script: 'replace_script',
+    update_script: 'replace_script',
+    patch_script: 'replace_script',
+    remove_block: 'delete_block',
+    delete_script: 'delete_block',
+    clear_scripts: 'clear_sprite_scripts',
+    add_costume: 'draw_costume',
+    create_costume: 'draw_costume',
+    set_costume: 'switch_costume',
+    create_var: 'create_variable',
+    add_variable: 'create_variable',
+    set_var: 'set_variable',
+    get_var: 'get_variable',
+    add_list: 'create_list',
+    update_list: 'set_list',
+    set_props: 'set_sprite_properties',
+    set_properties: 'set_sprite_properties',
+    update_sprite: 'set_sprite_properties',
+    screenshot: 'capture_stage_snapshot',
+    view_stage: 'capture_stage_snapshot',
+    stage_snapshot: 'capture_stage_snapshot',
+    capture_stage: 'capture_stage_snapshot',
+    run_tests: 'test_project',
+    test_game: 'test_project',
+    run_game: 'run_project',
+    stop_game: 'stop_project',
+    list_ext: 'list_extensions',
+    load_ext: 'load_extension',
+    remove_ext: 'remove_extension',
+    uninstall_extension: 'remove_extension',
+    comment: 'add_comment',
+    plan: 'present_plan',
+    checklist: 'set_checklist',
+    update_checklist: 'update_checklist_item',
+    press_key: 'simulate_input',
+    send_input: 'simulate_input'
+  };
+
+  function levenshteinDistance(a, b) {
+    a = String(a || '').toLowerCase();
+    b = String(b || '').toLowerCase();
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    var row = [];
+    for (var j = 0; j <= b.length; j++) row[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var prev = i;
+      for (var k = 1; k <= b.length; k++) {
+        var val = (a.charAt(i - 1) === b.charAt(k - 1)) ? row[k - 1] : Math.min(row[k - 1], prev, row[k]) + 1;
+        row[k - 1] = prev;
+        prev = val;
+      }
+      row[b.length] = prev;
+    }
+    return row[b.length];
+  }
+
+  function suggestClosestMatches(input, candidates, maxDist, limit) {
+    var s = String(input || '').toLowerCase();
+    if (!s || !Array.isArray(candidates) || !candidates.length) return [];
+    var scored = [];
+    candidates.forEach(function (c) {
+      var cs = String(c || '');
+      var cl = cs.toLowerCase();
+      var d = levenshteinDistance(s, cl);
+      if (cl.indexOf(s) !== -1 || s.indexOf(cl) !== -1) d = Math.min(d, 1);
+      if (d <= (maxDist || 4)) scored.push({ name: cs, dist: d });
+    });
+    scored.sort(function (x, y) { return x.dist - y.dist; });
+    return scored.slice(0, limit || 3).map(function (x) { return x.name; });
+  }
+
+  function sanitizeJsonText(raw) {
+    var s = String(raw || '').replace(/^\uFEFF/, '').trim();
+    // Strip markdown code fence wrapper if present
+    s = s.replace(/^```(?:json|action|tool_call)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    // State machine: escape literal newlines/tabs/control chars inside strings,
+    // strip // comments and trailing commas outside strings.
+    var out = '';
+    var inStr = false;
+    var esc = false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (inStr) {
+        if (esc) {
+          out += ch;
+          esc = false;
+          continue;
+        }
+        if (ch === '\\') {
+          out += ch;
+          esc = true;
+          continue;
+        }
+        if (ch === '"') {
+          out += ch;
+          inStr = false;
+          continue;
+        }
+        var code = ch.charCodeAt(0);
+        if (ch === '\n') { out += '\\n'; continue; }
+        if (ch === '\r') { out += '\\r'; continue; }
+        if (ch === '\t') { out += '\\t'; continue; }
+        if (code < 0x20) { out += ' '; continue; }
+        out += ch;
+      } else {
+        // Strip // line comments outside strings
+        if (ch === '/' && s.charAt(i + 1) === '/') {
+          while (i < s.length && s.charAt(i) !== '\n') i++;
+          out += '\n';
+          continue;
+        }
+        if (ch === '"') {
+          inStr = true;
+          out += ch;
+          continue;
+        }
+        // Remove trailing comma before } or ]
+        if (ch === ',') {
+          var look = i + 1;
+          while (look < s.length && /\s/.test(s.charAt(look))) look++;
+          var nextCh = s.charAt(look);
+          if (nextCh === '}' || nextCh === ']') continue;
+        }
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  function tryParseAndRepairJson(rawInner) {
+    var trimmed = String(rawInner || '').replace(/^\uFEFF/, '').trim();
+    if (!trimmed) return { ok: false, error: 'Empty action body' };
+    var stripped = trimmed.replace(/^```(?:json|action|tool_call)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    // 1. Strict parse
+    try {
+      var strictVal = JSON.parse(stripped);
+      if (typeof strictVal === 'string') {
+        try { return { ok: true, value: JSON.parse(strictVal), repaired: true }; } catch (e0) {}
+      }
+      return { ok: true, value: strictVal, repaired: false };
+    } catch (firstErr) {
+      // 2. Sanitized parse (escapes raw newlines/tabs in strings, strips trailing commas & comments)
+      var fixed = sanitizeJsonText(stripped);
+      try {
+        return { ok: true, value: JSON.parse(fixed), repaired: true };
+      } catch (secondErr) {
+        // 3. Extract outermost {...} or [...] slice and retry
+        var firstBrace = fixed.indexOf('{');
+        var lastBrace = fixed.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          try {
+            return { ok: true, value: JSON.parse(fixed.slice(firstBrace, lastBrace + 1)), repaired: true };
+          } catch (thirdErr) {}
+        }
+        var firstArr = fixed.indexOf('[');
+        var lastArr = fixed.lastIndexOf(']');
+        if (firstArr !== -1 && lastArr > firstArr) {
+          try {
+            return { ok: true, value: JSON.parse(fixed.slice(firstArr, lastArr + 1)), repaired: true };
+          } catch (fourthErr) {}
+        }
+        return {
+          ok: false,
+          error: (secondErr && secondErr.message) || (firstErr && firstErr.message) || 'Invalid JSON'
+        };
+      }
+    }
+  }
+
+  function normalizeSingleActionObject(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    var rawType = typeof obj.type === 'string' ? obj.type
+      : (typeof obj.tool === 'string' ? obj.tool
+      : (typeof obj.name === 'string' ? obj.name
+      : (typeof obj.action === 'string' ? obj.action : '')));
+    rawType = rawType.trim();
+    if (!rawType) return null;
+
+    var canonicalType = TOOL_ALIASES[rawType.toLowerCase()] || rawType;
+    var argsObj = null;
+    var rawArgs = obj.args !== undefined ? obj.args
+      : (obj.arguments !== undefined ? obj.arguments
+      : (obj.params !== undefined ? obj.params
+      : (obj.parameters !== undefined ? obj.parameters
+      : (obj.input !== undefined ? obj.input : undefined))));
+
+    if (typeof rawArgs === 'string') {
+      var parsedArgs = tryParseAndRepairJson(rawArgs);
+      argsObj = (parsedArgs.ok && parsedArgs.value && typeof parsedArgs.value === 'object' && !Array.isArray(parsedArgs.value))
+        ? parsedArgs.value
+        : {};
+    } else if (rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)) {
+      argsObj = Object.assign({}, rawArgs);
+    } else {
+      // Support flat style: {"type":"set_variable","sprite_name":"Player","name":"vy","value":0}
+      argsObj = {};
+      Object.keys(obj).forEach(function (k) {
+        if (k === 'type' || k === 'tool' || k === 'name' || k === 'action' || k === 'args' || k === 'arguments' || k === 'params' || k === 'parameters' || k === 'input') return;
+        argsObj[k] = obj[k];
+      });
+    }
+
+    // Special case: if model wrote {"type":"set_variable","name":"score","value":0} without args wrapper,
+    // preserve `name` when type came from `type`/`tool` (not from `name`).
+    if (rawArgs === undefined && obj.type && obj.name !== undefined && argsObj.name === undefined) {
+      argsObj.name = obj.name;
+    }
+
+    return {
+      type: canonicalType,
+      args: argsObj,
+      _originalType: rawType !== canonicalType ? rawType : undefined
+    };
+  }
+
   function extractActionsWithErrors(content) {
     var actions = [];
     var errors = [];
+    var repairedCount = 0;
     var src = String(content || '');
-    var regex = /<action>([\s\S]*?)<\/action>/g;
-    var m;
-    var idx = 0;
-    while ((m = regex.exec(src))) {
-      idx++;
-      var rawInner = m[1].replace(/```json/gi, '').replace(/```/g, '').trim();
-      try {
-        var parsed = JSON.parse(rawInner);
-        if (parsed && typeof parsed === 'object' && typeof parsed.type === 'string' && parsed.type.trim()) {
-          actions.push(parsed);
-        } else {
-          errors.push('Action #' + idx + ' is missing a valid string "type" field.');
-        }
-      } catch (e) {
-        errors.push('Action #' + idx + ' has invalid JSON: ' + (e && e.message ? e.message : String(e)) +
-          '. Tip: use add_blocks_dsl instead of raw XML inside JSON, or properly escape quotes/newlines.');
+    var rawBlocks = [];
+    var match;
+
+    // 1. <action>...</action>
+    var reAction = /<action(?:\s+[^>]*)?>([\s\S]*?)<\/action>/gi;
+    while ((match = reAction.exec(src))) rawBlocks.push({ raw: match[1], label: 'action', index: match.index });
+    // 2. <tool_call>...</tool_call>
+    var reTool = /<tool_call(?:\s+[^>]*)?>([\s\S]*?)<\/tool_call>/gi;
+    while ((match = reTool.exec(src))) rawBlocks.push({ raw: match[1], label: 'tool_call', index: match.index });
+    // 3. ```action ... ``` or ```tool_call ... ```
+    var reFence = /```(?:action|tool_call)\s*\n([\s\S]*?)```/gi;
+    while ((match = reFence.exec(src))) rawBlocks.push({ raw: match[1], label: 'fence', index: match.index });
+
+    // Sort by appearance order in the model reply
+    rawBlocks.sort(function (a, b) { return a.index - b.index; });
+
+    rawBlocks.forEach(function (blk, i) {
+      var idx = i + 1;
+      var parsed = tryParseAndRepairJson(blk.raw);
+      if (!parsed.ok) {
+        var preview = String(blk.raw || '').trim().slice(0, 120).replace(/\s+/g, ' ');
+        errors.push('Action #' + idx + ' (' + blk.label + ') has invalid JSON: ' + parsed.error +
+          ' | Preview: "' + preview + '". Tip: use add_blocks_dsl instead of raw XML, and ensure all quotes inside JSON strings are escaped (\\").');
+        return;
       }
+      if (parsed.repaired) repairedCount++;
+      var val = parsed.value;
+      if (Array.isArray(val)) {
+        if (!val.length) {
+          errors.push('Action #' + idx + ' contained an empty JSON array.');
+          return;
+        }
+        val.forEach(function (item, subIdx) {
+          var normItem = normalizeSingleActionObject(item);
+          if (normItem) actions.push(normItem);
+          else errors.push('Action #' + idx + '[' + subIdx + '] is missing a valid string "type" field.');
+        });
+      } else {
+        var norm = normalizeSingleActionObject(val);
+        if (norm) actions.push(norm);
+        else errors.push('Action #' + idx + ' is missing a valid string "type" field (expected {"type":"tool_name","args":{...}}).');
+      }
+    });
+
+    // Detect unclosed <action> or <tool_call> tags (truncated output)
+    var openAction = (src.match(/<action(?:\s+[^>]*)?>/gi) || []).length;
+    var closeAction = (src.match(/<\/action>/gi) || []).length;
+    if (openAction > closeAction) {
+      errors.push('Detected an unclosed <action> tag (output was likely truncated). Emit a shorter action or split large DSL/SVG edits into smaller calls.');
     }
-    // Detect unclosed <action> tag (usually truncated output)
-    var openCount = (src.match(/<action>/g) || []).length;
-    var closeCount = (src.match(/<\/action>/g) || []).length;
-    if (openCount > closeCount) {
-      errors.push('Detected an unclosed <action> tag (output may have been truncated). Emit a shorter action or split it into smaller steps.');
+    var openTool = (src.match(/<tool_call(?:\s+[^>]*)?>/gi) || []).length;
+    var closeTool = (src.match(/<\/tool_call>/gi) || []).length;
+    if (openTool > closeTool) {
+      errors.push('Detected an unclosed <tool_call> tag (output was likely truncated). Use <action>...</action> and split large calls.');
     }
-    return { actions: actions, errors: errors };
+
+    return { actions: actions, errors: errors, repairedCount: repairedCount };
   }
 
   function extractActions(content) {
@@ -1897,26 +2366,44 @@
       modeBlock = 'CURRENT MODE: DEBUG\n' +
         '- Inspect scripts, runtime errors, and sprite state first, track fixes with set_checklist / update_checklist_item, then fix and verify with test_project.';
     } else if (currentMode === 'plan') {
-      modeBlock = 'CURRENT MODE: PLAN\n' +
-        '- Do NOT mutate the project. You may call read-only tools first (list_sprites, list_extensions, search_blocks, check_project, inspect_project_tree, get_sprite_data, get_runtime_errors, get_agent_logs, capture_stage_snapshot).\n' +
-        '- Once your plan is ready, ALWAYS call the present_plan tool so the user can review it and click "Accept Plan & Switch to Code":\n' +
-        '  <action>{"type":"present_plan","args":{"title":"Short plan title","steps":[{"step":1,"tool":"tool_name","args":{...},"description":"Clear step description"}]}}</action>';
+      modeBlock = 'CURRENT MODE: PLAN (Architect Only — Do NOT mutate the project)\n' +
+        '- You may call read-only tools first (list_sprites, list_extensions, search_blocks, check_project, inspect_project_tree, get_sprite_scripts, list_costumes, get_costume, get_runtime_errors, get_agent_logs, capture_stage_snapshot).\n' +
+        '- Produce a THOROUGH, concrete, engineering-grade implementation plan using `present_plan`. Include ALL relevant sections:\n' +
+        '  * `title`: Clear project/feature title\n' +
+        '  * `summary`: High-level architecture, core loop, and player experience\n' +
+        '  * `sprites`: Array of `{"name":"...","role":"...","costumes":["..."],"action":"reuse|create"}`\n' +
+        '  * `variables`: Array of `{"name":"...","scope":"SpriteName or Stage (global)","initial":0,"purpose":"..."}`\n' +
+        '  * `lists`: Array of `{"name":"...","scope":"...","initial":[],"purpose":"..."}`\n' +
+        '  * `scripts`: Array of `{"sprite":"...","trigger":"when flag / when receive ...","logic":"Exact behavior & edge cases"}`\n' +
+        '  * `steps`: Ordered execution plan `[{"step":1,"phase":"Data|Art|Code|Verify","tool":"tool_name","description":"Concrete actionable step"}]`\n' +
+        '  * `verification`: Array of testable acceptance checks (controls, collisions, scoring, zero errors)\n' +
+        '- Do NOT start mutating sprites or writing blocks until the user clicks "Implement Plan"!';
     }
 
-    return projectSummary + modeBlock + '\n\n' +
+    var activeVision = getModelVisionCapability(currentProvider, getActiveModel(currentProvider));
+    var visionStatusLine = activeVision.supported
+      ? 'MODEL VISION CAPABILITY: ENABLED (you can see live PNG/JPEG screenshots from capture_stage_snapshot and test_project with capture_snapshot:true).'
+      : 'MODEL VISION CAPABILITY: TEXT-ONLY (screenshots are shown to the user only — do NOT call capture_stage_snapshot expecting to see pixels; rely on test_project watch_sprites/watch_vars, check_project, and get_sprite_data instead).';
+
+    return projectSummary + visionStatusLine + '\n' + modeBlock + '\n\n' +
       'You are BeaBea, a precise, reliable AI Coding Agent inside TurboWarp / MistWarp.\n' +
-      'Language: Reply to the user in ' + lang + '. Keep reasoning concise, structured, and factual.\n' +
-      'Always specify "sprite_name" explicitly in sprite tools ("Stage" for the stage, or exact sprite name).\n\n' +
+      'INPUT UNDERSTANDING & LANGUAGE:\n' +
+      '- Always think and plan in ENGLISH internally. If the user writes in Vietnamese or another non-English language and no `[ENGLISH INTENT]` header is provided, translate their request into crisp English mentally first while preserving exact sprite/variable/costume/broadcast names verbatim.\n' +
+      '- Write your final user-facing response in ' + lang + '.\n' +
+      '- Always pass explicit `"sprite_name"` in sprite tools (`"Stage"` for the stage, or exact sprite name).\n\n' +
+      'STRICT TOOL-CALLING CONTRACT:\n' +
+      '- Emit tool calls strictly as valid JSON inside `<action>...</action>` tags (ONE JSON object per tag; NO trailing commas, NO unescaped raw newlines inside strings).\n' +
+      '  <action>{"type":"tool_name","args":{...}}</action>\n' +
+      '- You MAY emit MULTIPLE `<action>` tags in one reply — BeaBea executes them sequentially in order (batch mode) and returns all results together.\n' +
+      '- Do NOT hallucinate tool names or parameters. Only use tools listed below. If a previous call returned an error (`code` + `hint`), read it carefully, fix the root cause, and retry.\n' +
+      '- Never claim you edited the project without emitting the actual `<action>` call(s). Keep going until every checklist item and verification step succeeds.\n\n' +
       'CORE WORKFLOW (Gandi-CLI style):\n' +
       '1. Inspect first when structure/IDs are unknown: use lightweight tools (`get_sprite_scripts`, `list_costumes`, `get_costume`) instead of pulling full `get_sprite_data` when you only need one slice.\n' +
       '2. Create data before using it: call `create_variable` / `create_list` (with initial value/items) before `set_variable` / `set_list` if they do not exist yet.\n' +
-      '3. Emit tool calls strictly as valid JSON inside `<action>...</action>` tags (ONE JSON object per tag). You MAY emit MULTIPLE `<action>` tags in one reply — BeaBea runs them sequentially in order (batch mode) and returns all results together.\n' +
-      '   <action>{"type":"tool_name","args":{...}}</action>\n' +
-      '4. Prefer `add_blocks_dsl` for new scripts and `replace_script` (atomic, keeps x/y) when editing an existing script by `block_id`. Only fall back to `add_blocks_xml` for rare or extension blocks.\n' +
-      '5. For unfamiliar/extension blocks: call `search_blocks` first, or `load_extension` (it returns ALL blocks of the newly loaded extension immediately!).\n' +
-      '6. After big edits, verify with `check_project` (static check) -> `test_project` (runtime) -> `capture_stage_snapshot` (visual check of the Stage). Use `add_comment` to briefly explain complex scripts when helpful.\n' +
-      '7. If a tool returns an error, read the exact line, hint, and snippet, fix it, and retry. Never just describe edits you intend to make — emit the `<action>` call(s) right away.\n' +
-      '8. In PLAN mode, call `present_plan` when ready so the user can review and accept the plan to switch to CODE mode. In CODE/DEBUG mode, track 2+ step tasks with `set_checklist` / `update_checklist_item`.\n\n' +
+      '3. Prefer `add_blocks_dsl` for new scripts and `replace_script` (atomic, keeps x/y) when editing an existing script by `block_id`. Only fall back to `add_blocks_xml` for rare or extension blocks.\n' +
+      '4. For unfamiliar/extension blocks: call `search_blocks` first, or `load_extension` (it returns ALL blocks of the newly loaded extension immediately!).\n' +
+      '5. After big edits, verify with `check_project` (static check) -> `test_project` (runtime with `frames` + `inputs` + `watch_sprites`/`watch_vars`' + (activeVision.supported ? ' + `capture_snapshot: true`' : '') + '). Use `add_comment` to briefly explain complex scripts when helpful.\n' +
+      '6. In PLAN mode, call `present_plan` with a thorough architecture plan and stop for user approval. In CODE/DEBUG mode, track 2+ step tasks with `set_checklist` / `update_checklist_item`.\n\n' +
       'READ-ONLY, PLANNING & CHECKLIST TOOLS (allowed in ALL modes including Ask & Plan):\n' +
       '- list_sprites: {}\n' +
       '- list_extensions: {} -> Lists currently loaded extensions (id, name, blockCount) + built-in Scratch extension IDs you can load.\n' +
@@ -3348,10 +3835,13 @@
         }
       }).then(function (result) {
         if (result.success && result.dataUrl) {
-          showActionToast('📸 Stage snapshot captured', result.metadata.width + 'x' + result.metadata.height, 'success');
-          return { success: true, metadata: result.metadata, snapshotDataUrl: result.dataUrl };
+          return compressSnapshotForAI(result.dataUrl).then(function (compressedUrl) {
+            var meta = Object.assign({}, result.metadata, { byteLength: String(compressedUrl || '').length });
+            showActionToast('📸 Stage snapshot captured', meta.width + 'x' + meta.height, 'success');
+            return { success: true, metadata: meta, snapshotDataUrl: compressedUrl };
+          });
         }
-        return { error: result.error || 'Snapshot failed' };
+        return makeAgentError('E_TOOL_ERROR', result.error || 'Snapshot failed');
       });
     },
 
@@ -4321,15 +4811,30 @@
   };
 
   AGENT_ACTIONS.present_plan = function (args) {
-    var title = String((args && args.title) || 'Execution Plan');
-    var steps = (args && Array.isArray(args.steps)) ? args.steps : [];
-    if (!steps.length) return { error: 'present_plan requires a non-empty "steps" array.' };
+    args = args || {};
+    var title = String(args.title || 'Implementation Plan');
+    var steps = Array.isArray(args.steps) ? args.steps : [];
+    if (!steps.length) {
+      return makeAgentError('E_MISSING_ARG', 'present_plan requires a non-empty "steps" array.', 'Include ordered steps with step, phase, tool, and description.');
+    }
+    var plan = {
+      title: title,
+      summary: String(args.summary || ''),
+      sprites: Array.isArray(args.sprites) ? args.sprites : [],
+      variables: Array.isArray(args.variables) ? args.variables : [],
+      lists: Array.isArray(args.lists) ? args.lists : [],
+      scripts: Array.isArray(args.scripts) ? args.scripts : [],
+      steps: steps,
+      verification: Array.isArray(args.verification) ? args.verification : [],
+      markdown: String(args.markdown || '')
+    };
     return {
       success: true,
       planPresented: true,
+      plan: plan,
       title: title,
       steps: steps,
-      message: 'Plan presented for user review (' + steps.length + ' steps). Waiting for user approval to switch to Code mode.'
+      message: 'Detailed plan presented for user review (' + steps.length + ' steps). Waiting for user to click "Implement Plan".'
     };
   };
 
@@ -5264,21 +5769,184 @@
     }
   }
 
+  var TOOL_SCHEMAS = {
+    get_sprite_data: { required: ['sprite_name'], types: { sprite_name: 'string' }, example: { sprite_name: 'Player' } },
+    get_sprite_scripts: { required: ['sprite_name'], types: { sprite_name: 'string' }, example: { sprite_name: 'Player' } },
+    list_costumes: { required: ['sprite_name'], types: { sprite_name: 'string' }, example: { sprite_name: 'Player' } },
+    get_costume: { required: ['sprite_name'], types: { sprite_name: 'string', costume_name: 'string', costume_index: 'number' }, example: { sprite_name: 'Player', costume_name: 'costume1' } },
+    create_sprite: { required: ['sprite_name'], types: { sprite_name: 'string', x: 'number', y: 'number', size: 'number', direction: 'number', visible: 'boolean', svg: 'string' }, example: { sprite_name: 'Enemy', x: 0, y: 0, size: 100 } },
+    delete_sprite: { required: ['sprite_name'], types: { sprite_name: 'string' }, example: { sprite_name: 'Enemy' } },
+    rename_sprite: { required: ['sprite_name', 'new_name'], types: { sprite_name: 'string', new_name: 'string' }, example: { sprite_name: 'Sprite1', new_name: 'Player' } },
+    select_sprite: { required: ['sprite_name'], types: { sprite_name: 'string' }, example: { sprite_name: 'Player' } },
+    add_blocks_dsl: { required: ['sprite_name'], types: { sprite_name: 'string', dsl: 'string', x: 'number', y: 'number', dry_run: 'boolean', expected_revision: 'string' }, example: { sprite_name: 'Player', dsl: 'when flag {\n  go to 0, 0;\n}' } },
+    add_blocks_xml: { required: ['sprite_name', 'xml'], types: { sprite_name: 'string', xml: 'string', x: 'number', y: 'number', dry_run: 'boolean', expected_revision: 'string' }, example: { sprite_name: 'Player', xml: '<block type="event_whenflagclicked"></block>' } },
+    replace_script: { required: ['sprite_name', 'block_id'], types: { sprite_name: 'string', block_id: 'string', dsl: 'string', xml: 'string', dry_run: 'boolean', expected_revision: 'string' }, example: { sprite_name: 'Player', block_id: 'abc123', dsl: 'when flag {\n  go to 0, 0;\n}' } },
+    delete_block: { required: ['sprite_name', 'block_id'], types: { sprite_name: 'string', block_id: 'string', expected_revision: 'string' }, example: { sprite_name: 'Player', block_id: 'abc123' } },
+    clear_sprite_scripts: { required: ['sprite_name'], types: { sprite_name: 'string', expected_revision: 'string' }, example: { sprite_name: 'Player' } },
+    draw_costume: { required: ['sprite_name'], types: { sprite_name: 'string', costume_name: 'string', svg: 'string', commands: 'array', width: 'number', height: 'number' }, example: { sprite_name: 'Player', costume_name: 'Hero', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><circle cx="30" cy="30" r="25" fill="#e11d48"/></svg>' } },
+    switch_costume: { required: ['sprite_name', 'costume'], types: { sprite_name: 'string' }, example: { sprite_name: 'Player', costume: 'Hero' } },
+    set_sprite_properties: { required: ['sprite_name'], types: { sprite_name: 'string', x: 'number', y: 'number', size: 'number', direction: 'number', visible: 'boolean' }, example: { sprite_name: 'Player', x: 0, y: 0, size: 100, visible: true } },
+    create_variable: { required: ['name'], types: { sprite_name: 'string', name: 'string', is_global: 'boolean' }, example: { sprite_name: 'Player', name: 'score', value: 0, is_global: true } },
+    set_variable: { required: ['name', 'value'], types: { sprite_name: 'string', name: 'string' }, example: { sprite_name: 'Player', name: 'score', value: 10 } },
+    get_variable: { required: ['name'], types: { sprite_name: 'string', name: 'string' }, example: { sprite_name: 'Player', name: 'score' } },
+    create_list: { required: ['name'], types: { sprite_name: 'string', name: 'string', value: 'array', items: 'array', is_global: 'boolean' }, example: { sprite_name: 'Stage', name: 'items', value: ['coin', 'gem'], is_global: true } },
+    set_list: { required: ['name', 'value'], types: { sprite_name: 'string', name: 'string', value: 'array' }, example: { sprite_name: 'Stage', name: 'items', value: ['a', 'b'] } },
+    get_list: { required: ['name'], types: { sprite_name: 'string', name: 'string' }, example: { sprite_name: 'Stage', name: 'items' } },
+    load_extension: { required: ['id_or_url'], types: { id_or_url: 'string', unsandboxed: 'boolean' }, example: { id_or_url: 'pen' } },
+    remove_extension: { required: ['extension_id'], types: { extension_id: 'string' }, example: { extension_id: 'pen' } },
+    add_comment: { required: ['sprite_name', 'text'], types: { sprite_name: 'string', text: 'string', block_id: 'string', x: 'number', y: 'number', width: 'number', height: 'number', minimized: 'boolean' }, example: { sprite_name: 'Player', text: 'Player physics loop' } },
+    present_plan: { required: ['steps'], types: { title: 'string', summary: 'string', steps: 'array', sprites: 'array', variables: 'array', lists: 'array', scripts: 'array', verification: 'array' }, example: { title: 'Game Plan', steps: [{ step: 1, phase: 'Code', tool: 'add_blocks_dsl', description: 'Add movement' }] } },
+    set_checklist: { required: ['items'], types: { title: 'string', items: 'array' }, example: { title: 'Tasks', items: [{ id: '1', text: 'Create vars', status: 'pending' }] } },
+    update_checklist_item: { required: ['id', 'status'], types: { id: 'string', status: 'string', text: 'string' }, example: { id: '1', status: 'done' } },
+    test_project: { required: [], types: { duration_ms: 'number', frames: 'number', inputs: 'array', watch_sprites: 'array', watch_vars: 'array', capture_snapshot: 'boolean' }, example: { frames: 40, watch_sprites: ['Player'] } },
+    simulate_input: { required: ['type'], types: { type: 'string', key: 'string', x: 'number', y: 'number', duration_ms: 'number' }, example: { type: 'key_press', key: 'space', duration_ms: 150 } }
+  };
+
+  function validateAndCoerceAction(actionType, rawArgs) {
+    var args = (rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)) ? Object.assign({}, rawArgs) : {};
+    var schema = TOOL_SCHEMAS[actionType];
+    if (!schema) return { ok: true, args: args };
+
+    // Handle alternate common param names gracefully before validation
+    if (actionType === 'add_blocks_dsl' && !args.dsl && args.code) args.dsl = args.code;
+    if (actionType === 'create_list' && !Array.isArray(args.value) && Array.isArray(args.items)) args.value = args.items;
+    if (actionType === 'load_extension' && !args.id_or_url) args.id_or_url = args.url || args.extension_url || args.id || args.extension_id;
+    if (actionType === 'remove_extension' && !args.extension_id) args.extension_id = args.id || args.id_or_url;
+    if (actionType === 'search_blocks' && !args.query) args.query = args.q || args.keyword;
+    if (actionType === 'switch_costume' && args.costume === undefined && args.costume_name !== undefined) args.costume = args.costume_name;
+    if (!args.sprite_name && args.sprite) args.sprite_name = args.sprite;
+    if (!args.sprite_name && args.target) args.sprite_name = args.target;
+
+    // Fallback sprite_name to focused/selected sprite when omitted for sprite tools
+    if (schema.required.indexOf('sprite_name') !== -1 && !args.sprite_name) {
+      var fallbackName = selectedSpriteName || (Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.getName ? Scratch.vm.editingTarget.getName() : '');
+      if (fallbackName) args.sprite_name = fallbackName;
+    }
+
+    // Check required args
+    var missing = [];
+    (schema.required || []).forEach(function (k) {
+      if (args[k] === undefined || args[k] === null || args[k] === '') missing.push(k);
+    });
+    if (missing.length) {
+      return {
+        ok: false,
+        error: makeAgentError(
+          'E_MISSING_ARG',
+          'Missing required argument(s) for "' + actionType + '": ' + missing.join(', '),
+          'Include all required arguments and retry.',
+          { missing: missing, example: { type: actionType, args: schema.example } }
+        )
+      };
+    }
+
+    // Safe type coercion & validation
+    var types = schema.types || {};
+    var typeKeys = Object.keys(types);
+    for (var i = 0; i < typeKeys.length; i++) {
+      var k = typeKeys[i];
+      var expected = types[k];
+      if (args[k] === undefined || args[k] === null) continue;
+      var val = args[k];
+      if (expected === 'number') {
+        if (typeof val === 'string' && val.trim() !== '' && !isNaN(Number(val))) {
+          args[k] = Number(val);
+        } else if (typeof val !== 'number' || isNaN(val)) {
+          return {
+            ok: false,
+            error: makeAgentError('E_BAD_ARG_TYPE', 'Argument "' + k + '" on "' + actionType + '" must be a number (got ' + typeof val + ').', 'Pass a numeric value.', { example: { type: actionType, args: schema.example } })
+          };
+        }
+      } else if (expected === 'boolean') {
+        if (val === 'true' || val === '1') args[k] = true;
+        else if (val === 'false' || val === '0') args[k] = false;
+        else if (typeof val !== 'boolean') {
+          return {
+            ok: false,
+            error: makeAgentError('E_BAD_ARG_TYPE', 'Argument "' + k + '" on "' + actionType + '" must be a boolean (got ' + typeof val + ').', 'Pass true or false.', { example: { type: actionType, args: schema.example } })
+          };
+        }
+      } else if (expected === 'array') {
+        if (typeof val === 'string') {
+          var parsedArr = tryParseAndRepairJson(val);
+          if (parsedArr.ok && Array.isArray(parsedArr.value)) args[k] = parsedArr.value;
+          else {
+            return {
+              ok: false,
+              error: makeAgentError('E_BAD_ARG_TYPE', 'Argument "' + k + '" on "' + actionType + '" must be a JSON array.', 'Pass an array like ["a","b"].', { example: { type: actionType, args: schema.example } })
+            };
+          }
+        } else if (!Array.isArray(val)) {
+          return {
+            ok: false,
+            error: makeAgentError('E_BAD_ARG_TYPE', 'Argument "' + k + '" on "' + actionType + '" must be a JSON array.', 'Pass an array.', { example: { type: actionType, args: schema.example } })
+          };
+        }
+      } else if (expected === 'string' && typeof val !== 'string') {
+        args[k] = String(val);
+      }
+    }
+
+    // Extra sprite existence hint if sprite_name doesn't exist (except create_sprite!)
+    if (actionType !== 'create_sprite' && schema.required.indexOf('sprite_name') !== -1 && args.sprite_name) {
+      if (!getTargetByName(args.sprite_name)) {
+        var allNames = getAllSpritesData().map(function (s) { return s.name; });
+        var sugg = suggestClosestMatches(args.sprite_name, allNames, 4, 3);
+        return {
+          ok: false,
+          error: makeAgentError(
+            'E_NOT_FOUND',
+            'Sprite not found: "' + args.sprite_name + '".',
+            sugg.length
+              ? ('Did you mean: ' + sugg.join(', ') + '? Available sprites: ' + allNames.join(', '))
+              : ('Available sprites: ' + (allNames.join(', ') || 'none') + '. Call create_sprite first if needed.'),
+            { availableSprites: allNames, suggestions: sugg }
+          )
+        };
+      }
+    }
+
+    return { ok: true, args: args };
+  }
+
   function executeAction(action) {
     var actionType = String((action && action.type) || '');
     var isMcp = actionType.indexOf('mcp__') === 0;
     var handler = AGENT_ACTIONS[actionType];
     if (!isMcp && !handler) {
-      var unknownErr = { error: 'Unknown action: ' + actionType };
-      addAgentLog('error', actionType, action.args && action.args.sprite_name, 'Unknown action', unknownErr.error);
+      var knownTools = Object.keys(AGENT_ACTIONS);
+      var toolSugg = suggestClosestMatches(actionType, knownTools, 4, 3);
+      var unknownErr = makeAgentError(
+        'E_UNKNOWN_ACTION',
+        'Unknown action: "' + actionType + '".',
+        toolSugg.length
+          ? ('Did you mean: ' + toolSugg.join(', ') + '?')
+          : 'Use only documented tool names from the system prompt.',
+        { suggestions: toolSugg }
+      );
+      addAgentLog('error', actionType, action.args && action.args.sprite_name, 'Unknown action', unknownErr.error + (toolSugg.length ? ' -> ' + toolSugg.join(', ') : ''));
       return Promise.resolve(unknownErr);
     }
     // Mode gate: block non-read-only actions in ask/plan mode
     if ((currentMode === 'ask' || currentMode === 'plan') && !READ_ONLY_ACTIONS[actionType]) {
-      var blockedErr = { error: 'Blocked: mutations disabled in ' + currentMode + ' mode' };
+      var blockedErr = makeAgentError(
+        'E_MODE_BLOCKED',
+        'Blocked: mutations disabled in ' + currentMode + ' mode (' + actionType + ').',
+        currentMode === 'plan'
+          ? 'In Plan mode call present_plan instead so the user can approve and switch to Code mode.'
+          : 'Switch to Code or Debug mode to perform mutations.'
+      );
       addAgentLog('warn', actionType, action.args && action.args.sprite_name, 'Blocked: ' + actionType + ' not allowed in ' + currentMode + ' mode');
       showActionToast('🚫 Blocked in ' + currentMode + ' mode', actionType, 'error');
       return Promise.resolve(blockedErr);
+    }
+    if (!isMcp) {
+      var validation = validateAndCoerceAction(actionType, action.args || {});
+      if (!validation.ok) {
+        addAgentLog('error', actionType, (action.args && action.args.sprite_name) || '-', '[' + validation.error.code + '] ' + validation.error.error, JSON.stringify(action.args || {}));
+        return Promise.resolve(validation.error);
+      }
+      action = Object.assign({}, action, { args: validation.args });
     }
     if (isMcp) {
       var parsed = parseMcpActionType(actionType);
@@ -5341,18 +6009,18 @@
         return result;
       }).catch(function (e) {
         releaseVmLock();
-        var err = { error: e.message || String(e) };
+        var err = enrichAgentError({ error: e.message || String(e) });
         actionHistory.push({ action: action, result: err, timestamp: Date.now() });
         persistActionHistory();
-        addAgentLog('error', action.type, spriteLabel, err.error, JSON.stringify(action.args || {}));
+        addAgentLog('error', action.type, spriteLabel, (err.code ? '[' + err.code + '] ' : '') + err.error, JSON.stringify(action.args || {}));
         return err;
       });
     } catch (e) {
       releaseVmLock();
-      var syncErr = { error: e.message || String(e) };
+      var syncErr = enrichAgentError({ error: e.message || String(e) });
       actionHistory.push({ action: action, result: syncErr, timestamp: Date.now() });
       persistActionHistory();
-      addAgentLog('error', action.type, spriteLabel, syncErr.error, JSON.stringify(action.args || {}));
+      addAgentLog('error', action.type, spriteLabel, (syncErr.code ? '[' + syncErr.code + '] ' : '') + syncErr.error, JSON.stringify(action.args || {}));
       return Promise.resolve(syncErr);
     }
   }
@@ -5855,14 +6523,109 @@
     });
   }
 
+  function stripImagesFromMessages(msgs) {
+    return (Array.isArray(msgs) ? msgs : []).map(function (m) {
+      if (!m || !Array.isArray(m.content)) return m;
+      var text = m.content.map(function (p) {
+        if (p && p.type === 'text') return String(p.text || '');
+        if (p && p.type === 'image_url') return '[Image omitted: model is text-only]';
+        return '';
+      }).filter(Boolean).join('\n');
+      return Object.assign({}, m, { content: text });
+    });
+  }
+
+  function messagesContainImages(msgs) {
+    return (Array.isArray(msgs) ? msgs : []).some(function (m) {
+      return m && Array.isArray(m.content) && m.content.some(function (p) { return p && p.type === 'image_url'; });
+    });
+  }
+
+  function translateUserRequestToEnglish(rawText) {
+    var clean = String(rawText || '').trim();
+    if (!clean || !needsEnglishTranslation(clean)) return Promise.resolve('');
+    var sys = 'Translate the user request for a Scratch/TurboWarp coding agent into clear, concise English. ' +
+      'Preserve exact @sprite_name mentions, quoted sprite/variable/list/costume/broadcast names, numbers, and code tokens verbatim. ' +
+      'Output ONLY the English translation with no preamble, no quotes, and no <action> tags.';
+    var timerId = null;
+    var controller = new AbortController();
+    var prevAbort = abortController;
+    abortController = controller;
+    var timeoutPromise = new Promise(function (_, reject) {
+      timerId = setTimeout(function () {
+        try { controller.abort(); } catch (e) {}
+        reject(new Error('Translation timeout'));
+      }, 12000);
+    });
+    var pid = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
+    var prov = PROVIDERS[pid];
+    var callPromise;
+    if (prov.format === 'ondevice') {
+      callPromise = callOnDeviceAI([{ role: 'system', content: sys }, { role: 'user', content: clean }], null, controller.signal);
+    } else {
+      var useModel = getActiveModel(pid);
+      if (pid === 'pollinations' && useModel === 'openai-reasoning') useModel = 'openai';
+      var apiKey = getProviderKey(pid);
+      var url = getProviderEndpoint(pid);
+      if ((prov.requiresKey && !apiKey) || !url) {
+        clearTimeout(timerId);
+        abortController = prevAbort;
+        return Promise.resolve('');
+      }
+      var headers = { 'Content-Type': 'application/json' };
+      var body;
+      if (prov.format === 'anthropic') {
+        headers['x-api-key'] = apiKey;
+        headers['anthropic-version'] = '2023-06-01';
+        headers['anthropic-dangerous-direct-browser-access'] = 'true';
+        body = { model: useModel, max_tokens: 512, system: sys, messages: [{ role: 'user', content: clean }] };
+      } else {
+        if (apiKey) headers.Authorization = 'Bearer ' + apiKey;
+        if (pid === 'openrouter') {
+          headers['HTTP-Referer'] = window.location.origin || 'https://turbowarp.org';
+          headers['X-Title'] = 'BeaBea Coding Agent';
+        }
+        body = { model: useModel, messages: [{ role: 'system', content: sys }, { role: 'user', content: clean }] };
+        if (pid === 'pollinations') body.seed = Math.floor(Math.random() * 2147483647);
+      }
+      callPromise = fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: controller.signal })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (text) { return parseAiReply(text); });
+    }
+    return Promise.race([callPromise, timeoutPromise]).then(function (parsed) {
+      clearTimeout(timerId);
+      var out = String((parsed && parsed.content) || '')
+        .replace(/<action>[\s\S]*?<\/action>/gi, '')
+        .replace(/<think>[\s\S]*?<\/think>/gi, '')
+        .replace(/^["'`]+|["'`]+$/g, '')
+        .trim();
+      if (!out || out.length > clean.length * 4 + 200) return '';
+      return out;
+    }).catch(function (err) {
+      clearTimeout(timerId);
+      if (err && err.name === 'AbortError' && !isProcessing) throw err;
+      addAgentLog('warn', 'translate_en', '-', 'Skipped EN pre-translation: ' + (err && err.message ? err.message : 'error'));
+      return '';
+    });
+  }
+
   function sendToAI(userText, options) {
     options = options || {};
     var isStreaming = options.stream !== false;
     var onChunk = options.onChunk;
+    var disableImages = !!options.disableImages;
     var messages;
+    var attachedImage = false;
+    var pid = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
+    var modelId = getActiveModel(pid);
+    var visionCap = getModelVisionCapability(pid, modelId);
 
     if (options.messages) {
-      messages = options.messages;
+      messages = disableImages ? stripImagesFromMessages(options.messages) : options.messages;
+      attachedImage = messagesContainImages(messages);
     } else {
       var spriteRefs = parseSpriteReferences(userText);
       var spritesToUse = selectedSpriteNames.length > 0 ? selectedSpriteNames : spriteRefs;
@@ -5875,28 +6638,138 @@
         selectedSpriteName = spritesToUse[spritesToUse.length - 1];
       }
       messages = [{ role: 'system', content: buildSystemPrompt() + (contextMd ? '\n\nSELECTED SPRITE DETAILS:\n' + contextMd : '') }];
-      chatHistory.slice(-24).forEach(function (m) {
-        if (!m.isThinking && m.content) {
-          messages.push({ role: m.role, content: m.content });
+      var slice = chatHistory.slice(-24);
+      var lastPendingIdx = -1;
+      for (var pIdx = slice.length - 1; pIdx >= 0; pIdx--) {
+        if (slice[pIdx] && slice[pIdx].role === 'user' && slice[pIdx].pendingImageUrl) {
+          lastPendingIdx = pIdx;
+          break;
+        }
+      }
+      // Only attach image if it's on the latest user turn (right after snapshot tool result)
+      var latestUserIdx = -1;
+      for (var uIdx = slice.length - 1; uIdx >= 0; uIdx--) {
+        if (slice[uIdx] && !slice[uIdx].isThinking && slice[uIdx].role === 'user') {
+          latestUserIdx = uIdx;
+          break;
+        }
+      }
+      slice.forEach(function (m, idx) {
+        if (!m || m.isThinking || !m.content) return;
+        var textContent = '';
+        if (Array.isArray(m.content)) {
+          textContent = m.content.map(function (p) { return (p && p.type === 'text') ? p.text : ''; }).filter(Boolean).join('\n');
+        } else {
+          textContent = String(m.content);
+        }
+        if (m.role === 'user' && m.translatedEn) {
+          textContent = '[ENGLISH INTENT]: ' + m.translatedEn + '\n[ORIGINAL USER MESSAGE]: ' + textContent;
+        }
+        var shouldAttachImg = !disableImages && visionCap.supported && idx === lastPendingIdx && idx === latestUserIdx && m.pendingImageUrl;
+        if (shouldAttachImg) {
+          attachedImage = true;
+          messages.push({
+            role: 'user',
+            content: [
+              { type: 'text', text: textContent + '\nAttached is the live Stage screenshot (compressed):' },
+              { type: 'image_url', image_url: { url: m.pendingImageUrl } }
+            ]
+          });
+        } else {
+          if (idx === lastPendingIdx && m.pendingImageUrl && !shouldAttachImg && idx === latestUserIdx) {
+            textContent += '\n(Note: Stage screenshot was captured and displayed to the user, but omitted from this API call because model "' + modelId + '" is ' + (disableImages ? 'using text-only fallback' : 'not confirmed to support vision input') + '. Rely on numeric/script diagnostics.)';
+          }
+          messages.push({ role: m.role, content: textContent });
         }
       });
     }
 
-    return callAIProvider(messages, isStreaming ? onChunk : null);
+    var reqPromise = callAIProvider(messages, isStreaming ? onChunk : null);
+    reqPromise._hadImages = attachedImage;
+    return reqPromise;
   }
 
   // ==========================================
   // 12. CHAT SEND + AGENTIC MULTI-STEP LOOP
   // ==========================================
-  function doSend(userText, contentEl, agentHop) {
+  function formatToolFeedbackErrors(result) {
+    if (!result || result.success) return '';
+    var parts = [];
+    if (result.code) parts.push('code=' + result.code);
+    if (result.error) parts.push(result.error);
+    if (result.hint) parts.push('hint: ' + result.hint);
+    return parts.join(' | ');
+  }
+
+  function trackToolErrorLoop(actionType, result) {
+    if (!result || result.success) {
+      lastToolErrorSig = '';
+      consecutiveSameErrors = 0;
+      return '';
+    }
+    var sig = String(actionType || '') + '::' + String(result.code || '') + '::' + String(result.error || '').slice(0, 80);
+    if (sig === lastToolErrorSig) {
+      consecutiveSameErrors++;
+    } else {
+      lastToolErrorSig = sig;
+      consecutiveSameErrors = 1;
+    }
+    if (consecutiveSameErrors >= 3) {
+      consecutiveSameErrors = 0;
+      lastToolErrorSig = '';
+      return '\n[RECOVERY_DIRECTIVE]: This exact error occurred 3 times in a row. STOP repeating the same call. Try a different approach (inspect state first, switch from add_blocks_xml to add_blocks_dsl, use dry_run:true, or ask the user for clarification).';
+    }
+    return '';
+  }
+
+  function doSend(userText, contentEl, agentHop, sendOpts) {
     var hop = agentHop || 0;
-    if (hop === 0 && (!userText.trim() || isProcessing)) return;
-    if (hop === 0) doSend._nudgeCount = 0;
+    sendOpts = sendOpts || {};
+    if (hop === 0 && !sendOpts.skipEmptyCheck && (!userText.trim() || isProcessing)) return;
+    if (hop === 0) {
+      doSend._nudgeCount = 0;
+      lastToolErrorSig = '';
+      consecutiveSameErrors = 0;
+    }
     isProcessing = true;
     retryCount = 0;
+    var visionFallbackTried = false;
+    var disableImagesNow = !!sendOpts.disableImages;
     updateMiniHudStatus('BeaBea đang suy nghĩ...');
     if (hop === 0 && autoMinimizeOnRun) minimizeToMiniBar();
     renderChat(contentEl);
+
+    function startMainLoop() {
+      attemptSend();
+    }
+
+    // Auto-translate non-English user prompts into English first on hop 0
+    if (hop === 0 && !sendOpts.skipTranslate && autoTranslateToEn && needsEnglishTranslation(userText)) {
+      var targetUserMsg = null;
+      for (var um = chatHistory.length - 1; um >= 0; um--) {
+        if (chatHistory[um] && chatHistory[um].role === 'user' && !chatHistory[um].hiddenInUI) {
+          targetUserMsg = chatHistory[um];
+          break;
+        }
+      }
+      if (targetUserMsg && !targetUserMsg.translatedEn) {
+        updateMiniHudStatus(t('translatingToEn'));
+        translateUserRequestToEnglish(userText).then(function (enText) {
+          if (!isProcessing) return;
+          if (enText && enText.toLowerCase() !== userText.trim().toLowerCase()) {
+            targetUserMsg.translatedEn = enText;
+            persistChatHistory();
+            addAgentLog('info', 'translate_en', '-', enText.slice(0, 140), userText.slice(0, 140));
+            renderChat(contentEl);
+          }
+          startMainLoop();
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          startMainLoop();
+        });
+        return;
+      }
+    }
 
     function attemptSend() {
       var thinkingMsg = retryCount > 0 ? t('retryAttempt', retryCount, maxRetries) : t('aiThinking');
@@ -5905,12 +6778,22 @@
       var streamingMsgIndex = chatHistory.length - 1;
       var streamingContent = '';
       var streamingReasoning = '';
+      var currentSendReq = null;
 
-      sendToAI(userText, {
+      currentSendReq = sendToAI(userText, {
         stream: true,
+        disableImages: disableImagesNow,
         onChunk: function (chunk) {
           if (!isProcessing) return;
           if (chunk.done) {
+            // If we just succeeded via text-only fallback after an image error, remember this model as non-vision!
+            if (visionFallbackTried && disableImagesNow) {
+              var failPid = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
+              var failModel = getActiveModel(failPid);
+              markModelVisionFailed(failPid, failModel, 'Image request failed; text-only succeeded');
+              addAgentLog('warn', 'vision_fallback', failModel, t('visionFallbackToast'));
+              showActionToast('📝 ' + t('visionFallbackToast'), failModel, 'info');
+            }
             chatHistory[streamingMsgIndex] = {
               role: 'assistant',
               content: streamingContent,
@@ -5924,6 +6807,9 @@
             var extracted = extractActionsWithErrors(streamingContent);
             var actions = extracted.actions;
             var parseErrors = extracted.errors;
+            if (extracted.repairedCount > 0) {
+              addAgentLog('info', 'action_repair', '-', 'Auto-repaired ' + extracted.repairedCount + ' tool JSON block(s)');
+            }
 
             // 1) Never silently swallow malformed <action> JSON — feed back to AI to fix
             if (parseErrors.length > 0 && actions.length === 0) {
@@ -5938,6 +6824,13 @@
               }
             }
 
+            var extraParseErrNote = parseErrors.length > 0
+              ? ('\n[PARSE_ERRORS — some tool calls in your reply could NOT be parsed and were skipped]:\n- ' + parseErrors.join('\n- '))
+              : '';
+            if (parseErrors.length > 0) {
+              addAgentLog('warn', 'action_parse_partial', '-', parseErrors[0]);
+            }
+
             if (actions.length > 0) {
               // Multi-action batch handling
               var mutatingActions = actions.filter(function (a) { return !READ_ONLY_ACTIONS[a.type]; });
@@ -5945,16 +6838,20 @@
 
               // Mode gate: block non-read-only actions in ask/plan mode
               if ((currentMode === 'ask' || currentMode === 'plan') && hasMutating) {
-                var blockMsg = '[TOOL_RESULT]: Mutations are blocked in ' + currentMode + ' mode. ' +
-                  actions.map(function (a) { return a.type; }).join(', ') +
-                  ' were not executed. Switch to Code or Debug mode to allow mutations.';
-                chatHistory.push({ role: 'assistant', content: blockMsg, isToolResult: true, hiddenInUI: true });
+                var blockedNames = mutatingActions.map(function (a) { return a.type; }).join(', ');
+                var blockMsg = '[TOOL_RESULT code=E_MODE_BLOCKED]: Mutations are blocked in ' + currentMode + ' mode (' +
+                  blockedNames + ' were not executed). ' +
+                  (currentMode === 'plan' ? 'Call present_plan instead and wait for user to click Implement.' : 'Switch to Code or Debug mode.');
+                chatHistory.push({ role: 'user', content: blockMsg, hiddenInUI: true });
                 persistChatHistory();
-                renderChat(contentEl);
-                isProcessing = false;
-                updateMiniHudStatus('Sẵn sàng');
-                renderChat(contentEl);
-                showActionToast('🚫 Blocked in ' + currentMode + ' mode', 'mutating actions', 'error');
+                showActionToast('🚫 ' + t('blockedModeToast', currentMode), blockedNames, 'error');
+                if (hop < maxAutoSteps) {
+                  doSend('', contentEl, hop + 1);
+                } else {
+                  isProcessing = false;
+                  updateMiniHudStatus(t('statusReady'));
+                  renderChat(contentEl);
+                }
                 return;
               }
 
@@ -5967,9 +6864,12 @@
                   executeAction(action).then(function (result) {
                     var resultSummary = result.success
                       ? '✅ ' + (result.message || t('actionExecuted', action.type))
-                      : '❌ ' + (result.error || t('actionFailed', action.type));
+                      : '❌ ' + (formatToolFeedbackErrors(result) || t('actionFailed', action.type));
                     var toolResultMsg = { role: 'assistant', content: resultSummary, isToolResult: true };
                     if (result.snapshotDataUrl) toolResultMsg.snapshotDataUrl = result.snapshotDataUrl;
+                    if (action.type === 'present_plan' && result.success && result.plan) {
+                      chatHistory[streamingMsgIndex].approvedPlanData = result.plan;
+                    }
                     chatHistory.push(toolResultMsg);
                     persistChatHistory();
                     renderChat(contentEl);
@@ -5984,20 +6884,15 @@
                       cleanResultForText = Object.assign({}, result);
                       delete cleanResultForText.snapshotDataUrl;
                     }
-                    var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(cleanResultForText).slice(0, 1800) +
+                    var recoveryHint = trackToolErrorLoop(action.type, result);
+                    var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(cleanResultForText).slice(0, 2200) +
+                      extraParseErrNote + recoveryHint +
                       '\nContinue if more steps are needed, or summarize what was done for the user.';
-                    if (result && result.snapshotDataUrl && PROVIDERS[currentProvider] && PROVIDERS[currentProvider].format !== 'ondevice') {
-                      chatHistory.push({
-                        role: 'user',
-                        content: [
-                          { type: 'text', text: nextUserPrompt + '\nAttached is the live Stage screenshot:' },
-                          { type: 'image_url', image_url: { url: result.snapshotDataUrl } }
-                        ],
-                        hiddenInUI: true
-                      });
-                    } else {
-                      chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+                    var nextUserMsg = { role: 'user', content: nextUserPrompt, hiddenInUI: true };
+                    if (result && result.snapshotDataUrl) {
+                      nextUserMsg.pendingImageUrl = result.snapshotDataUrl;
                     }
+                    chatHistory.push(nextUserMsg);
                     doSend('', contentEl, hop + 1);
                   });
                   return;
@@ -6010,17 +6905,16 @@
                   renderChat(contentEl);
                   return;
                 }
-                // Single mutating action without autoConfirm → show action card (existing path via chatRowHTML)
+                // Single mutating action without autoConfirm → show action card
                 isProcessing = false;
                 updateMiniHudStatus(t('statusReady'));
                 renderChat(contentEl);
                 return;
               }
 
-              // Multiple actions → batch confirmation card (if not autoConfirm or any mutating)
+              // Multiple actions → batch handling
               if (autoConfirmActions && !hasMutating) {
-                // All read-only and autoConfirm on → execute sequentially
-                executeBatchActions(actions, contentEl, hop);
+                executeBatchActions(actions, contentEl, hop, extraParseErrNote);
                 return;
               }
               if (autoConfirmActions && hasMutating && hop >= maxAutoSteps) {
@@ -6032,16 +6926,14 @@
                 return;
               }
               if (!autoConfirmActions && hasMutating) {
-                // Render batch confirmation card, unlock UI while waiting
                 isProcessing = false;
-                updateMiniHudStatus('Sẵn sàng');
+                updateMiniHudStatus(t('statusReady'));
                 renderChat(contentEl);
                 renderBatchConfirmCard(actions, contentEl, hop);
                 return;
               }
-              // Fallthrough: single-action-like or read-only batch
               if (hop < maxAutoSteps) {
-                executeBatchActions(actions, contentEl, hop);
+                executeBatchActions(actions, contentEl, hop, extraParseErrNote);
                 return;
               }
             }
@@ -6098,14 +6990,31 @@
             renderChat(contentEl);
           }
         }
-      }).catch(function (err) {
+      });
+
+      currentSendReq.catch(function (err) {
         if (err && err.name === 'AbortError') return;
         chatHistory.pop();
         var msg = (err && err.message) || '';
-        var isNonRetryable = /400|401|403|API Key|Endpoint URL/i.test(msg);
+        var hadImages = !!(currentSendReq && currentSendReq._hadImages);
+        var isImageError = hadImages && /400|413|415|422|500|502|503|504|image|vision|multimodal|modality|unsupported/i.test(msg);
+
+        // Immediate automatic fallback: retry text-only when an image request fails!
+        if (isImageError && !visionFallbackTried && isProcessing) {
+          visionFallbackTried = true;
+          disableImagesNow = true;
+          updateMiniHudStatus(t('retryingTextOnly'));
+          addAgentLog('warn', 'vision_retry', getActiveModel(currentProvider), 'Image call failed (' + msg.slice(0, 100) + '), retrying text-only');
+          setTimeout(attemptSend, 400);
+          return;
+        }
+
+        var isNonRetryable = /400|401|403|404|API Key|Endpoint URL/i.test(msg);
         retryCount++;
         if (retryCount < maxRetries && !isNonRetryable && isProcessing) {
-          setTimeout(attemptSend, 600);
+          var delays = [1200, 2600, 4800];
+          var waitMs = delays[Math.min(retryCount - 1, delays.length - 1)];
+          setTimeout(attemptSend, waitMs);
         } else {
           var errorMsg = isNonRetryable ? ('❌ ' + msg) : t('maxRetriesReached', maxRetries) + (msg ? (' (' + msg + ')') : '');
           chatHistory.push({ role: 'assistant', content: errorMsg });
@@ -6117,25 +7026,28 @@
         }
       });
     }
-    attemptSend();
+    startMainLoop();
   }
 
-  function executeBatchActions(actions, contentEl, startHop) {
+  function executeBatchActions(actions, contentEl, startHop, extraParseErrNote) {
     var idx = 0;
     var results = [];
     var hop = startHop || 0;
     var autoCheckpointDone = false;
     var pausedForPlan = false;
     var hitStepLimit = false;
+    var lastSnapshotUrl = '';
 
     function runNext() {
       if (pausedForPlan || hitStepLimit || idx >= actions.length) {
         var summaryLines = results.map(function (r, i) {
           var icon = r.success ? '✅' : '❌';
-          return icon + ' **' + actions[i].type + '**: ' + (r.message || r.error || (r.success ? 'ok' : 'failed'));
+          return icon + ' **' + actions[i].type + '**: ' + (r.success ? (r.message || 'ok') : (formatToolFeedbackErrors(r) || 'failed'));
         }).join('\n');
         if (summaryLines) {
-          chatHistory.push({ role: 'assistant', content: summaryLines, isToolResult: true });
+          var sumMsg = { role: 'assistant', content: summaryLines, isToolResult: true };
+          if (lastSnapshotUrl) sumMsg.snapshotDataUrl = lastSnapshotUrl;
+          chatHistory.push(sumMsg);
         }
         if (pausedForPlan) {
           isProcessing = false;
@@ -6152,9 +7064,25 @@
           renderChat(contentEl);
           return;
         }
-        var nextUserPrompt = '[TOOL_RESULT batch (' + results.length + ' actions)]: ' + JSON.stringify(results).slice(0, 2800) +
+        var cleanResults = results.map(function (r) {
+          if (r && r.snapshotDataUrl) {
+            var copy = Object.assign({}, r);
+            delete copy.snapshotDataUrl;
+            return copy;
+          }
+          return r;
+        });
+        var failedSteps = [];
+        cleanResults.forEach(function (r, i) {
+          if (!r || !r.success) failedSteps.push('#' + (i + 1) + ' ' + actions[i].type + ' (' + ((r && r.code) || 'ERR') + ')');
+        });
+        var failSummary = failedSteps.length ? ('\n[FAILED_STEPS]: ' + failedSteps.join(', ') + '. Fix these before concluding.') : '';
+        var nextUserPrompt = '[TOOL_RESULT batch (' + cleanResults.length + ' actions)]: ' + JSON.stringify(cleanResults).slice(0, 3200) +
+          failSummary + (extraParseErrNote || '') +
           '\nContinue if more steps are needed, or summarize what was done for the user.';
-        chatHistory.push({ role: 'user', content: nextUserPrompt, hiddenInUI: true });
+        var nextBatchUserMsg = { role: 'user', content: nextUserPrompt, hiddenInUI: true };
+        if (lastSnapshotUrl) nextBatchUserMsg.pendingImageUrl = lastSnapshotUrl;
+        chatHistory.push(nextBatchUserMsg);
         persistChatHistory();
         renderChat(contentEl);
         doSend('', contentEl, hop + 1);
@@ -6171,6 +7099,7 @@
         return;
       }
       executeAction(action).then(function (result) {
+        if (result && result.snapshotDataUrl) lastSnapshotUrl = result.snapshotDataUrl;
         results.push(result);
         if (action.type === 'present_plan' && result && result.success) {
           pausedForPlan = true;
@@ -6178,7 +7107,7 @@
         idx++;
         runNext();
       }).catch(function (e) {
-        results.push({ error: e.message || String(e) });
+        results.push(enrichAgentError({ error: e.message || String(e) }));
         idx++;
         runNext();
       });
@@ -6320,15 +7249,57 @@
     var planApproves = contentEl.querySelectorAll('[data-plan-approve]');
     for (var k = 0; k < planApproves.length; k++) {
       planApproves[k].onclick = function () {
-        var planStepsEncoded = this.getAttribute('data-plan-approve');
-        var planSteps = JSON.parse(decodeURIComponent(planStepsEncoded));
+        if (isProcessing || isAutonomousMode) return;
+        var planEncoded = this.getAttribute('data-plan-approve');
+        var planObj = null;
+        try {
+          var decoded = JSON.parse(decodeURIComponent(planEncoded));
+          planObj = Array.isArray(decoded) ? { title: 'Execution Plan', steps: decoded } : decoded;
+        } catch (e) { return; }
+        var steps = (planObj && Array.isArray(planObj.steps)) ? planObj.steps : [];
+        if (!steps.length) return;
+
+        var msgIdxAttr = this.getAttribute('data-plan-msg-idx');
+        var msgIdx = msgIdxAttr !== null ? parseInt(msgIdxAttr, 10) : -1;
+        if (msgIdx >= 0 && chatHistory[msgIdx]) {
+          chatHistory[msgIdx].planApproved = true;
+          chatHistory[msgIdx].approvedPlanData = planObj;
+        }
+
+        // Switch to Code mode and seed live checklist from the approved plan
         currentMode = 'code';
         safeSet('beabea_mode', 'code');
-        var card = this.closest('.bb-plan-card');
-        if (card) card.remove();
         var ms = contentEl.querySelector('#modeSelect');
-        if (ms) { ms.value = 'code'; }
-        executePlanSteps(planSteps, contentEl);
+        if (ms) ms.value = 'code';
+
+        agentChecklist = {
+          title: planObj.title || 'Implementation Plan',
+          items: steps.map(function (s, idx) {
+            return {
+              id: String(s.step !== undefined ? s.step : (idx + 1)),
+              text: (s.phase ? ('[' + s.phase + '] ') : '') + String(s.description || s.tool || ('Step ' + (idx + 1))),
+              status: 'pending'
+            };
+          })
+        };
+
+        var implSummary = '[APPROVED_PLAN — START IMPLEMENTATION NOW]\n' +
+          'The user approved your plan and switched to CODE & DRAW mode.\n' +
+          'Execute every step in the checklist using the real tools (batch related steps when safe, use add_blocks_dsl / replace_script / create_variable / create_list / draw_costume, update checklist items via update_checklist_item, and verify with check_project + test_project).\n\n' +
+          'APPROVED PLAN:\n' + JSON.stringify(planObj).slice(0, 3500);
+
+        chatHistory.push({
+          role: 'user',
+          content: implSummary,
+          hiddenInUI: true
+        });
+        addAgentLog('info', 'plan_implement', '-', 'User clicked Implement Plan: ' + (planObj.title || 'Plan'), steps.length + ' steps');
+        if (typeof createCheckpoint === 'function') {
+          try { createCheckpoint('plan_implement'); } catch (e) {}
+        }
+        persistChatHistory();
+        renderChat(contentEl);
+        doSend('', contentEl, 0, { skipEmptyCheck: true, skipTranslate: true });
       };
     }
     var contBtns = contentEl.querySelectorAll('[data-continue-steps]');
@@ -6339,16 +7310,61 @@
         safeSet('beabea_max_auto_steps', String(maxAutoSteps));
         this.remove();
         chatHistory.push({ role: 'user', content: 'Continue from where you stopped and finish the remaining tasks.', hiddenInUI: true });
-        doSend('', contentEl, 0);
+        doSend('', contentEl, 0, { skipEmptyCheck: true, skipTranslate: true });
       };
     }
     var planRevises = contentEl.querySelectorAll('[data-plan-revise]');
     for (var l = 0; l < planRevises.length; l++) {
       planRevises[l].onclick = function () {
-        var card = this.closest('.bb-plan-card');
-        if (card) card.remove();
         var inp = contentEl.querySelector('#chatInput');
-        if (inp) { inp.value = 'BeaBea ơi, mình muốn điều chỉnh lại kế hoạch: '; inp.focus(); }
+        if (inp) { inp.value = t('revisePlanPrefix'); inp.focus(); }
+      };
+    }
+    // Partial chat controls: Copy, Delete single message, Truncate from here down
+    var msgCopies = contentEl.querySelectorAll('[data-msg-copy]');
+    for (var mc = 0; mc < msgCopies.length; mc++) {
+      msgCopies[mc].onclick = function () {
+        var idx = parseInt(this.getAttribute('data-msg-copy'), 10);
+        var msg = chatHistory[idx];
+        if (!msg) return;
+        var text = Array.isArray(msg.content) ? msg.content.map(function (p) { return (p && p.text) || ''; }).join('\n') : String(msg.content || '');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showActionToast('📋 ' + t('msgCopy'), '', 'info');
+          }).catch(function () {});
+        }
+      };
+    }
+    var msgDels = contentEl.querySelectorAll('[data-msg-del]');
+    for (var md = 0; md < msgDels.length; md++) {
+      msgDels[md].onclick = function () {
+        if (isProcessing) return;
+        var idx = parseInt(this.getAttribute('data-msg-del'), 10);
+        if (isNaN(idx) || idx < 0 || idx >= chatHistory.length) return;
+        var removed = chatHistory[idx];
+        // Also clear orphaned pendingImageUrl on the immediately following hidden tool-result message
+        if (removed && removed.snapshotDataUrl && chatHistory[idx + 1] && chatHistory[idx + 1].hiddenInUI && chatHistory[idx + 1].pendingImageUrl) {
+          delete chatHistory[idx + 1].pendingImageUrl;
+        }
+        chatHistory.splice(idx, 1);
+        persistChatHistory();
+        renderChat(contentEl);
+      };
+    }
+    var msgTruncs = contentEl.querySelectorAll('[data-msg-truncate]');
+    for (var mt = 0; mt < msgTruncs.length; mt++) {
+      msgTruncs[mt].onclick = function () {
+        if (isProcessing) return;
+        var idx = parseInt(this.getAttribute('data-msg-truncate'), 10);
+        if (isNaN(idx) || idx < 0 || idx >= chatHistory.length) return;
+        var countAfter = chatHistory.slice(idx).filter(function (m) { return m && !m.hiddenInUI; }).length;
+        if (countAfter > 1 && !confirm(t('confirmTruncate', countAfter - 1))) return;
+        chatHistory = chatHistory.slice(0, idx);
+        doSend._nudgeCount = 0;
+        lastToolErrorSig = '';
+        consecutiveSameErrors = 0;
+        persistChatHistory();
+        renderChat(contentEl);
       };
     }
   }
@@ -6495,7 +7511,22 @@
   CSS_TEXT += '.bb-toast-title{font-size:12.5px;font-weight:600}.bb-toast-detail{font-size:11.5px;color:#a1a1aa;margin-top:2px}';
   CSS_TEXT += '.bb-log-row{padding:8px 10px;border-radius:8px;background:var(--bb-card);border-left:3px solid var(--bb-mut);font-size:12px;display:flex;flex-direction:column;gap:3px}';
   CSS_TEXT += '.bb-log-row.success{border-left-color:#22c55e}.bb-log-row.error{border-left-color:#ef4444}.bb-log-row.warn{border-left-color:#f59e0b}.bb-log-row.info{border-left-color:#3b82f6}';
-  CSS_TEXT += '.bb-plan-card,.bb-batch-card{margin-top:8px;padding:10px;border:1px dashed var(--bb-accent);border-radius:8px;background:var(--bb-win)}';
+  CSS_TEXT += '.bb-plan-card,.bb-batch-card{margin-top:8px;padding:12px 14px;border:1px solid var(--bb-accent);border-radius:12px;background:var(--bb-card);box-shadow:0 2px 10px rgba(0,0,0,.06)}';
+  CSS_TEXT += '.bb-plan-summary{font-size:12.5px;line-height:1.5;color:var(--bb-text);padding:6px 10px;border-left:3px solid var(--bb-accent);background:var(--bb-head);border-radius:6px;margin:6px 0 8px}';
+  CSS_TEXT += '.bb-plan-section{margin-top:8px;padding-top:8px;border-top:1px solid var(--bb-line)}';
+  CSS_TEXT += '.bb-plan-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--bb-mut);margin-bottom:5px}';
+  CSS_TEXT += '.bb-plan-phase{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--bb-accent-soft,rgba(217,56,58,.14));color:var(--bb-accent);margin-right:5px;text-transform:uppercase}';
+  CSS_TEXT += '.bb-plan-approved-badge{font-size:11.5px;font-weight:600;color:#22c55e;background:rgba(34,197,94,.12);padding:4px 10px;border-radius:999px}';
+  CSS_TEXT += '.bb-chat-row{position:relative}';
+  CSS_TEXT += '.bb-msg-actions{display:none;align-items:center;gap:2px;position:absolute;top:-8px;right:4px;background:var(--bb-card);border:1px solid var(--bb-line);border-radius:8px;padding:2px 4px;box-shadow:0 2px 8px rgba(0,0,0,.14);z-index:3}';
+  CSS_TEXT += '.bb-chat-row-user .bb-msg-actions{right:auto;left:-6px}';
+  CSS_TEXT += '.bb-chat-row:hover .bb-msg-actions{display:inline-flex}';
+  CSS_TEXT += '.bb-msg-act-btn{border:none;background:transparent;color:var(--bb-mut);cursor:pointer;font-size:11px;width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}';
+  CSS_TEXT += '.bb-msg-act-btn:hover{background:var(--bb-line);color:var(--bb-text)}.bb-msg-act-btn.danger:hover{background:rgba(239,68,68,.15);color:#ef4444}';
+  CSS_TEXT += '.bb-translated-hint{font-size:10.5px;color:var(--bb-mut);margin-top:4px;padding-top:4px;border-top:1px dashed var(--bb-line);font-style:italic;line-height:1.35}';
+  CSS_TEXT += '.bb-vision-pill{font-size:10.5px;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap}';
+  CSS_TEXT += '.bb-vision-pill.on{background:rgba(34,197,94,.14);color:#22c55e}';
+  CSS_TEXT += '.bb-vision-pill.off{background:rgba(148,163,184,.16);color:var(--bb-mut)}';
   CSS_TEXT += '.bb-snapshot-thumb{max-width:260px;max-height:180px;border-radius:8px;border:1px solid var(--bb-line);display:block;margin:6px auto}';
   CSS_TEXT += '.bb-key-toggle{position:absolute;right:8px;top:32px}';
   CSS_TEXT += '.bb-free-badge{font-size:10px;padding:1px 5px;border-radius:999px;background:rgba(34,197,94,.18);color:#22c55e;margin-left:4px}';
@@ -6871,10 +7902,107 @@
     }
   }
 
-  function chatRowHTML(m) {
-    if (m.hiddenInUI) return '';
+  function renderPlanDocumentHTML(planObj, msgIdx, isApproved) {
+    if (!planObj || !Array.isArray(planObj.steps) || !planObj.steps.length) return '';
+    var title = planObj.title || t('planCardTitle', planObj.steps.length);
+    var html = '<div class="bb-plan-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">' +
+      '  <div style="font-size:13px;color:var(--bb-accent);font-weight:700">📋 ' + escHtml(title) + '</div>' +
+      '  <span style="font-size:10.5px;color:var(--bb-mut);background:var(--bb-head);padding:2px 7px;border-radius:999px">' + planObj.steps.length + ' steps</span>' +
+      '</div>';
+
+    if (planObj.summary) {
+      html += '<div class="bb-plan-summary">' + escHtml(planObj.summary) + '</div>';
+    }
+    if (planObj.markdown) {
+      html += '<div class="bb-plan-section" style="font-size:12px">' + renderMarkdown(planObj.markdown) + '</div>';
+    }
+    if (Array.isArray(planObj.sprites) && planObj.sprites.length) {
+      html += '<div class="bb-plan-section"><div class="bb-plan-section-title">' + escHtml(t('planSprites')) + '</div>' +
+        '<table style="width:100%;font-size:11.5px;border-collapse:collapse"><tbody>' +
+        planObj.sprites.map(function (sp) {
+          var badge = sp.action ? ('<span class="bb-plan-phase">' + escHtml(sp.action) + '</span>') : '';
+          var cList = Array.isArray(sp.costumes) && sp.costumes.length ? (' <span style="color:var(--bb-mut)">[' + escHtml(sp.costumes.join(', ')) + ']</span>') : '';
+          return '<tr><td style="padding:3px 6px;border-bottom:1px solid var(--bb-line);font-weight:600;white-space:nowrap">' + badge + escHtml(sp.name || '') + '</td>' +
+            '<td style="padding:3px 6px;border-bottom:1px solid var(--bb-line)">' + escHtml(sp.role || '') + cList + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    var hasVars = Array.isArray(planObj.variables) && planObj.variables.length;
+    var hasLists = Array.isArray(planObj.lists) && planObj.lists.length;
+    if (hasVars || hasLists) {
+      var dataRows = [];
+      if (hasVars) {
+        planObj.variables.forEach(function (v) {
+          dataRows.push('<tr><td style="padding:3px 6px;border-bottom:1px solid var(--bb-line);font-family:monospace;font-size:11px">var <b>' + escHtml(v.name || '') + '</b></td>' +
+            '<td style="padding:3px 6px;border-bottom:1px solid var(--bb-line);color:var(--bb-mut)">' + escHtml(v.scope || '') + '</td>' +
+            '<td style="padding:3px 6px;border-bottom:1px solid var(--bb-line)">' + escHtml(v.initial !== undefined ? String(v.initial) : '0') + (v.purpose ? (' — ' + escHtml(v.purpose)) : '') + '</td></tr>');
+        });
+      }
+      if (hasLists) {
+        planObj.lists.forEach(function (l) {
+          dataRows.push('<tr><td style="padding:3px 6px;border-bottom:1px solid var(--bb-line);font-family:monospace;font-size:11px">list <b>' + escHtml(l.name || '') + '</b></td>' +
+            '<td style="padding:3px 6px;border-bottom:1px solid var(--bb-line);color:var(--bb-mut)">' + escHtml(l.scope || '') + '</td>' +
+            '<td style="padding:3px 6px;border-bottom:1px solid var(--bb-line)">' + escHtml(JSON.stringify(l.initial || [])) + (l.purpose ? (' — ' + escHtml(l.purpose)) : '') + '</td></tr>');
+        });
+      }
+      html += '<div class="bb-plan-section"><div class="bb-plan-section-title">' + escHtml(t('planData')) + '</div>' +
+        '<table style="width:100%;font-size:11.5px;border-collapse:collapse"><tbody>' + dataRows.join('') + '</tbody></table></div>';
+    }
+    if (Array.isArray(planObj.scripts) && planObj.scripts.length) {
+      html += '<div class="bb-plan-section"><div class="bb-plan-section-title">' + escHtml(t('planScripts')) + '</div>' +
+        planObj.scripts.map(function (sc) {
+          return '<div style="font-size:11.5px;margin:3px 0;line-height:1.45"><b>@' + escHtml(sc.sprite || '') + '</b> <code class="chat-inline-code">' + escHtml(sc.trigger || '') + '</code>: ' + escHtml(sc.logic || '') + '</div>';
+        }).join('') + '</div>';
+    }
+    var stepsRows = planObj.steps.map(function (s, i) {
+      var phaseBadge = s.phase ? ('<span class="bb-plan-phase">' + escHtml(s.phase) + '</span>') : '';
+      return '<tr><td style="padding:5px 6px;border-bottom:1px solid var(--bb-line);color:var(--bb-mut)">' + (i + 1) + '</td>' +
+        '<td style="padding:5px 6px;border-bottom:1px solid var(--bb-line);font-family:monospace;font-size:10.5px;color:var(--bb-accent);white-space:nowrap">' + escHtml(s.tool || '') + '</td>' +
+        '<td style="padding:5px 6px;border-bottom:1px solid var(--bb-line);font-size:12px;color:var(--bb-text)">' + phaseBadge + escHtml(s.description || '') + '</td></tr>';
+    }).join('');
+    html += '<div class="bb-plan-section"><div class="bb-plan-section-title">' + escHtml(t('planSteps')) + '</div>' +
+      '<table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr>' +
+      '<th style="text-align:left;padding:3px 6px">#</th>' +
+      '<th style="text-align:left;padding:3px 6px">' + escHtml(t('planColTool')) + '</th>' +
+      '<th style="text-align:left;padding:3px 6px">' + escHtml(t('planColDesc')) + '</th>' +
+      '</tr></thead><tbody>' + stepsRows + '</tbody></table></div>';
+
+    if (Array.isArray(planObj.verification) && planObj.verification.length) {
+      html += '<div class="bb-plan-section"><div class="bb-plan-section-title">' + escHtml(t('planVerify')) + '</div>' +
+        planObj.verification.map(function (v) {
+          return '<div style="font-size:11.5px;margin:2px 0">☐ ' + escHtml(String(v || '')) + '</div>';
+        }).join('') + '</div>';
+    }
+
+    if (isApproved) {
+      html += '<div style="display:flex;justify-content:flex-end;margin-top:10px"><span class="bb-plan-approved-badge">' + escHtml(t('planImplementedBadge')) + '</span></div>';
+    } else {
+      var encoded = escHtml(encodeURIComponent(JSON.stringify(planObj)));
+      html += '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">' +
+        '<button class="bb-btn bb-btn-secondary" data-plan-revise="1">' + escHtml(t('actionRevise')) + '</button>' +
+        '<button class="bb-btn" data-plan-approve="' + encoded + '" data-plan-msg-idx="' + escHtml(String(msgIdx)) + '">' + escHtml(t('planApproveBtn')) + '</button>' +
+        '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function buildMsgActionsHTML(idx) {
+    if (idx === undefined || idx === null || idx < 0) return '';
+    return '<div class="bb-msg-actions">' +
+      '<button class="bb-msg-act-btn" data-msg-copy="' + idx + '" title="' + escHtml(t('msgCopy')) + '">⧉</button>' +
+      '<button class="bb-msg-act-btn" data-msg-del="' + idx + '" title="' + escHtml(t('msgDelete')) + '">×</button>' +
+      '<button class="bb-msg-act-btn danger" data-msg-truncate="' + idx + '" title="' + escHtml(t('msgTruncate')) + '">✂</button>' +
+      '</div>';
+  }
+
+  function chatRowHTML(m, idx) {
+    if (!m || m.hiddenInUI) return '';
+    var actionsBar = (!m.isThinking && !m.streaming && !isProcessing) ? buildMsgActionsHTML(idx) : '';
     if (m.role === 'user') {
-      return '<div class="bb-chat-row bb-chat-row-user"><div class="bb-bubble bb-bubble-user">' + escHtml(m.content) + '</div></div>';
+      var enHtml = m.translatedEn
+        ? '<div class="bb-translated-hint"><b>' + escHtml(t('translatedEnBadge')) + ':</b> ' + escHtml(m.translatedEn) + '</div>'
+        : '';
+      return '<div class="bb-chat-row bb-chat-row-user">' + actionsBar + '<div class="bb-bubble bb-bubble-user">' + escHtml(m.content) + enHtml + '</div></div>';
     }
     if (m.isThinking) {
       var liveReasoningHtml = m.reasoning
@@ -6913,47 +8041,30 @@
         '<button class="bb-btn" data-action-exec="' + escHtml(encodeURIComponent(JSON.stringify(action))) + '">' + escHtml(t('actionAccept')) + '</button>' +
         '</div></div>';
     }
-    var planStepsToRender = null;
-    var planTitleToRender = '';
-    var planAction = allActions.find(function (a) { return a && a.type === 'present_plan' && a.args && Array.isArray(a.args.steps); });
-    if (planAction) {
-      planStepsToRender = planAction.args.steps;
-      planTitleToRender = planAction.args.title || '';
-    } else {
-      var planMatch = String(m.content || '').match(/<plan>([\s\S]*?)<\/plan>/);
-      if (planMatch) {
-        try {
-          var planJson = planMatch[1].replace(/\x60\x60\x60json/gi, '').replace(/\x60\x60\x60/g, '').trim();
-          var parsedPlan = JSON.parse(planJson);
-          if (Array.isArray(parsedPlan) && parsedPlan.length) planStepsToRender = parsedPlan;
-        } catch (e) {}
+    var planObjToRender = m.approvedPlanData || null;
+    if (!planObjToRender) {
+      var planAction = allActions.find(function (a) { return a && a.type === 'present_plan' && a.args && Array.isArray(a.args.steps); });
+      if (planAction) {
+        planObjToRender = planAction.args;
+      } else {
+        var planMatch = String(m.content || '').match(/<plan>([\s\S]*?)<\/plan>/);
+        if (planMatch) {
+          var parsedP = tryParseAndRepairJson(planMatch[1]);
+          if (parsedP.ok) {
+            if (Array.isArray(parsedP.value) && parsedP.value.length) planObjToRender = { title: '', steps: parsedP.value };
+            else if (parsedP.value && Array.isArray(parsedP.value.steps) && parsedP.value.steps.length) planObjToRender = parsedP.value;
+          }
+        }
       }
     }
-    var planHtml = '';
-    if (planStepsToRender && planStepsToRender.length) {
-      var stepsRows = planStepsToRender.map(function (s, i) {
-        return '<tr><td style="padding:5px 6px;border-bottom:1px solid var(--bb-line)">' + (i + 1) + '</td>' +
-          '<td style="padding:5px 6px;border-bottom:1px solid var(--bb-line);font-family:monospace;font-size:11px;color:var(--bb-accent)">' + escHtml(s.tool || '') + '</td>' +
-          '<td style="padding:5px 6px;border-bottom:1px solid var(--bb-line);font-size:12px;color:var(--bb-text)">' + escHtml(s.description || '') + '</td></tr>';
-      }).join('');
-      var planStepsEncoded = escHtml(encodeURIComponent(JSON.stringify(planStepsToRender)));
-      planHtml = '<div class="bb-plan-card">' +
-        '<div style="font-size:12.5px;color:var(--bb-accent);font-weight:600;margin-bottom:6px">📋 ' + escHtml(planTitleToRender || t('planCardTitle', planStepsToRender.length)) + '</div>' +
-        '<table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr>' +
-        '<th style="text-align:left;padding:4px 6px">#</th>' +
-        '<th style="text-align:left;padding:4px 6px">' + escHtml(t('planColTool')) + '</th>' +
-        '<th style="text-align:left;padding:4px 6px">' + escHtml(t('planColDesc')) + '</th>' +
-        '</tr></thead><tbody>' + stepsRows + '</tbody></table>' +
-        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">' +
-        '<button class="bb-btn bb-btn-secondary" data-plan-revise="1">' + escHtml(t('actionRevise')) + '</button>' +
-        '<button class="bb-btn" data-plan-approve="' + planStepsEncoded + '">' + escHtml(t('planApproveBtn')) + '</button>' +
-        '</div></div>';
-    }
+    var planHtml = planObjToRender ? renderPlanDocumentHTML(planObjToRender, idx, !!m.planApproved) : '';
 
     var visibleContent = String(m.content || '')
-      .replace(/<plan>[\s\S]*?<\/plan>/g, '')
-      .replace(/<decision>[\s\S]*?<\/decision>/g, '')
-      .replace(/<action>[\s\S]*?<\/action>/g, '')
+      .replace(/<plan>[\s\S]*?<\/plan>/gi, '')
+      .replace(/<decision>[\s\S]*?<\/decision>/gi, '')
+      .replace(/<action(?:\s+[^>]*)?>[\s\S]*?<\/action>/gi, '')
+      .replace(/<tool_call(?:\s+[^>]*)?>[\s\S]*?<\/tool_call>/gi, '')
+      .replace(/```(?:action|tool_call)\s*\n[\s\S]*?```/gi, '')
       .trim();
     var thumbnailHtml = '';
     if (m.snapshotDataUrl) {
@@ -6963,7 +8074,7 @@
       ? '<div style="margin-top:8px"><button class="bb-btn" data-continue-steps="1">' + escHtml(t('continueStepsBtn')) + '</button></div>'
       : '';
     var cursorHtml = m.streaming ? '<span class="bb-stream-cursor" aria-hidden="true"></span>' : '';
-    return '<div class="bb-chat-row"><img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot' + (m.streaming ? ' bb-streaming' : '') + '">' + reasoningHtml + renderMarkdown(visibleContent) + cursorHtml + continueHtml + planHtml + thumbnailHtml + actionHtml + '</div></div>';
+    return '<div class="bb-chat-row">' + actionsBar + '<img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot' + (m.streaming ? ' bb-streaming' : '') + '">' + reasoningHtml + renderMarkdown(visibleContent) + cursorHtml + continueHtml + planHtml + thumbnailHtml + actionHtml + '</div></div>';
   }
 
   function buildEmptyStateHTML() {
@@ -6982,7 +8093,9 @@
   function renderChatTab(content) {
     var chatHtml = chatHistory.length === 0
       ? buildEmptyStateHTML()
-      : chatHistory.map(chatRowHTML).join('');
+      : chatHistory.map(function (m, i) { return chatRowHTML(m, i); }).join('');
+    var curVis = getModelVisionCapability(currentProvider, getActiveModel(currentProvider));
+    var visPillHtml = '<span class="bb-vision-pill ' + (curVis.supported ? 'on' : 'off') + '" title="' + escHtml(curVis.supported ? t('visionSupported') : (curVis.source === 'unknown' ? t('visionUnknown') : t('visionUnsupported'))) + ' (' + escHtml(curVis.source) + ')">' + (curVis.supported ? '👁 Vision' : '📝 Text') + '</span>';
 
     var statusHtml = isProcessing
       ? '<div class="bb-status-indicator processing">' + ICONS.magic + ' ' + escHtml(t('aiThinking')) + '</div>'
@@ -7011,6 +8124,7 @@
       '        </div>' +
       '        <div style="display:flex;gap:6px;align-items:center">' +
       '          <span class="bb-model-badge" title="' + escHtml(t('modelBadgeTooltip')) + '">' + escHtml(getActiveModel(currentProvider)) + '</span>' +
+      '          ' + visPillHtml +
       '          <button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>' +
       '          <button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px;border-radius:999px;display:' + ((isProcessing || isAutonomousMode) ? 'none' : 'inline-flex') + '">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>' +
       '          <button class="bb-icon-btn" id="openContextBtn" title="Mở Context" style="display:' + (contextOpen ? 'none' : 'inline-flex') + '">◨</button>' +
@@ -7216,7 +8330,7 @@
       // In-place DOM update while streaming so user scroll/touch/wheel momentum is NEVER interrupted!
       if (isLiveStreaming && existingStreamEl) {
         var wrapper = document.createElement('div');
-        wrapper.innerHTML = chatRowHTML(lastMsg);
+        wrapper.innerHTML = chatRowHTML(lastMsg, lastIdx);
         var nextNode = wrapper.firstElementChild;
         if (nextNode) {
           nextNode.setAttribute('data-bb-stream-idx', String(lastIdx));
@@ -7251,7 +8365,7 @@
           chatAutoFollow = true;
         } else {
           box.innerHTML = chatHistory.map(function (m, i) {
-            var html = chatRowHTML(m);
+            var html = chatRowHTML(m, i);
             if (i === lastIdx && isLiveStreaming && html) {
               return html.replace(/^<div /, '<div data-bb-stream-idx="' + i + '" ');
             }
@@ -7533,11 +8647,18 @@
     var selectedModel = providerModels[prov.id] || (discoveredModels.length ? String(discoveredModels[0].id || discoveredModels[0]) : (models.length ? models[0] : ''));
     var modelHtml = discoveredModels.length
       ? discoveredModels.map(function (m) {
-          var isFree = m.isFree || m.is_free || String(m.id || m).indexOf(':free') !== -1;
-          var label = String(m.id || m) + (isFree ? ' ' + t('freeBadge') : '');
-          return '<option value="' + escHtml(String(m.id || m)) + '"' + (selectedModel === String(m.id || m) ? ' selected' : '') + '>' + escHtml(label) + '</option>';
+          var mid = String(m.id || m);
+          var isFree = m.isFree || m.is_free || mid.indexOf(':free') !== -1;
+          var visCap = getModelVisionCapability(prov.id, mid);
+          var visMark = visCap.supported ? '👁 ' : (visCap.source === 'server' || visCap.source === 'learned_failure' || visCap.source === 'heuristic' ? '📝 ' : '');
+          var label = visMark + mid + (isFree ? ' ' + t('freeBadge') : '');
+          return '<option value="' + escHtml(mid) + '"' + (selectedModel === mid ? ' selected' : '') + '>' + escHtml(label) + '</option>';
         }).join('')
       : '<option value="custom">Custom Model ID</option>';
+    var activeVisModelId = getActiveModel(prov.id);
+    var activeVisCap = getModelVisionCapability(prov.id, activeVisModelId);
+    var activeVisOv = providerVisionOverrides[modelCapKey(prov.id, activeVisModelId)] || 'auto';
+    var activeVisText = activeVisCap.supported ? t('visionSupported') : (activeVisCap.source === 'unknown' ? t('visionUnknown') : t('visionUnsupported'));
 
     var currentKey = getProviderKey(prov.id);
     var currentEp = providerEndpoints[prov.id] || '';
@@ -7583,6 +8704,17 @@
           '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customEndpoint', prov.name)) + '</label>' +
           '  <input id="endpointInput" type="text" value="' + escHtml(currentEp) + '" placeholder="' + escHtml(prov.endpoint || 'https://api.example.com/v1/chat/completions') + '"></div>') +
       '<div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--bb-card);border-radius:8px;border:1px solid var(--bb-line)">' +
+      (prov.id !== 'ondevice'
+        ? '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '    <label style="font-size:12.5px;font-weight:500">' + escHtml(t('visionLabel')) + ' <span style="font-size:11px;color:' + (activeVisCap.supported ? '#22c55e' : 'var(--bb-mut)') + '">(' + escHtml(activeVisText) + ' • ' + escHtml(activeVisCap.source) + ')</span></label>' +
+          '    <select id="visionOverrideSelect" style="width:auto;min-width:170px;padding:5px 8px;font-size:12px">' +
+          '      <option value="auto"' + (activeVisOv === 'auto' ? ' selected' : '') + '>' + escHtml(t('visionAuto')) + '</option>' +
+          '      <option value="on"' + (activeVisOv === 'on' ? ' selected' : '') + '>' + escHtml(t('visionOn')) + '</option>' +
+          '      <option value="off"' + (activeVisOv === 'off' ? ' selected' : '') + '>' + escHtml(t('visionOff')) + '</option>' +
+          '    </select>' +
+          '  </div>'
+        : '') +
+      '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoTranslateEnChk" type="checkbox" style="width:auto"' + (autoTranslateToEn ? ' checked' : '') + '> ' + escHtml(t('autoTranslateEnLabel')) + '</label>' +
       '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoConfirmChk" type="checkbox" style="width:auto"' + (autoConfirmActions ? ' checked' : '') + '> ' + escHtml(t('autoConfirmActions')) + '</label>' +
       '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoMinChk" type="checkbox" style="width:auto"' + (autoMinimizeOnRun ? ' checked' : '') + '> ' + escHtml(t('autoMinimizeLabel')) + '</label>' +
       '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="effectsChk" type="checkbox" style="width:auto"' + (enableHighlightEffects ? ' checked' : '') + '> ' + escHtml(t('highlightEffectsLabel')) + '</label>' +
@@ -7682,7 +8814,9 @@
         sel.innerHTML = filtered.map(function (m) {
           var mid = String(m.id || m);
           var isFree = m.isFree || m.is_free || mid.indexOf(':free') !== -1;
-          var label = mid + (isFree ? ' ' + t('freeBadge') : '');
+          var visCap = getModelVisionCapability(prov.id, mid);
+          var visMark = visCap.supported ? '👁 ' : (visCap.source === 'server' || visCap.source === 'learned_failure' || visCap.source === 'heuristic' ? '📝 ' : '');
+          var label = visMark + mid + (isFree ? ' ' + t('freeBadge') : '');
           return '<option value="' + escHtml(mid) + '"' + (curVal === mid ? ' selected' : '') + '>' + escHtml(label) + '</option>';
         }).join('');
       };
@@ -7692,6 +8826,7 @@
       providerModels[currentProvider] = val;
       safeSet('beabea_provider_models', JSON.stringify(providerModels));
       currentModel = val;
+      renderWindowContent();
     };
     content.querySelector('#maxAutoStepsInput').onchange = function (e) {
       var v = parseInt(e.target.value, 10);
@@ -7709,6 +8844,7 @@
       cmInp.onchange = function (e) {
         providerCustomModels[prov.id] = e.target.value.trim();
         safeSet('beabea_custom_models', JSON.stringify(providerCustomModels));
+        renderWindowContent();
       };
     }
     var kiloSettingsLoginBtn = content.querySelector('#kiloSettingsLoginBtn');
@@ -7798,6 +8934,20 @@
           btn.disabled = false;
           renderWindowContent();
         });
+      };
+    }
+    var visSel = content.querySelector('#visionOverrideSelect');
+    if (visSel) {
+      visSel.onchange = function (e) {
+        setModelVisionOverride(prov.id, getActiveModel(prov.id), e.target.value);
+        renderWindowContent();
+      };
+    }
+    var trChk = content.querySelector('#autoTranslateEnChk');
+    if (trChk) {
+      trChk.onchange = function (e) {
+        autoTranslateToEn = e.target.checked;
+        safeSet('beabea_auto_translate_en', String(autoTranslateToEn));
       };
     }
     content.querySelector('#autoConfirmChk').onchange = function (e) { autoConfirmActions = e.target.checked; safeSet('beabea_auto_confirm', String(autoConfirmActions)); };
