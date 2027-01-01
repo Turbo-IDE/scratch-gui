@@ -580,7 +580,7 @@ export default [
             />
         ),
         extensionId: 'beabeaCodingAgent',
-        extensionURL: `${process.env.ROOT || '/'}static/turboshare-extensions/BeaBeaCodingAgent.js`,
+        extensionURL: `${process.env.ROOT || '/'}static/turboshare-extensions/BeaBeaCodingAgent/BeaBeaCodingAgent.js`,
         iconURL: beabeaBannerIcon,
         description: (
             <FormattedMessage
