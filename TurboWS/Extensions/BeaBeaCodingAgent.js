@@ -9,10 +9,6 @@
   if (!Scratch.extensions.unsandboxed) {
     throw new Error('BeaBea Coding Agent must run as an unsandboxed extension');
   }
-
-  // ==========================================
-  // 1. RESOURCES & ICONS
-  // ==========================================
   var BEABEA_AVATAR = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5B9P3rcBo5LyTwTxJfq3G3gVy91qOqRr2dfINIllAxthS4AC8SsE34KxQ3npTNIttovPrutsTRbjyeOhyphenhyphendBJSO50FTuHLdbIbHvjjPQlanAU2gBCR-Ba5Yxgoky3tyFhQJekwj_s-Niua6Ufsw_pPM_xky2VqBGv3JAqYX14cNtiXmJSdq4v8s9cIcng/w212-h240-rw/image.svg';
   var EXT_ICON_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfPoFS0pjiggBvrXANMEnet5Vd3B1zdJPILcTmn9ggsc6pJoaxl_lpecbcpLmSLkDCxBq66FXCCx6kHkve7Ce8JesizXL0Nc7MagmkaS01N88tWoICEhd0N9YaTqFDYiiaqXRY3cb-ksMG6xXYw92pbFw-3uuSMU43tbsU8KeySwqG83kKW3xgEicNxb0/s1600-rw/image.png';
 
@@ -47,10 +43,6 @@
     auto: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>',
     multiSelect: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>'
   };
-
-  // ==========================================
-  // 2. LOCALIZATION (VI / EN)
-  // ==========================================
   var TRANSLATIONS = {
     vi: {
       title: 'BeaBea Coding Agent',
@@ -480,10 +472,6 @@
     if (a2 !== undefined) str = String(str).split('$2').join(String(a2));
     return str;
   }
-
-  // ==========================================
-  // 3. STATE & PERSISTENT LOGS
-  // ==========================================
   var chatHistory = [];
   var actionHistory = [];
   var agentLogs = [];
@@ -722,15 +710,11 @@
   try { providerApiKeys = JSON.parse(safeGet('beabea_api_keys', '{}')) || {}; } catch (e) { providerApiKeys = {}; }
   try { providerEndpoints = JSON.parse(safeGet('beabea_endpoints', '{}')) || {}; } catch (e) { providerEndpoints = {}; }
   try { providerCustomModels = JSON.parse(safeGet('beabea_custom_models', '{}')) || {}; } catch (e) { providerCustomModels = {}; }
-
-  // Migrate legacy single key/endpoint if present
   var legacyKey = safeGet('beabea_api_key', '');
   if (legacyKey && currentProvider !== 'pollinations' && !providerApiKeys[currentProvider]) {
     providerApiKeys[currentProvider] = legacyKey;
   }
   var customProviderName = safeGet('beabea_custom_provider_name', 'My Custom AI');
-
-  // M2 state (Batch A)
   var MAX_CHECKPOINTS = 15;
   var MAX_CHECKPOINT_BYTES = 150 * 1024 * 1024;
   var providerModels = {};
@@ -803,7 +787,6 @@
         providerDiscoveredModels[pid] = { models: models, fetchedAt: Date.now(), error: null };
         persistDiscoveredModels();
         if (!providerModels[pid] || !seen[providerModels[pid]]) {
-          // Keep current model if still valid, otherwise preserve user's custom or default to first server model
           if (!providerModels[pid]) {
             providerModels[pid] = models[0].id;
             safeSet('beabea_provider_models', JSON.stringify(providerModels));
@@ -840,7 +823,6 @@
   var kiloOAuthPromptDismissed = false;
 
   function hasAnyConfiguredProvider() {
-    // Local / browser-only providers explicitly selected count as ready
     if (currentProvider === 'ondevice' || currentProvider === 'lmstudio' || currentProvider === 'pollinations') {
       return true;
     }
@@ -1401,8 +1383,6 @@
     if (pm) return pm;
     return (PROVIDERS[pid] && PROVIDERS[pid].models[0]) || 'openai';
   }
-
-  // Migrate legacy single model if providerModels is empty
   try {
     if (Object.keys(providerModels).length === 0) {
       var legacyModel = safeGet('beabea_model', '');
@@ -1412,8 +1392,6 @@
       }
     }
   } catch (e) {}
-
-  // Start capturing runtime errors immediately (console.error, window error, unhandledrejection)
   startRuntimeErrorCapture();
 
   function providerIsStreamable(pid) {
@@ -1474,8 +1452,6 @@
           }
           var rChunk = '';
           if (delta) {
-            // Take ONLY ONE reasoning field per SSE event (Kilo/OpenRouter send BOTH
-            // delta.reasoning and delta.reasoning_content with identical text).
             if (typeof delta.reasoning_content === 'string' && delta.reasoning_content) {
               rChunk = delta.reasoning_content;
             } else if (typeof delta.reasoning === 'string' && delta.reasoning) {
@@ -1589,10 +1565,6 @@
   function clearRuntimeErrors() {
     runtimeErrors = [];
   }
-
-  // ==========================================
-  // 3b. ON-DEVICE AI (CHROME / EDGE PROMPT API)
-  // ==========================================
   var onDeviceStatus = { supported: false, apiType: null, availability: 'unknown', detail: '' };
 
   function detectOnDeviceAPI() {
@@ -1641,8 +1613,6 @@
       return onDeviceStatus;
     });
   }
-
-  // Initial background check
   refreshOnDeviceStatus();
   var autoConfirmActions = safeGet('beabea_auto_confirm', 'true') === 'true';
   var autoMinimizeOnRun = safeGet('beabea_auto_minimize', 'false') === 'true';
@@ -1687,11 +1657,9 @@
     if (pid === 'ondevice') return false;
     var m = String(modelId || '').toLowerCase();
     if (!m) return null;
-    // Clearly text-only / router models — do NOT assume vision
     if (/(^|\/|:|-)(kilo-auto|deepseek-chat|deepseek-reasoner|deepseek-r1|deepseek-v\d|qwen.*coder|codestral|devstral|starcoder|llama-3\.[0123]|mixtral|mistral-small|mistral-large|o1-mini|o3-mini|command-r|phi-|gemma-2|yi-coder|nemotron|gpt-3\.5|openai-fast|reasoning)/.test(m)) {
       return false;
     }
-    // Well-known multimodal / vision model families
     if (/(vision|multimodal|\bvl\b|-vl\b|pixtral|llava|moondream|gpt-4o|gpt-4\.1|gpt-4\.5|gpt-5|claude-3|claude-4|claude-sonnet|claude-opus|claude-haiku|gemini-|gemma-3|llama-4|grok-2-vision|grok-3|grok-4|qwen.*vl|omni|internvl|minicpm-v|sonar)/.test(m)) {
       return true;
     }
@@ -1717,7 +1685,6 @@
         serverMeta = found.vision;
       }
     }
-    // If model previously failed specifically on image input, respect learned failure
     if (visionFailedModels[key]) {
       return { supported: false, source: 'learned_failure', override: 'auto' };
     }
@@ -1727,7 +1694,6 @@
     var guessed = guessVisionFromModelId(pid, modelId);
     if (guessed === true) return { supported: true, source: 'heuristic', override: 'auto' };
     if (guessed === false) return { supported: false, source: 'heuristic', override: 'auto' };
-    // Safe default for unknown models: text-only until server confirms or user enables
     return { supported: false, source: 'unknown', override: 'auto' };
   }
 
@@ -1786,29 +1752,24 @@
   function needsEnglishTranslation(text) {
     var s = String(text || '').trim();
     if (s.length < 4) return false;
-    // Skip short control words / confirmations
     if (/^(ok|okay|yes|no|continue|next|done|stop|go|hi|hello|hey|tiếp|tiếp tục|có|không|được|xong|làm đi|triển khai|bắt đầu|thử lại|retry)[\s!?.]*$/i.test(s)) {
       return false;
     }
-    // Check Vietnamese diacritics or any non-ASCII script (CJK, Cyrillic, Arabic, Thai, Korean, etc.)
     return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ\u0400-\u04FF\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(s);
   }
   var savedMaxAutoSteps = parseInt(safeGet('beabea_max_auto_steps', '30'), 10);
   var maxAutoSteps = isNaN(savedMaxAutoSteps) || savedMaxAutoSteps < 1 || savedMaxAutoSteps > 50 ? 30 : savedMaxAutoSteps;
 
   var currentMode = safeGet('beabea_mode', 'code'); // 'code' | 'ask' | 'debug' | 'plan'
-  // Initialize multi-task sessions (migrates legacy single chatHistory automatically)
   initSessions();
   var currentStatusText = '';
 
-  // Autocomplete state
   var mentionDropdown = null;
   var mentionActive = false;
   var mentionFilter = '';
   var mentionIndex = -1;
   var mentionSprites = [];
 
-  // Autonomous state
   var currentTask = null;
   var isAutonomousMode = false;
   var autoStepCount = 0;
@@ -1823,10 +1784,6 @@
     'Patching': { id: 'patching', name: 'Patching', desc: 'Inject JavaScript into compiled projects', capabilities: ['runtime patching'] },
     'TurboWarp Blocks': { id: 'tw', name: 'TurboWarp Blocks', desc: 'Extra blocks for TurboWarp', capabilities: ['custom blocks', 'performance'] }
   };
-
-  // ==========================================
-  // 4. MARKDOWN & PARSING
-  // ==========================================
   function escHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;')
@@ -1906,7 +1863,6 @@
             var errMsg = typeof obj.error === 'string' ? obj.error : (obj.error.message || JSON.stringify(obj.error));
             throw new Error(errMsg);
           }
-          // Anthropic Messages API format
           if (obj.type === 'message' && Array.isArray(obj.content)) {
             var anthText = '';
             var anthReason = '';
@@ -1916,7 +1872,6 @@
             });
             return { content: anthText, reasoning: anthReason };
           }
-          // OpenAI Chat Completions format
           if (Array.isArray(obj.choices) && obj.choices[0] && obj.choices[0].message) obj = obj.choices[0].message;
           var content = typeof obj.content === 'string' ? obj.content : (typeof obj.text === 'string' ? obj.text : '');
           var reasoning = typeof obj.reasoning === 'string' ? obj.reasoning : (typeof obj.reasoning_content === 'string' ? obj.reasoning_content : '');
@@ -2033,10 +1988,7 @@
 
   function sanitizeJsonText(raw) {
     var s = String(raw || '').replace(/^\uFEFF/, '').trim();
-    // Strip markdown code fence wrapper if present
     s = s.replace(/^```(?:json|action|tool_call)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    // State machine: escape literal newlines/tabs/control chars inside strings,
-    // strip // comments and trailing commas outside strings.
     var out = '';
     var inStr = false;
     var esc = false;
@@ -2065,7 +2017,6 @@
         if (code < 0x20) { out += ' '; continue; }
         out += ch;
       } else {
-        // Strip // line comments outside strings
         if (ch === '/' && s.charAt(i + 1) === '/') {
           while (i < s.length && s.charAt(i) !== '\n') i++;
           out += '\n';
@@ -2076,7 +2027,6 @@
           out += ch;
           continue;
         }
-        // Remove trailing comma before } or ]
         if (ch === ',') {
           var look = i + 1;
           while (look < s.length && /\s/.test(s.charAt(look))) look++;
@@ -2093,7 +2043,6 @@
     var trimmed = String(rawInner || '').replace(/^\uFEFF/, '').trim();
     if (!trimmed) return { ok: false, error: 'Empty action body' };
     var stripped = trimmed.replace(/^```(?:json|action|tool_call)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    // 1. Strict parse
     try {
       var strictVal = JSON.parse(stripped);
       if (typeof strictVal === 'string') {
@@ -2101,12 +2050,10 @@
       }
       return { ok: true, value: strictVal, repaired: false };
     } catch (firstErr) {
-      // 2. Sanitized parse (escapes raw newlines/tabs in strings, strips trailing commas & comments)
       var fixed = sanitizeJsonText(stripped);
       try {
         return { ok: true, value: JSON.parse(fixed), repaired: true };
       } catch (secondErr) {
-        // 3. Extract outermost {...} or [...] slice and retry
         var firstBrace = fixed.indexOf('{');
         var lastBrace = fixed.lastIndexOf('}');
         if (firstBrace !== -1 && lastBrace > firstBrace) {
@@ -2154,7 +2101,6 @@
     } else if (rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)) {
       argsObj = Object.assign({}, rawArgs);
     } else {
-      // Support flat style: {"type":"set_variable","sprite_name":"Player","name":"vy","value":0}
       argsObj = {};
       Object.keys(obj).forEach(function (k) {
         if (k === 'type' || k === 'tool' || k === 'name' || k === 'action' || k === 'args' || k === 'arguments' || k === 'params' || k === 'parameters' || k === 'input') return;
@@ -2162,8 +2108,6 @@
       });
     }
 
-    // Special case: if model wrote {"type":"set_variable","name":"score","value":0} without args wrapper,
-    // preserve `name` when type came from `type`/`tool` (not from `name`).
     if (rawArgs === undefined && obj.type && obj.name !== undefined && argsObj.name === undefined) {
       argsObj.name = obj.name;
     }
@@ -2183,17 +2127,13 @@
     var rawBlocks = [];
     var match;
 
-    // 1. <action>...</action>
     var reAction = /<action(?:\s+[^>]*)?>([\s\S]*?)<\/action>/gi;
     while ((match = reAction.exec(src))) rawBlocks.push({ raw: match[1], label: 'action', index: match.index });
-    // 2. <tool_call>...</tool_call>
     var reTool = /<tool_call(?:\s+[^>]*)?>([\s\S]*?)<\/tool_call>/gi;
     while ((match = reTool.exec(src))) rawBlocks.push({ raw: match[1], label: 'tool_call', index: match.index });
-    // 3. ```action ... ``` or ```tool_call ... ```
     var reFence = /```(?:action|tool_call)\s*\n([\s\S]*?)```/gi;
     while ((match = reFence.exec(src))) rawBlocks.push({ raw: match[1], label: 'fence', index: match.index });
 
-    // Sort by appearance order in the model reply
     rawBlocks.sort(function (a, b) { return a.index - b.index; });
 
     rawBlocks.forEach(function (blk, i) {
@@ -2224,7 +2164,6 @@
       }
     });
 
-    // Detect unclosed <action> or <tool_call> tags (truncated output)
     var openAction = (src.match(/<action(?:\s+[^>]*)?>/gi) || []).length;
     var closeAction = (src.match(/<\/action>/gi) || []).length;
     if (openAction > closeAction) {
@@ -2246,10 +2185,6 @@
     var acts = extractActions(content);
     return acts.length ? acts[0] : null;
   }
-
-  // ==========================================
-  // 5. VISUAL EFFECTS & FLOATING TOASTS
-  // ==========================================
   var toastContainer = null;
   function ensureToastContainer() {
     if (toastContainer && document.body.contains(toastContainer)) return toastContainer;
@@ -2322,10 +2257,6 @@
     document.body.appendChild(ring);
     setTimeout(function () { ring.remove(); }, 2200);
   }
-
-  // ==========================================
-  // 6. SYSTEM PROMPT BUILDER
-  // ==========================================
   function buildSystemPrompt() {
     var lang = getLocale() === 'vi' ? 'Vietnamese' : 'English';
     var extList = Object.values(KNOWN_EXTENSIONS).map(function (e) {
@@ -2486,10 +2417,6 @@
       '  * `E_NOT_FOUND`: inspect via `list_sprites`, `get_sprite_scripts`, or `list_costumes` to obtain exact names/IDs.\n\n' +
       'KNOWN EXTENSIONS:\n' + extList;
   }
-
-  // ==========================================
-  // 7. SPRITE CONTEXT EXTRACTION (REAL BLOCKS)
-  // ==========================================
   function getTargetByName(spriteName) {
     if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) return null;
     var targets = Scratch.vm.runtime.targets;
@@ -2548,7 +2475,6 @@
     return out.join(' -> ');
   }
 
-  // Standardized error helper + sprite revision hashing (Gandi CLI sync/check style)
   function makeAgentError(code, message, hint, extra) {
     var out = { error: String(message || code), code: code };
     if (hint) out.hint = hint;
@@ -2850,10 +2776,6 @@
     });
     return names;
   }
-
-  // ==========================================
-  // 8. MENTION AUTOCOMPLETE & MULTI-SELECT
-  // ==========================================
   function getMentionSprites(filter) {
     var sprites = getAllSpritesData();
     if (filter) {
@@ -3060,10 +2982,6 @@
       setTimeout(hideMentionDropdown, 150);
     });
   }
-
-  // ==========================================
-  // 9. AGENT ACTIONS (FULL CODE & COSTUME PERMISSIONS)
-  // ==========================================
   function resolveTarget(args) {
     var spriteName = (args && args.sprite_name) || selectedSpriteName;
     if (!spriteName && Scratch.vm && Scratch.vm.editingTarget) {
@@ -3429,7 +3347,6 @@
         });
       }
 
-      // Focus target sprite so user can watch and domToWorkspace targets the right sprite
       if (Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.id !== res.target.id) {
         Scratch.vm.setEditingTarget(res.target.id);
       }
@@ -3443,7 +3360,6 @@
           var wrapped = '<xml xmlns="http://www.w3.org/1999/xhtml">' + inner + '</xml>';
           var dom = sb.Xml.textToDom(wrapped);
 
-          // Auto-position top-level blocks so they don't stack on top of each other
           var existingCount = Object.keys(res.target.blocks && res.target.blocks._blocks || {}).length;
           var baseX = args.x !== undefined ? Number(args.x) : (40 + (existingCount % 3) * 40);
           var baseY = args.y !== undefined ? Number(args.y) : (40 + Math.floor(existingCount / 3) * 120);
@@ -3456,7 +3372,6 @@
           }
 
           var newIds = sb.Xml.domToWorkspace(dom, ws) || [];
-          // Let Blockly finish syncing BLOCK_CREATE events to VM before emitting workspace update
           setTimeout(function () {
             try {
               if (res.target && res.target.blocks && typeof res.target.blocks.resetCache === 'function') {
@@ -3831,7 +3746,6 @@
             } catch (e) { resolve({ error: 'Snapshot callback failed: ' + e.message }); }
           });
         } else if (canvas) {
-          // renderer.requestSnapshot unavailable; let timeout handle toDataURL
         } else {
           clearTimeout(timeoutId);
           resolved = true;
@@ -3903,7 +3817,6 @@
           done = true;
           if (timer) clearTimeout(timer);
           if (rafId) clearTimeout(rafId);
-          // Release any keys left down
           inputQueue.forEach(function (ev) {
             if (ev && ev.type === 'key_down' && ev.key) {
               try { vm.postIOData('keyboard', { key: String(ev.key), isDown: false }); } catch (e) {}
@@ -4118,10 +4031,6 @@
       logs: list.slice(-limit)
     };
   };
-
-  // ==========================================
-  // SCRATCH DSL -> SCRATCH 3.0 XML COMPILER
-  // ==========================================
   function dslEscXml(s) {
     return String(s === undefined || s === null ? '' : s)
       .replace(/&/g, '&amp;')
@@ -4232,15 +4141,12 @@
         var startIdx = i - op.length + 1;
         if (startIdx < 0) continue;
         if (s.slice(startIdx, i + 1) === op) {
-          // Guard unary minus / unary plus (e.g., "-5", "10 * -2", "5 + -3", "x - -5")
           if ((op === '-' || op === '+') && startIdx >= 0) {
             var prevCh = dslPrevNonSpaceChar(s, startIdx);
             if (!prevCh || /[+\-*\/%=(,<>&|]/.test(prevCh)) continue;
           }
-          // Guard partial match on multi-char comparison ops (>=, <=, !=, ==)
           if (op === '=' && (s.charAt(startIdx - 1) === '=' || s.charAt(startIdx - 1) === '!' || s.charAt(startIdx - 1) === '<' || s.charAt(startIdx - 1) === '>')) continue;
           if ((op === '<' || op === '>') && s.charAt(i + 1) === '=') continue;
-          // Ensure word ops like 'and'/'or'/'mod' have word boundaries
           if (/^[a-z]+$/i.test(op)) {
             var before = s.charAt(startIdx - 1);
             var after = s.charAt(i + 1);
@@ -4282,7 +4188,6 @@
     if (dslIsQuoted(e)) return '<shadow type="text"><field name="TEXT">' + dslEscXml(dslUnquote(e)) + '</field></shadow>';
     if (/^-?\d+(?:\.\d+)?$/.test(e)) return '<shadow type="math_number"><field name="NUM">' + e + '</field></shadow>';
 
-    // Split binary arithmetic FIRST so "random 1 to 5 + random 1 to 5" parses correctly!
     var addSub = dslSplitBinaryOp(e, ['+', '-']);
     if (addSub) {
       var opAdd = addSub.op === '+' ? 'operator_add' : 'operator_subtract';
@@ -4324,7 +4229,6 @@
     if (/^mouse\s*x$/i.test(e)) return '<block type="sensing_mousex"></block>';
     if (/^mouse\s*y$/i.test(e)) return '<block type="sensing_mousey"></block>';
 
-    // Fix Bug #8: in text contexts (say/think), only treat bare identifier as variable if it exists!
     if (dslFindVarId(e, target, false)) {
       return '<block type="data_variable">' + dslVarField(e, target, false) + '</block>';
     }
@@ -4361,7 +4265,6 @@
     }
     if (/^mouse\s*down$/i.test(e)) return '<block type="sensing_mousedown"></block>';
 
-    // Fix Bug #2: support >=, <=, != via standard Scratch 3.0 not(<), not(>), not(=)
     var cmp = dslSplitBinaryOp(e, ['>=', '<=', '!=', '==', '=', '<', '>']);
     if (cmp) {
       var leftXml = dslTextOrExpr(cmp.left, target);
@@ -4382,7 +4285,6 @@
   }
 
   function dslStripLineComment(rawLine) {
-    // Fix Bug #4: respect quoted strings so "https://..." is never truncated!
     var q = null;
     for (var i = 0; i < rawLine.length; i++) {
       var ch = rawLine.charAt(i);
@@ -4444,7 +4346,6 @@
 
   function dslChainBlocks(blocksXml, errors) {
     if (!blocksXml.length) return '';
-    // Fix Bug #3: never attach <next> after a cap block!
     var trimmed = [];
     for (var k = 0; k < blocksXml.length; k++) {
       trimmed.push(blocksXml[k]);
@@ -4502,7 +4403,6 @@
         return { open: '<block type="event_whenkeypressed"' + posAttrs + '><field name="KEY_OPTION">' + dslEscXml(dslUnquote(m[1])) + '</field></block>' };
       }
       if ((m = t.match(/^when\s+(?:receive|broadcast)\s+("[^"]*"|'[^']*'|\S+)$/i))) {
-        // Fix Bug #7: auto-resolve broadcast ID when present on Stage
         return { open: '<block type="event_whenbroadcastreceived"' + posAttrs + '>' + dslBroadcastField(dslUnquote(m[1])) + '</block>' };
       }
       errors.push('Line ' + lineNum + ': Unrecognized event/block header: "' + t + '"');
@@ -4516,7 +4416,6 @@
       if (!condXml) {
         errors.push('Invalid condition in if statement: "' + condExpr + '"');
       }
-      // Fix Bug #5: support else if <cond> { ... } recursively
       if (pos < tokens.length) {
         var nextTok = tokens[pos].text;
         var elseIfMatch = nextTok.match(/^else\s+if\s+(.+?)\s*\{\s*$/i);
@@ -4589,7 +4488,6 @@
         var opt = m[1].toLowerCase().replace(/\s+/g, ' ');
         if (opt === 'other scripts') opt = 'other scripts in sprite';
         var hasNext = (opt === 'other scripts in sprite') ? 'true' : 'false';
-        // Fix Bug #3: include Scratch 3.0 mutation hasnext attribute on control_stop
         return '<block type="control_stop"><mutation hasnext="' + hasNext + '"></mutation><field name="STOP_OPTION">' + dslEscXml(opt) + '</field></block>';
       }
       if (/^create\s+clone$/i.test(t)) {
@@ -4614,12 +4512,9 @@
           return '<block type="motion_glidesecstoxy"><value name="SECS">' + dslNumOrExpr(m[1], target) + '</value><value name="X">' + dslNumOrExpr(gxy[1].trim(), target) + '</value><value name="Y">' + dslNumOrExpr(gxy[2].trim(), target) + '</value></block>';
         }
       }
-      // Flexible "go to x, y" parser for weaker models:
-      // Supports: go to 0, 0 | go to (0, 0) | go to x: 0, y: 0 | go to x: 0 y: 0 | go to 0 0 | gotoxy 0 0
       if ((m = t.match(/^(?:go\s*to\s*(?:xy)?|gotoxy)\s+(.+)$/i))) {
         var gtRaw = m[1].trim();
         var gtUnwrapped = gtRaw.replace(/^\(\s*([\s\S]*?)\s*\)$/, '$1').trim();
-        // Check named targets first: random position / mouse-pointer / SpriteName
         var gtNamed = gtUnwrapped.match(/^(?:"([^"]*)"|'([^']*)'|(mouse[- ]pointer|mouse|random[- ]position|random))$/i);
         if (gtNamed) {
           var gtVal = (gtNamed[1] || gtNamed[2] || gtNamed[3] || '').trim();
@@ -4627,7 +4522,6 @@
           else if (/^random/i.test(gtVal)) gtVal = '_random_';
           return '<block type="motion_goto"><value name="TO"><shadow type="motion_goto_menu"><field name="TO">' + dslEscXml(gtVal) + '</field></shadow></value></block>';
         }
-        // Check coordinate forms
         var xyMatch = gtUnwrapped.match(/^x\s*[:=]?\s*(.+?)\s*(?:,\s*|\s+)y\s*[:=]?\s*(.+)$/i) ||
                       gtUnwrapped.match(/^(.+?)\s*,\s*(.+)$/) ||
                       gtUnwrapped.match(/^(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)$/);
@@ -4636,7 +4530,6 @@
           var yExpr = xyMatch[2].trim().replace(/^y\s*[:=]\s*/i, '');
           return '<block type="motion_gotoxy"><value name="X">' + dslNumOrExpr(xExpr, target) + '</value><value name="Y">' + dslNumOrExpr(yExpr, target) + '</value></block>';
         }
-        // Fallback single-token sprite name (e.g. go to Bear)
         if (/^\S+$/.test(gtUnwrapped)) {
           return '<block type="motion_goto"><value name="TO"><shadow type="motion_goto_menu"><field name="TO">' + dslEscXml(dslUnquote(gtUnwrapped)) + '</field></shadow></value></block>';
         }
@@ -4656,7 +4549,6 @@
       if ((m = t.match(/^change\s+y\s+by\s+(.+)$/i))) {
         return '<block type="motion_changeyby"><value name="DY">' + dslNumOrExpr(m[1], target) + '</value></block>';
       }
-      // Fix Bug #6: support "set x = 10", "set x to 10", "set x 10" cleanly without leaving "= "
       if ((m = t.match(/^set\s+x\s+(?:to\s+|=\s*)?(.+)$/i))) {
         return '<block type="motion_setx"><value name="X">' + dslNumOrExpr(m[1], target) + '</value></block>';
       }
@@ -4708,7 +4600,6 @@
       if ((m = t.match(/^go\s+(forward|backward)\s+(.+?)\s+layers?$/i))) {
         return '<block type="looks_goforwardbackwardlayers"><field name="FORWARD_BACKWARD">' + m[1].toLowerCase() + '</field><value name="NUM">' + dslNumOrExpr(m[2], target) + '</value></block>';
       }
-      // Sound statements
       if ((m = t.match(/^play\s+sound\s+("[^"]*"|'[^']*'|\S+)\s+until\s+done$/i))) {
         return '<block type="sound_playuntildone"><value name="SOUND_MENU"><shadow type="sound_sounds_menu"><field name="SOUND_MENU">' + dslEscXml(dslUnquote(m[1])) + '</field></shadow></value></block>';
       }
@@ -4722,7 +4613,6 @@
       if ((m = t.match(/^change\s+volume\s+by\s+(.+)$/i))) {
         return '<block type="sound_changevolumeby"><value name="VOLUME">' + dslNumOrExpr(m[1], target) + '</value></block>';
       }
-      // Pen statements
       if (/^pen\s+down$/i.test(t)) return '<block type="pen_penDown"></block>';
       if (/^pen\s+up$/i.test(t)) return '<block type="pen_penUp"></block>';
       if (/^(?:erase\s+all|clear\s+pen)$/i.test(t)) return '<block type="pen_clear"></block>';
@@ -4736,12 +4626,10 @@
       if ((m = t.match(/^change\s+pen\s+size\s+by\s+(.+)$/i))) {
         return '<block type="pen_changePenSizeBy"><value name="SIZE">' + dslNumOrExpr(m[1], target) + '</value></block>';
       }
-      // Sensing statements
       if ((m = t.match(/^ask\s+(.+?)(?:\s+and\s+wait)?$/i))) {
         return '<block type="sensing_askandwait"><value name="QUESTION">' + dslTextOrExpr(m[1], target) + '</value></block>';
       }
       if (/^reset\s+timer$/i.test(t)) return '<block type="sensing_resettimer"></block>';
-      // Extended List statements
       if ((m = t.match(/^insert\s+(.+?)\s+at\s+(.+?)\s+of\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
         return '<block type="data_insertatlist">' + dslVarField(dslUnquote(m[3]), target, true) + '<value name="ITEM">' + dslTextOrExpr(m[1], target) + '</value><value name="INDEX">' + dslNumOrExpr(m[2], target) + '</value></block>';
       }
@@ -4754,7 +4642,6 @@
       if ((m = t.match(/^hide\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
         return '<block type="data_hidelist">' + dslVarField(dslUnquote(m[1]), target, true) + '</block>';
       }
-      // List statements
       if ((m = t.match(/^add\s+(.+?)\s+to\s+list\s+("[^"]*"|'[^']*'|\S+)$/i))) {
         return '<block type="data_addtolist">' + dslVarField(dslUnquote(m[2]), target, true) + '<value name="ITEM">' + dslTextOrExpr(m[1], target) + '</value></block>';
       }
@@ -4900,8 +4787,6 @@
     var limit = Math.max(1, Math.min(40, Number(args && args.limit) || 20));
     var matches = [];
     var seen = {};
-
-    // 1. Live extension block info from VM (exact args, text, opcode)
     try {
       var blockInfoList = (Scratch.vm && Scratch.vm.runtime && Scratch.vm.runtime._blockInfo) || [];
       blockInfoList.forEach(function (cat) {
@@ -4925,8 +4810,6 @@
         });
       });
     } catch (e) {}
-
-    // 2. Live ScratchBlocks registry (all built-in Scratch 3.0 blocks & menus)
     try {
       var sb = getScratchBlocks();
       var sbBlocks = (sb && sb.Blocks) || {};
@@ -4937,7 +4820,6 @@
         seen[op] = true;
         var spec = { opcode: op, category: op.split('_')[0] || 'core' };
         try {
-          // Inspect existing instances in workspace or static json if available
           var json = sbBlocks[op] && sbBlocks[op].jsonInit_ ? null : null;
           if (json) spec.args = json.args0;
         } catch (e2) {}
@@ -5129,7 +5011,6 @@
       if (prevGetSandboxMode && sm) sm.getSandboxMode = prevGetSandboxMode;
       if (Scratch.vm && Scratch.vm.emitWorkspaceUpdate) Scratch.vm.emitWorkspaceUpdate();
 
-      // Find newly loaded extension(s) or exact matching ID
       var blockInfos = rt._blockInfo || [];
       var matched = blockInfos.filter(function (cat) {
         return cat && cat.id && (cat.id === target || !beforeIds[cat.id]);
@@ -5174,7 +5055,6 @@
       return { error: 'Extension is not loaded: ' + extId };
     }
 
-    // Warn if blocks from this extension are still used in the project
     var usedCount = 0;
     var prefix = extId + '_';
     (rt.targets || []).forEach(function (t) {
@@ -5384,7 +5264,6 @@
       });
     }
 
-    // Delete old script stack first, then place new script at the same (x, y)
     var delRes = AGENT_ACTIONS.delete_block({ sprite_name: res.spriteName, block_id: blockId });
     if (delRes && delRes.error) return delRes;
 
@@ -5420,10 +5299,6 @@
     set_checklist: true,
     update_checklist_item: true
   };
-
-  // ==========================================
-  // 10b. MCP CLIENT (HTTP / Streamable HTTP / SSE over fetch)
-  // ==========================================
   var mcpRequestId = 1;
 
   function persistMcpServers() {
@@ -5564,10 +5439,6 @@
       return server.tools;
     });
   }
-
-  // ==========================================
-  // 10c. CHECKPOINTS / SNAPSHOTS (IN-MEMORY UNDO & REVERT)
-  // ==========================================
   function formatCheckpointBytes(bytes) {
     if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
@@ -5835,7 +5706,6 @@
     var schema = TOOL_SCHEMAS[actionType];
     if (!schema) return { ok: true, args: args };
 
-    // Handle alternate common param names gracefully before validation
     if (actionType === 'add_blocks_dsl' && !args.dsl && args.code) args.dsl = args.code;
     if (actionType === 'create_list' && !Array.isArray(args.value) && Array.isArray(args.items)) args.value = args.items;
     if (actionType === 'load_extension' && !args.id_or_url) args.id_or_url = args.url || args.extension_url || args.id || args.extension_id;
@@ -5845,13 +5715,11 @@
     if (!args.sprite_name && args.sprite) args.sprite_name = args.sprite;
     if (!args.sprite_name && args.target) args.sprite_name = args.target;
 
-    // Fallback sprite_name to focused/selected sprite when omitted for sprite tools
     if (schema.required.indexOf('sprite_name') !== -1 && !args.sprite_name) {
       var fallbackName = selectedSpriteName || (Scratch.vm && Scratch.vm.editingTarget && Scratch.vm.editingTarget.getName ? Scratch.vm.editingTarget.getName() : '');
       if (fallbackName) args.sprite_name = fallbackName;
     }
 
-    // Check required args
     var missing = [];
     (schema.required || []).forEach(function (k) {
       if (args[k] === undefined || args[k] === null || args[k] === '') missing.push(k);
@@ -5868,7 +5736,6 @@
       };
     }
 
-    // Safe type coercion & validation
     var types = schema.types || {};
     var typeKeys = Object.keys(types);
     for (var i = 0; i < typeKeys.length; i++) {
@@ -5915,7 +5782,6 @@
       }
     }
 
-    // Extra sprite existence hint if sprite_name doesn't exist (except create_sprite!)
     if (actionType !== 'create_sprite' && schema.required.indexOf('sprite_name') !== -1 && args.sprite_name) {
       if (!getTargetByName(args.sprite_name)) {
         var allNames = getAllSpritesData().map(function (s) { return s.name; });
@@ -5955,7 +5821,6 @@
       addAgentLog('error', actionType, action.args && action.args.sprite_name, 'Unknown action', unknownErr.error + (toolSugg.length ? ' -> ' + toolSugg.join(', ') : ''));
       return Promise.resolve(unknownErr);
     }
-    // Mode gate: block non-read-only actions in ask/plan mode
     if ((currentMode === 'ask' || currentMode === 'plan') && !READ_ONLY_ACTIONS[actionType]) {
       var blockedErr = makeAgentError(
         'E_MODE_BLOCKED',
@@ -6052,10 +5917,6 @@
       return Promise.resolve(syncErr);
     }
   }
-
-  // ==========================================
-  // 10. PLAN & DECISION PARSING + AUTONOMOUS LOOP
-  // ==========================================
   function parsePlan(text) {
     var match = String(text || '').match(/<plan>([\s\S]*?)<\/plan>/);
     if (!match) return { steps: [], isComplete: false };
@@ -6309,10 +6170,6 @@
       renderChat(beabeaWindow.getContentElement());
     }
   }
-
-  // ==========================================
-  // 11. AI PROVIDER CALLS (Pollinations & OpenAI-compatible)
-  // ==========================================
   function clearStreamingTimers() {
     streamingTimers.forEach(function (tid) { clearTimeout(tid); });
     streamingTimers = [];
@@ -6414,7 +6271,6 @@
               return { content: accumulated, reasoning: '' };
             }
             var val = String(step.value || '');
-            // Chrome Prompt API switched from full-string chunks to delta chunks in newer builds
             if (isDeltaMode === null && accumulated.length > 0) {
               isDeltaMode = val.indexOf(accumulated) !== 0;
             }
@@ -6674,7 +6530,6 @@
           break;
         }
       }
-      // Only attach image if it's on the latest user turn (right after snapshot tool result)
       var latestUserIdx = -1;
       for (var uIdx = slice.length - 1; uIdx >= 0; uIdx--) {
         if (slice[uIdx] && !slice[uIdx].isThinking && slice[uIdx].role === 'user') {
@@ -6716,10 +6571,6 @@
     reqPromise._hadImages = attachedImage;
     return reqPromise;
   }
-
-  // ==========================================
-  // 12. CHAT SEND + AGENTIC MULTI-STEP LOOP
-  // ==========================================
   function formatToolFeedbackErrors(result) {
     if (!result || result.success) return '';
     var parts = [];
@@ -6771,7 +6622,6 @@
       attemptSend();
     }
 
-    // Auto-translate non-English user prompts into English first on hop 0
     if (hop === 0 && !sendOpts.skipTranslate && autoTranslateToEn && needsEnglishTranslation(userText)) {
       var targetUserMsg = null;
       for (var um = chatHistory.length - 1; um >= 0; um--) {
@@ -6814,7 +6664,6 @@
         onChunk: function (chunk) {
           if (!isProcessing) return;
           if (chunk.done) {
-            // If we just succeeded via text-only fallback after an image error, remember this model as non-vision!
             if (visionFallbackTried && disableImagesNow) {
               var failPid = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
               var failModel = getActiveModel(failPid);
@@ -6839,7 +6688,6 @@
               addAgentLog('info', 'action_repair', '-', 'Auto-repaired ' + extracted.repairedCount + ' tool JSON block(s)');
             }
 
-            // 1) Never silently swallow malformed <action> JSON — feed back to AI to fix
             if (parseErrors.length > 0 && actions.length === 0) {
               if (hop < Math.min(maxAutoSteps, 50)) {
                 var parseErrMsg = '[TOOL_RESULT parse_error]: Your <action> tag could not be parsed:\n- ' +
@@ -6860,11 +6708,9 @@
             }
 
             if (actions.length > 0) {
-              // Multi-action batch handling
               var mutatingActions = actions.filter(function (a) { return !READ_ONLY_ACTIONS[a.type]; });
               var hasMutating = mutatingActions.length > 0;
 
-              // Mode gate: block non-read-only actions in ask/plan mode
               if ((currentMode === 'ask' || currentMode === 'plan') && hasMutating) {
                 var blockedNames = mutatingActions.map(function (a) { return a.type; }).join(', ');
                 var blockMsg = '[TOOL_RESULT code=E_MODE_BLOCKED]: Mutations are blocked in ' + currentMode + ' mode (' +
@@ -6933,14 +6779,12 @@
                   renderChat(contentEl);
                   return;
                 }
-                // Single mutating action without autoConfirm → show action card
                 isProcessing = false;
                 updateMiniHudStatus(t('statusReady'));
                 renderChat(contentEl);
                 return;
               }
 
-              // Multiple actions → batch handling
               if (autoConfirmActions && !hasMutating) {
                 executeBatchActions(actions, contentEl, hop, extraParseErrNote);
                 return;
@@ -6966,7 +6810,6 @@
               }
             }
 
-            // 2) Auto-nudge: AI talked without calling any tool while checklist still has pending items
             var hasPendingChecklist = (currentMode === 'code' || currentMode === 'debug') &&
               agentChecklist && Array.isArray(agentChecklist.items) &&
               agentChecklist.items.some(function (it) { return it.status === 'pending' || it.status === 'in_progress'; });
@@ -7027,7 +6870,6 @@
         var hadImages = !!(currentSendReq && currentSendReq._hadImages);
         var isImageError = hadImages && /400|413|415|422|500|502|503|504|image|vision|multimodal|modality|unsupported/i.test(msg);
 
-        // Immediate automatic fallback: retry text-only when an image request fails!
         if (isImageError && !visionFallbackTried && isProcessing) {
           visionFallbackTried = true;
           disableImagesNow = true;
@@ -7294,7 +7136,6 @@
           chatHistory[msgIdx].approvedPlanData = planObj;
         }
 
-        // Switch to Code mode and seed live checklist from the approved plan
         currentMode = 'code';
         safeSet('beabea_mode', 'code');
         var ms = contentEl.querySelector('#modeSelect');
@@ -7348,7 +7189,6 @@
         if (inp) { inp.value = t('revisePlanPrefix'); inp.focus(); }
       };
     }
-    // Partial chat controls: Copy, Delete single message, Truncate from here down
     var msgCopies = contentEl.querySelectorAll('[data-msg-copy]');
     for (var mc = 0; mc < msgCopies.length; mc++) {
       msgCopies[mc].onclick = function () {
@@ -7370,7 +7210,6 @@
         var idx = parseInt(this.getAttribute('data-msg-del'), 10);
         if (isNaN(idx) || idx < 0 || idx >= chatHistory.length) return;
         var removed = chatHistory[idx];
-        // Also clear orphaned pendingImageUrl on the immediately following hidden tool-result message
         if (removed && removed.snapshotDataUrl && chatHistory[idx + 1] && chatHistory[idx + 1].hiddenInUI && chatHistory[idx + 1].pendingImageUrl) {
           delete chatHistory[idx + 1].pendingImageUrl;
         }
@@ -7396,10 +7235,6 @@
       };
     }
   }
-
-  // ==========================================
-  // 13. CSS SYSTEM
-  // ==========================================
   var CSS_TEXT = '';
   CSS_TEXT += '.bb-window{width:100%;height:100%;display:flex;flex-direction:column;background:var(--bb-win);color:var(--bb-text);overflow:hidden;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}';
   CSS_TEXT += '.theme-dark{--bb-win:#191918;--bb-text:#ecebe6;--bb-head:#1f1f1d;--bb-line:rgba(255,255,255,.09);--bb-input:#242422;--bb-card:#222220;--bb-code:#141413;--bb-codetx:#7ee787;--bb-mut:#9e9c95;--bb-bot:transparent;--bb-user:#2c2b28;--bb-accent:#d97757;--bb-accent-soft:rgba(217,119,87,.14)}';
@@ -7523,10 +7358,8 @@
   CSS_TEXT += '.bb-status-indicator.idle{background:rgba(96,236,150,.15);color:#22c55e}';
   CSS_TEXT += '.bb-status-indicator.processing{background:rgba(217,56,58,.15);color:#ef4444}';
   CSS_TEXT += '.bb-status-indicator.acting{background:rgba(245,158,11,.15);color:#f59e0b}';
-  // Mini HUD (when minimized to watch agent)
   CSS_TEXT += '.bb-mini-hud{position:fixed;bottom:20px;right:20px;z-index:100000;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#191a22;color:#f0f0f5;border:1.5px solid #d9383a;box-shadow:0 8px 28px rgba(0,0,0,.45);cursor:move;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}';
   CSS_TEXT += '.bb-mini-hud-status{font-size:12px;font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
-  // Visual Highlight Effects on Blocks & Stage & Toasts
   CSS_TEXT += '.bb-block-glow{filter:drop-shadow(0 0 10px #fbbf24) drop-shadow(0 0 18px #ef4444)!important;animation:bbBlockPulse 1s ease-in-out infinite!important}';
   CSS_TEXT += '@keyframes bbBlockPulse{0%,100%{filter:drop-shadow(0 0 6px #fbbf24)}50%{filter:drop-shadow(0 0 18px #ef4444)}}';
   CSS_TEXT += '.bb-stage-glow-ring{position:fixed;pointer-events:none;z-index:99999;border:3px solid #fbbf24;border-radius:6px;box-shadow:0 0 24px rgba(251,191,36,.7),inset 0 0 20px rgba(217,56,58,.35);animation:bbStageFade 2.2s ease-out forwards}';
@@ -7569,10 +7402,6 @@
     document.head.appendChild(style);
     cssInjected = true;
   }
-
-  // ==========================================
-  // 14. MINI HUD (MINIMIZE TO WATCH AGENT)
-  // ==========================================
   function updateMiniHudStatus(text) {
     currentStatusText = text || 'Sẵn sàng';
     if (miniHudEl) {
@@ -7593,7 +7422,6 @@
     cleanupMentionDropdown();
 
     var el = beabeaWindow.element;
-    // Save previous display & geometry so restore/maximize never gets stuck
     savedWindowState = {
       display: el.style.display && el.style.display !== 'none' ? el.style.display : (getComputedStyle(el).display !== 'none' ? getComputedStyle(el).display : 'flex'),
       left: el.style.left,
@@ -7617,7 +7445,6 @@
 
     document.body.appendChild(miniHudEl);
 
-    // Clean up any previous drag listeners before attaching new ones
     if (miniHudMoveListener) { document.removeEventListener('mousemove', miniHudMoveListener); miniHudMoveListener = null; }
     if (miniHudUpListener) { document.removeEventListener('mouseup', miniHudUpListener); miniHudUpListener = null; }
 
@@ -7631,7 +7458,6 @@
     });
     miniHudMoveListener = function (ev) {
       if (!dragging || !miniHudEl) return;
-      // Guard against missed mouseup (e.g. released outside browser window)
       if (typeof ev.buttons === 'number' && ev.buttons === 0) { dragging = false; return; }
       var maxL = Math.max(8, window.innerWidth - (miniHudEl.offsetWidth || 220) - 8);
       var maxT = Math.max(8, window.innerHeight - (miniHudEl.offsetHeight || 54) - 8);
@@ -7671,7 +7497,6 @@
     }
 
     var el = beabeaWindow.element;
-    // Sync WindowManager internal state if available
     try { if (typeof beabeaWindow.restore === 'function') beabeaWindow.restore(); } catch (err) {}
     try { if (typeof beabeaWindow.show === 'function') beabeaWindow.show(); } catch (err) {}
 
@@ -7685,7 +7510,6 @@
       el.style.opacity = '1';
       el.style.pointerEvents = 'auto';
 
-      // Clamp back inside viewport if the browser window was resized while minimized
       try {
         var rect = el.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0 && rect.width < window.innerWidth) {
@@ -7701,7 +7525,6 @@
     savedWindowState = null;
 
     try { if (typeof beabeaWindow.bringToFront === 'function') beabeaWindow.bringToFront(); } catch (err) {}
-    // Re-sync layout and chat scroll on next frame
     requestAnimationFrame(function () {
       try {
         if (!beabeaWindow || !beabeaWindow.getContentElement) return;
@@ -7711,10 +7534,6 @@
       } catch (err) {}
     });
   }
-
-  // ==========================================
-  // 15. WINDOW MANAGEMENT
-  // ==========================================
   function createBeaBeaWindow() {
     if (isMinimizedHUD) {
       restoreFromMiniBar();
@@ -7824,10 +7643,6 @@
     else if (activeTab === 'checkpoints') renderCheckpointsTab(tabContent);
     else if (activeTab === 'settings') renderSettingsTab(tabContent);
   }
-
-  // ==========================================
-  // 16. TAB RENDERERS
-  // ==========================================
   function getScratchBlockColor(opcode) {
     var op = String(opcode || '').toLowerCase();
     if (op.indexOf('event_') === 0) return { bg: '#ffbf00', bd: '#cc9900', hat: true };
@@ -8355,14 +8170,12 @@
       var isLiveStreaming = !!(lastMsg && (lastMsg.streaming || lastMsg.isThinking));
       var existingStreamEl = box.querySelector('[data-bb-stream-idx="' + lastIdx + '"]');
 
-      // In-place DOM update while streaming so user scroll/touch/wheel momentum is NEVER interrupted!
       if (isLiveStreaming && existingStreamEl) {
         var wrapper = document.createElement('div');
         wrapper.innerHTML = chatRowHTML(lastMsg, lastIdx);
         var nextNode = wrapper.firstElementChild;
         if (nextNode) {
           nextNode.setAttribute('data-bb-stream-idx', String(lastIdx));
-          // Preserve whether user collapsed/expanded the reasoning card
           var oldDetails = existingStreamEl.querySelector('.bb-reasoning-card');
           var newDetails = nextNode.querySelector('.bb-reasoning-card');
           if (oldDetails && newDetails) {
@@ -8825,7 +8638,6 @@
           });
       };
     }
-    // Auto-fetch live models from server when opening Settings if missing or stale (> 1h)
     (function () {
       var pObj = PROVIDERS[currentProvider];
       if (!pObj || pObj.format === 'ondevice') return;
@@ -9084,10 +8896,6 @@
       };
     }
   }
-
-  // ==========================================
-  // 17. EXTENSION ENTRY POINT
-  // ==========================================
   function BeaBeaCodingAgentPalette() {
     this.openStudio = function () { createBeaBeaWindow(); };
   }

@@ -433,7 +433,11 @@ const vmListenerHOC = function (WrappedComponent) {
                 platform.name === 'TurboWarp' ||
                 (platform.url && platform.url.includes('turbowarp.org'))
             );
-            if (isTurboWarp) {
+            const isMistwarp = platform && (
+                platform.name === 'Mistwarp' ||
+                (platform.url && platform.url.includes('mistwarp.org'))
+            );
+            if (isTurboWarp || isMistwarp) {
                 callback();
                 return;
             }
