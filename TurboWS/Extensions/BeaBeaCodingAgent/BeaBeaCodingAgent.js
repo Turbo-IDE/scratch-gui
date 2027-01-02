@@ -12,6 +12,56 @@
   var BEABEA_AVATAR = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5B9P3rcBo5LyTwTxJfq3G3gVy91qOqRr2dfINIllAxthS4AC8SsE34KxQ3npTNIttovPrutsTRbjyeOhyphenhyphendBJSO50FTuHLdbIbHvjjPQlanAU2gBCR-Ba5Yxgoky3tyFhQJekwj_s-Niua6Ufsw_pPM_xky2VqBGv3JAqYX14cNtiXmJSdq4v8s9cIcng/w212-h240-rw/image.svg';
   var EXT_ICON_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfPoFS0pjiggBvrXANMEnet5Vd3B1zdJPILcTmn9ggsc6pJoaxl_lpecbcpLmSLkDCxBq66FXCCx6kHkve7Ce8JesizXL0Nc7MagmkaS01N88tWoICEhd0N9YaTqFDYiiaqXRY3cb-ksMG6xXYw92pbFw-3uuSMU43tbsU8KeySwqG83kKW3xgEicNxb0/s1600-rw/image.png';
 
+  // ---- Modular Kilocode-inspired subsystems loader ----
+  var EXT_BASE_URL = (function () {
+    try {
+      var cur = document.currentScript && document.currentScript.src;
+      if (cur) return cur.replace(/[^/?#]+([?#].*)?$/, '');
+    } catch (e) {}
+    return '/static/turboshare-extensions/BeaBeaCodingAgent/';
+  })();
+  var bbMods = (typeof window !== 'undefined' && window.__BeaBeaModules) ? window.__BeaBeaModules : {};
+  if (typeof window !== 'undefined') window.__BeaBeaModules = bbMods;
+  var bbModulesPromise = null;
+  function loadSingleScriptModule(name) {
+    if (bbMods[name]) return Promise.resolve(bbMods[name]);
+    return new Promise(function (resolve) {
+      try {
+        var s = document.createElement('script');
+        s.src = EXT_BASE_URL + 'modules/' + name + '.js';
+        s.async = true;
+        s.onload = function () { resolve(bbMods[name] || null); };
+        s.onerror = function () {
+          console.warn('[BeaBea] Failed to load module:', name);
+          resolve(null);
+        };
+        document.head.appendChild(s);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+  function ensureBeaBeaModules() {
+    if (bbMods.prompts && bbMods.transport && bbMods.context && bbMods.guards && bbMods.tools && bbMods.features) {
+      return Promise.resolve(bbMods);
+    }
+    if (!bbModulesPromise) {
+      bbModulesPromise = Promise.all([
+        loadSingleScriptModule('prompts'),
+        loadSingleScriptModule('transport'),
+        loadSingleScriptModule('context'),
+        loadSingleScriptModule('guards'),
+        loadSingleScriptModule('tools'),
+        loadSingleScriptModule('features')
+      ]).then(function () {
+        if (typeof initModuleInstances === 'function') initModuleInstances();
+        return bbMods;
+      });
+    }
+    return bbModulesPromise;
+  }
+  ensureBeaBeaModules();
+
   var ICONS = {
     close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
     minimize: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
@@ -245,7 +295,34 @@
       planVerify: 'Tiêu chí kiểm thử',
       planApproveBtn: '🚀 Triển khai kế hoạch',
       planImplementedBadge: '✓ Đã bắt đầu triển khai',
-      retryingTextOnly: 'Đang thử lại (bỏ ảnh)...'
+      retryingTextOnly: 'Đang thử lại (bỏ ảnh)...',
+      compactThresholdLabel: 'Ngưỡng tự động tóm tắt ngữ cảnh (%)',
+      askDestructiveLabel: 'Luôn hỏi xác nhận trước khi xóa sprite / clear scripts',
+      askMcpLabel: 'Luôn hỏi xác nhận trước khi gọi MCP tool',
+      compactNowBtn: 'Nén',
+      compactNowTitle: 'Tóm tắt ngữ cảnh ngay để tiết kiệm token',
+      compactingStatus: 'Đang nén ngữ cảnh...',
+      compactionDividerLabel: 'Đã tóm tắt ngữ cảnh (tiết kiệm ~$1 token)',
+      stallWarning: 'Phản hồi chậm (>10s chưa có chunk mới)...',
+      doomLoopTitle: 'Phát hiện lặp vô hạn ($1)',
+      doomLoopDesc: 'BeaBea vừa gọi "$1" $2 lần liên tiếp với cùng tham số.',
+      doomLoopAllowOnce: 'Cho phép 1 lần',
+      permAllowAlways: 'Luôn cho phép (phiên này)',
+      permAskTitle: 'Yêu cầu quyền thực thi: $1',
+      incompleteRetryStatus: 'Phản hồi rỗng/bị ngắt, đang thử lại ($1/$2)...',
+      retryingWithDelay: 'Lỗi tạm thời — thử lại sau $1s ($2/$3)...',
+      toolModeLabel: 'Chế độ Tool Calling',
+      toolModeAuto: 'Tự động (Native nếu hỗ trợ, fallback XML)',
+      toolModeNative: 'Luôn dùng Native tool_calls',
+      toolModeXml: 'Chỉ dùng XML <action>',
+      hideTrainingModelsLabel: 'Ẩn model có thể dùng prompt để train (Kilo Gateway)',
+      enhancePromptTitle: 'Cải thiện prompt bằng AI (không gửi ngay)',
+      enhancingPrompt: 'Đang tối ưu prompt...',
+      queuedBadge: 'Đang chờ: $1 yêu cầu',
+      queuedToast: 'Đã xếp hàng — sẽ gửi ngay khi BeaBea xong lượt này',
+      resumeBtn: '▶ Tiếp tục tác vụ',
+      draftingToolStatus: 'Đang soạn tool: $1...',
+      nativeFallbackToast: 'Model không hỗ trợ native tools — đã chuyển sang XML'
     },
     en: {
       title: 'BeaBea Coding Agent',
@@ -448,7 +525,34 @@
       planVerify: 'Verification Criteria',
       planApproveBtn: '🚀 Implement Plan',
       planImplementedBadge: '✓ Implementation started',
-      retryingTextOnly: 'Retrying without image...'
+      retryingTextOnly: 'Retrying without image...',
+      compactThresholdLabel: 'Auto-compaction threshold (%)',
+      askDestructiveLabel: 'Always ask before deleting sprites / clearing scripts',
+      askMcpLabel: 'Always ask before calling MCP tools',
+      compactNowBtn: 'Compact',
+      compactNowTitle: 'Summarize context now to save tokens',
+      compactingStatus: 'Compacting context...',
+      compactionDividerLabel: 'Context compacted (saved ~$1 tokens)',
+      stallWarning: 'Slow response (>10s without new chunk)...',
+      doomLoopTitle: 'Doom loop detected ($1)',
+      doomLoopDesc: 'BeaBea called "$1" $2 consecutive times with identical args.',
+      doomLoopAllowOnce: 'Allow once',
+      permAllowAlways: 'Always allow (this session)',
+      permAskTitle: 'Permission required: $1',
+      incompleteRetryStatus: 'Empty/incomplete reply, retrying ($1/$2)...',
+      retryingWithDelay: 'Transient error — retrying in $1s ($2/$3)...',
+      toolModeLabel: 'Tool Calling Mode',
+      toolModeAuto: 'Auto (Native when supported, XML fallback)',
+      toolModeNative: 'Force Native tool_calls',
+      toolModeXml: 'XML <action> only',
+      hideTrainingModelsLabel: 'Hide models that may train on prompts (Kilo Gateway)',
+      enhancePromptTitle: 'Enhance draft prompt with AI (without sending)',
+      enhancingPrompt: 'Enhancing prompt...',
+      queuedBadge: 'Queued: $1 prompt(s)',
+      queuedToast: 'Queued — will send automatically after current turn',
+      resumeBtn: '▶ Resume task',
+      draftingToolStatus: 'Drafting tool: $1...',
+      nativeFallbackToast: 'Model rejected native tools — fell back to XML'
     }
   };
 
@@ -552,7 +656,52 @@
   var activeTab = 'chat';
   var logFilter = 'all';
   var retryCount = 0;
-  var maxRetries = 3;
+  var maxRetries = 5;
+  var compactionThreshold = Math.min(95, Math.max(40, parseInt(safeGet('beabea_compact_threshold', '80'), 10) || 80));
+  var askDestructiveActions = safeGet('beabea_ask_destructive', 'false') === 'true';
+  var askMcpActions = safeGet('beabea_ask_mcp', 'true') === 'true';
+  var toolMode = safeGet('beabea_tool_mode', 'auto'); // 'auto' | 'native' | 'xml'
+  var hideTrainingModels = safeGet('beabea_hide_training_models', 'false') === 'true';
+  var nativeToolUnsupported = {};
+  var failedModelsMap = {};
+  var promptQueue = [];
+  var titleAttempts = {};
+  var projectMemoryStore = {};
+  try {
+    var savedMem = JSON.parse(safeGet('beabea_project_memory_v1', '{}'));
+    if (savedMem && typeof savedMem === 'object') projectMemoryStore = savedMem;
+  } catch (e) {}
+  function getCurrentProjectKey() {
+    if (!bbMods.features || !bbMods.features.computeProjectKey) return 'proj_default';
+    try {
+      var names = getAllSpritesData().map(function (s) { return s.name; });
+      return bbMods.features.computeProjectKey(names);
+    } catch (e) { return 'proj_default'; }
+  }
+  function persistProjectMemory() {
+    safeSet('beabea_project_memory_v1', JSON.stringify(projectMemoryStore));
+  }
+  var lastModeForReminder = safeGet('beabea_last_mode', '');
+  var compactedSummary = '';
+  var lastReportedInputTokens = 0;
+  var sessionTokens = { input: 0, output: 0, reasoning: 0, cacheRead: 0 };
+  var sessionAllows = {};
+  var lastMetricsRate = null;
+  var outputStore = null;
+  var doomLoopGuard = null;
+  var malformedToolGuard = null;
+  function initModuleInstances() {
+    if (!outputStore && bbMods.context && bbMods.context.createOutputStore) {
+      outputStore = bbMods.context.createOutputStore();
+    }
+    if (!doomLoopGuard && bbMods.guards && bbMods.guards.createDoomLoopGuard) {
+      doomLoopGuard = bbMods.guards.createDoomLoopGuard(3);
+    }
+    if (!malformedToolGuard && bbMods.guards && bbMods.guards.createMalformedToolGuard) {
+      malformedToolGuard = bbMods.guards.createMalformedToolGuard(3);
+    }
+  }
+  initModuleInstances();
   var beabeaWindow = null;
   var isMinimizedHUD = false;
   var miniHudEl = null;
@@ -1076,7 +1225,12 @@
       selectedSpriteName: null,
       selectedSpriteNames: [],
       draftInput: '',
-      status: 'idle'
+      status: 'idle',
+      compactedSummary: '',
+      lastModeForReminder: currentMode || 'code',
+      lastReportedInputTokens: 0,
+      sessionTokens: { input: 0, output: 0, reasoning: 0, cacheRead: 0 },
+      sessionAllows: {}
     };
   }
 
@@ -1104,7 +1258,12 @@
           selectedSpriteName: s.selectedSpriteName || null,
           selectedSpriteNames: Array.isArray(s.selectedSpriteNames) ? s.selectedSpriteNames : [],
           draftInput: s.draftInput || '',
-          status: s.status === 'running' ? 'idle' : (s.status || 'idle')
+          status: s.status === 'running' ? 'idle' : (s.status || 'idle'),
+          compactedSummary: s.compactedSummary || '',
+          lastModeForReminder: s.lastModeForReminder || s.mode || 'code',
+          lastReportedInputTokens: Number(s.lastReportedInputTokens || 0),
+          sessionTokens: s.sessionTokens || { input: 0, output: 0, reasoning: 0, cacheRead: 0 },
+          sessionAllows: s.sessionAllows || {}
         };
       });
       safeSet('beabea_sessions', JSON.stringify(trimmed));
@@ -1130,6 +1289,11 @@
     s.checklist = agentChecklist;
     s.selectedSpriteName = selectedSpriteName;
     s.selectedSpriteNames = Array.isArray(selectedSpriteNames) ? selectedSpriteNames.slice() : [];
+    s.compactedSummary = compactedSummary || '';
+    s.lastModeForReminder = lastModeForReminder || currentMode || 'code';
+    s.lastReportedInputTokens = Number(lastReportedInputTokens || 0);
+    s.sessionTokens = sessionTokens || { input: 0, output: 0, reasoning: 0, cacheRead: 0 };
+    s.sessionAllows = sessionAllows || {};
     s.updatedAt = Date.now();
     if (typeof draftOverride === 'string') {
       s.draftInput = draftOverride;
@@ -1150,6 +1314,13 @@
     agentChecklist = (s.checklist && Array.isArray(s.checklist.items)) ? s.checklist : { title: '', items: [] };
     selectedSpriteName = s.selectedSpriteName || null;
     selectedSpriteNames = Array.isArray(s.selectedSpriteNames) ? s.selectedSpriteNames.slice() : [];
+    compactedSummary = s.compactedSummary || '';
+    lastModeForReminder = s.lastModeForReminder || s.mode || 'code';
+    lastReportedInputTokens = Number(s.lastReportedInputTokens || 0);
+    sessionTokens = s.sessionTokens || { input: 0, output: 0, reasoning: 0, cacheRead: 0 };
+    sessionAllows = s.sessionAllows || {};
+    if (doomLoopGuard) doomLoopGuard.reset();
+    if (malformedToolGuard) malformedToolGuard.reset();
   }
 
   function initSessions() {
@@ -2257,7 +2428,8 @@
     document.body.appendChild(ring);
     setTimeout(function () { ring.remove(); }, 2200);
   }
-  function buildSystemPrompt() {
+  function buildSystemPrompt(extraOpts) {
+    extraOpts = extraOpts || {};
     var lang = getLocale() === 'vi' ? 'Vietnamese' : 'English';
     var extList = Object.values(KNOWN_EXTENSIONS).map(function (e) {
       return '- ' + e.name + ' (' + e.id + '): ' + e.desc;
@@ -2282,78 +2454,44 @@
             s.lists.length + ' lists',
             s.costumes.length + ' costumes'
           ].join(' | ');
-        }).join('\n') + '\n';
-        if (activeTargetName) projectSummary += 'Currently focused sprite in editor: ' + activeTargetName + '\n';
-        if (selectedSpriteNames.length) projectSummary += 'User selected context sprites: ' + selectedSpriteNames.join(', ') + '\n';
-        projectSummary += '\n';
+        }).join('\n');
       }
     } catch (e) {}
 
-    var modeBlock = '';
-    if (currentMode === 'code') {
-      modeBlock = 'CURRENT MODE: CODE & DRAW\n' +
-        '- Full permission to inspect, edit blocks, draw costumes, update variables/lists/properties, run tests, and manage checklists.\n' +
-        '- For multi-step work, FIRST call set_checklist to declare your tasks, then update each item via update_checklist_item (in_progress -> done/failed) as you finish each step.';
-    } else if (currentMode === 'ask') {
-      modeBlock = 'CURRENT MODE: ASK\n' +
-        '- Answer clearly using read-only inspection tools only. Do NOT modify the project.';
-    } else if (currentMode === 'debug') {
-      modeBlock = 'CURRENT MODE: DEBUG\n' +
-        '- Inspect scripts, runtime errors, and sprite state first, track fixes with set_checklist / update_checklist_item, then fix and verify with test_project.';
-    } else if (currentMode === 'plan') {
-      modeBlock = 'CURRENT MODE: PLAN (Architect Only — Do NOT mutate the project)\n' +
-        '- You may call read-only tools first (list_sprites, list_extensions, search_blocks, check_project, inspect_project_tree, get_sprite_scripts, list_costumes, get_costume, get_runtime_errors, get_agent_logs, capture_stage_snapshot).\n' +
-        '- Produce a THOROUGH, concrete, engineering-grade implementation plan using `present_plan`. Include ALL relevant sections:\n' +
-        '  * `title`: Clear project/feature title\n' +
-        '  * `summary`: High-level architecture, core loop, and player experience\n' +
-        '  * `sprites`: Array of `{"name":"...","role":"...","costumes":["..."],"action":"reuse|create"}`\n' +
-        '  * `variables`: Array of `{"name":"...","scope":"SpriteName or Stage (global)","initial":0,"purpose":"..."}`\n' +
-        '  * `lists`: Array of `{"name":"...","scope":"...","initial":[],"purpose":"..."}`\n' +
-        '  * `scripts`: Array of `{"sprite":"...","trigger":"when flag / when receive ...","logic":"Exact behavior & edge cases"}`\n' +
-        '  * `steps`: Ordered execution plan `[{"step":1,"phase":"Data|Art|Code|Verify","tool":"tool_name","description":"Concrete actionable step"}]`\n' +
-        '  * `verification`: Array of testable acceptance checks (controls, collisions, scoring, zero errors)\n' +
-        '- Do NOT start mutating sprites or writing blocks until the user clicks "Implement Plan"!';
-    }
-
     var activeVision = getModelVisionCapability(currentProvider, getActiveModel(currentProvider));
-    var visionStatusLine = activeVision.supported
-      ? 'MODEL VISION CAPABILITY: ENABLED (you can see live PNG/JPEG screenshots from capture_stage_snapshot and test_project with capture_snapshot:true).'
-      : 'MODEL VISION CAPABILITY: TEXT-ONLY (screenshots are shown to the user only — do NOT call capture_stage_snapshot expecting to see pixels; rely on test_project watch_sprites/watch_vars, check_project, and get_sprite_data instead).';
-
-    return projectSummary + visionStatusLine + '\n' + modeBlock + '\n\n' +
-      'You are BeaBea, a precise, reliable AI Coding Agent inside TurboWarp / MistWarp.\n' +
-      'INPUT UNDERSTANDING & LANGUAGE:\n' +
-      '- Always think and plan in ENGLISH internally. If the user writes in Vietnamese or another non-English language and no `[ENGLISH INTENT]` header is provided, translate their request into crisp English mentally first while preserving exact sprite/variable/costume/broadcast names verbatim.\n' +
-      '- Write your final user-facing response in ' + lang + '.\n' +
-      '- Always pass explicit `"sprite_name"` in sprite tools (`"Stage"` for the stage, or exact sprite name).\n\n' +
+    var toolContract =
       'STRICT TOOL-CALLING CONTRACT:\n' +
       '- Emit tool calls strictly as valid JSON inside `<action>...</action>` tags (ONE JSON object per tag; NO trailing commas, NO unescaped raw newlines inside strings).\n' +
       '  <action>{"type":"tool_name","args":{...}}</action>\n' +
       '- You MAY emit MULTIPLE `<action>` tags in one reply — BeaBea executes them sequentially in order (batch mode) and returns all results together.\n' +
       '- Do NOT hallucinate tool names or parameters. Only use tools listed below. If a previous call returned an error (`code` + `hint`), read it carefully, fix the root cause, and retry.\n' +
+      '- Always pass explicit `"sprite_name"` in sprite tools (`"Stage"` for the stage, or exact sprite name).\n' +
       '- Never claim you edited the project without emitting the actual `<action>` call(s). Keep going until every checklist item and verification step succeeds.\n\n' +
       'CORE WORKFLOW (Gandi-CLI style):\n' +
       '1. Inspect first when structure/IDs are unknown: use lightweight tools (`get_sprite_scripts`, `list_costumes`, `get_costume`) instead of pulling full `get_sprite_data` when you only need one slice.\n' +
       '2. Create data before using it: call `create_variable` / `create_list` (with initial value/items) before `set_variable` / `set_list` if they do not exist yet.\n' +
       '3. Prefer `add_blocks_dsl` for new scripts and `replace_script` (atomic, keeps x/y) when editing an existing script by `block_id`. Only fall back to `add_blocks_xml` for rare or extension blocks.\n' +
       '4. For unfamiliar/extension blocks: call `search_blocks` first, or `load_extension` (it returns ALL blocks of the newly loaded extension immediately!).\n' +
-      '5. After big edits, verify with `check_project` (static check) -> `test_project` (runtime with `frames` + `inputs` + `watch_sprites`/`watch_vars`' + (activeVision.supported ? ' + `capture_snapshot: true`' : '') + '). Use `add_comment` to briefly explain complex scripts when helpful.\n' +
-      '6. In PLAN mode, call `present_plan` with a thorough architecture plan and stop for user approval. In CODE/DEBUG mode, track 2+ step tasks with `set_checklist` / `update_checklist_item`.\n\n' +
+      '5. If a tool result says output was truncated with a ref ID (e.g. `out_1`), call `recall_output({"id":"out_1","offset":0,"limit":2000})` or `recall_output({"id":"out_1","query":"keyword"})` instead of guessing.\n' +
+      '6. After big edits, verify with `check_project` (static check) -> `test_project` (runtime with `frames` + `inputs` + `watch_sprites`/`watch_vars`). Use `add_comment` to briefly explain complex scripts when helpful.\n\n' +
       'READ-ONLY, PLANNING & CHECKLIST TOOLS (allowed in ALL modes including Ask & Plan):\n' +
       '- list_sprites: {}\n' +
       '- list_extensions: {} -> Lists currently loaded extensions (id, name, blockCount) + built-in Scratch extension IDs you can load.\n' +
-      '- search_blocks: {"query":"pen"} -> Discovers exact opcodes, inputs, fields & syntax from live ScratchBlocks + loaded extensions (like `gandi blocks`).\n' +
-      '- check_project: {"sprite_name":"optional"} -> Validates scripts for unknown opcodes, missing vars/lists/costumes & broken refs (like `gandi check`).\n' +
+      '- search_blocks: {"query":"pen"} -> Discovers exact opcodes, inputs, fields & syntax from live ScratchBlocks + loaded extensions.\n' +
+      '- check_project: {"sprite_name":"optional"} -> Validates scripts for unknown opcodes, missing vars/lists/costumes & broken refs.\n' +
       '- inspect_project_tree: {} -> Full Stage + sprites tree (props, script IDs, vars, lists, costumes, sounds).\n' +
       '- get_sprite_data: {"sprite_name":"Player"} -> Full summary (scripts, block IDs, vars, lists, costume names, props).\n' +
       '- get_sprite_scripts: {"sprite_name":"Player"} -> ONLY scripts (id, x, y, compact code) + comments.\n' +
       '- list_costumes: {"sprite_name":"Player"} -> ONLY costume list (index, name, format, isCurrent).\n' +
-      '- get_costume: {"sprite_name":"Player","costume_name":"costume1"} (or costume_index: 0) -> Specific costume details; includes SVG source for vector costumes so you can inspect/edit it directly.\n' +
+      '- get_costume: {"sprite_name":"Player","costume_name":"costume1"} (or costume_index: 0) -> Specific costume details; includes SVG source for vector costumes.\n' +
       '- get_variable: {"sprite_name":"Player","name":"score"}\n' +
       '- get_list: {"sprite_name":"Player","name":"items"}\n' +
       '- get_runtime_errors: {"clear":false}\n' +
       '- get_agent_logs: {"limit":20,"level":"error|warn|success|info"} -> Reads recent agent action logs.\n' +
-      '- capture_stage_snapshot: {} -> Captures a live PNG screenshot of the Stage (like `gandi view`). Multimodal/vision models receive the actual image directly so you can visually inspect layout, sprite placement, costumes, colors, and bugs!\n' +
+      '- recall_output: {"id":"out_1","offset":0,"limit":2000,"query":"optional"} -> Reads truncated tool output saved in memory.\n' +
+      '- save_memory: {"category":"fact|decision","text":"..."} -> Saves durable project conventions or design decisions.\n' +
+      '- recall_memory: {"query":"optional"} -> Reads saved project memory and latest session digest.\n' +
+      '- capture_stage_snapshot: {} -> Captures a live PNG screenshot of the Stage (vision models receive the image directly!).\n' +
       '- present_plan: {"title":"Plan title","steps":[{"step":1,"tool":"add_blocks_dsl","args":{...},"description":"..."}]} -> Interactive Plan Review card.\n' +
       '- set_checklist: {"title":"Task title","items":[{"id":"1","text":"Step 1","status":"pending"}]} -> Creates/replaces live checklist.\n' +
       '- update_checklist_item: {"id":"1","status":"in_progress|done|failed|pending","text":"optional"} -> Updates a checklist item.\n\n' +
@@ -2362,7 +2500,7 @@
       '- delete_sprite: {"sprite_name":"Enemy"}\n' +
       '- rename_sprite: {"sprite_name":"Sprite1","new_name":"Player"}\n' +
       '- select_sprite: {"sprite_name":"Player"}\n' +
-      '- add_blocks_dsl (PREFERRED — shorter & safer than raw XML!): {"sprite_name":"Player","dsl":"when flag at 40,40 {\n  set var \"score\" = 0;\n  forever {\n    if key \"space\" pressed {\n      change y by 10;\n    }\n  }\n}","dry_run":false,"expected_revision":"optional"}\n' +
+      '- add_blocks_dsl (PREFERRED — shorter & safer than raw XML!): {"sprite_name":"Player","dsl":"when flag at 40,40 {\\n  set var \\"score\\" = 0;\\n  forever {\\n    if key \\"space\\" pressed {\\n      change y by 10;\\n    }\\n  }\\n}","dry_run":false,"expected_revision":"optional"}\n' +
       '  DSL syntax:\n' +
       '  * Headers (optional "at x, y" or "@at x, y" line): when flag | when key "space" | when clicked | when receive "msg" | when broadcast "msg" | when clone starts\n' +
       '  * Control: forever { } | repeat N { } | repeat until <cond> { } | every N seconds { } | if <cond> { } [else if <cond> { }] [else { }] | wait N | wait until <cond> | stop all | stop this script | stop other scripts | create clone | delete this clone\n' +
@@ -2372,50 +2510,57 @@
       '  * Sound & Pen: play sound "name" [until done] | stop all sounds | set volume [=] N | change volume by N | pen down | pen up | erase all | stamp | set pen color "#ff0000" | set pen size [=] N | change pen size by N\n' +
       '  * Sensing: ask "question" | reset timer\n' +
       '  * Vars / Lists / Events: set var "score" = val | change var "score" by N | show var "score" | hide var "score" | add val to list "items" | insert val at N of list "items" | replace item N of list "items" with val | delete N of list "items" | delete all of list "items" | show list "items" | hide list "items" | broadcast "msg" [and wait]\n' +
-      '  * Expressions & Conditions: +, -, *, /, mod/% (unary minus supported, e.g. velocity * -1), round N, abs N, join "a" "b", random A to B, length of list "items", item N of list "items", var "score", x pos, y pos, direction, size, timer, mouse x, mouse y | =, ==, !=, <, <=, >, >=, and, or, not, key "space" pressed, touching "Pipe"|"edge"|"mouse", mouse down\n' +
+      '  * Expressions & Conditions: +, -, *, /, mod/% (unary minus supported), round N, abs N, join "a" "b", random A to B, length of list "items", item N of list "items", var "score", x pos, y pos, direction, size, timer, mouse x, mouse y | =, ==, !=, <, <=, >, >=, and, or, not, key "space" pressed, touching "Pipe"|"edge"|"mouse", mouse down\n' +
       '  * Comments: // note (safe inside quotes like "https://...")\n' +
-      '- replace_script (PREFERRED for editing an existing script): {"sprite_name":"Player","block_id":"...","dsl":"when flag { ... }","dry_run":false,"expected_revision":"optional"} (or "xml":"...") -> Atomically replaces ONE top-level script in place (preserves its x, y position). Pass expected_revision from get_sprite_scripts to prevent overwriting user edits!\n' +
+      '- replace_script (PREFERRED for editing an existing script): {"sprite_name":"Player","block_id":"...","dsl":"when flag { ... }","dry_run":false,"expected_revision":"optional"} (or "xml":"...") -> Atomically replaces ONE top-level script in place (preserves x, y).\n' +
       '- add_blocks_xml (fallback ONLY for rare/extension blocks): {"sprite_name":"Player","xml":"<block ...>...</block>","x":40,"y":40,"dry_run":false,"expected_revision":"optional"}\n' +
       '  * XML rules: no <?xml?> header, no markdown fences, escape JSON quotes once, escape &/< /> in <field>, wrap numbers/text in <value name="..."><shadow type="math_number"><field name="NUM">10</field></shadow></value> or <shadow type="text">, chain blocks with <next>, loop bodies in <statement name="SUBSTACK">.\n' +
       '- delete_block: {"sprite_name":"Player","block_id":"..."} -> Deletes one block/stack by exact block_id.\n' +
-      '- clear_sprite_scripts: {"sprite_name":"Player"} -> Removes ALL scripts on that sprite (use only when intentionally wiping the whole sprite).\n' +
-      '- draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\">...</svg>"} (or "commands":[...])\n' +
+      '- clear_sprite_scripts: {"sprite_name":"Player"} -> Removes ALL scripts on that sprite.\n' +
+      '- draw_costume: {"sprite_name":"Player","costume_name":"Hero","svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"100\\" height=\\"100\\" viewBox=\\"0 0 100 100\\">...</svg>"} (or "commands":[...])\n' +
       '- switch_costume: {"sprite_name":"Player","costume":"Hero"}\n' +
       '- set_sprite_properties: {"sprite_name":"Player","x":0,"y":0,"size":100,"direction":90,"visible":true}\n' +
       '- create_variable: {"sprite_name":"Player","name":"score","value":0,"is_global":false}\n' +
       '- set_variable: {"sprite_name":"Player","name":"score","value":10}\n' +
-      '- create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false} (supports initial items via "value" or "items" array)\n' +
+      '- create_list: {"sprite_name":"Player","name":"items","value":["a","b"],"is_global":false}\n' +
       '- set_list: {"sprite_name":"Player","name":"items","value":["a","b"]}\n' +
-      '- load_extension: {"id_or_url":"pen"} -> Loads a built-in extension ID (e.g. "pen", "music", "translate", "text2speech", "videoSensing", "makeymakey") or URL, and immediately returns ALL of its blocks (opcode, type, text, arguments).\n' +
-      '- remove_extension: {"extension_id":"pen"} -> Unloads an extension from the project (cannot remove "beabeaCodingAgent").\n' +
-      '- add_comment: {"sprite_name":"Player","text":"Explain this script","block_id":"optional_id","x":40,"y":40,"width":200,"height":100,"minimized":false} -> Adds a comment to a sprite workspace.\n' +
+      '- load_extension: {"id_or_url":"pen"} -> Loads a built-in extension ID or URL and returns all of its blocks.\n' +
+      '- remove_extension: {"extension_id":"pen"} -> Unloads an extension from the project.\n' +
+      '- add_comment: {"sprite_name":"Player","text":"Explain this script","block_id":"optional_id","x":40,"y":40,"width":200,"height":100,"minimized":false}\n' +
       '- run_project: {} | stop_project: {}\n' +
       '- clear_runtime_errors: {}\n' +
-      '- test_project: {"duration_ms":1500,"frames":60,"inputs":[{"type":"key_down","key":"ArrowRight","at_frame":0},{"type":"key_up","key":"ArrowRight","at_frame":30},{"type":"click_stage","x":0,"y":0,"at_frame":10}],"watch_sprites":["Player"],"watch_vars":["score","Player.hp"],"capture_snapshot":false} -> Runs the project with simulated keyboard/mouse inputs for N frames or ms, reports before/after positions, variables, runtime errors & optional Stage screenshot!\n' +
-      '- simulate_input: {"type":"key_press|key_down|key_up|click_stage|mouse_down|mouse_up","key":"space","x":0,"y":0,"duration_ms":150} -> Sends live keyboard/mouse input into the running project.\n\n' +
-      'MCP TOOLS:\n' +
-      'Call MCP tools via <action>{"type":"mcp__<serverId>__<toolName>","args":{...}}</action>. Server IDs use [a-z0-9-] only.\n' +
-      formatMcpToolsForPrompt() + '\n' +
-      'CONCRETE EXAMPLES:\n' +
-      'Example A — Create a new jumping mechanic with data, art, script & live test in ONE batch:\n' +
-      '<action>{"type":"create_variable","args":{"sprite_name":"Player","name":"vy","value":0,"is_global":false}}</action>\n' +
-      '<action>{"type":"create_list","args":{"sprite_name":"Player","name":"items","value":["coin","gem"],"is_global":false}}</action>\n' +
-      '<action>{"type":"add_blocks_dsl","args":{"sprite_name":"Player","dsl":"when flag at 40,40 {\\n  set var \\"vy\\" = 0;\\n  go to 0, -80;\\n  forever {\\n    if key \\"space\\" pressed {\\n      set var \\"vy\\" = 12;\\n    }\\n    change y by var \\"vy\\";\\n    change var \\"vy\\" by -1;\\n    if y pos < -80 {\\n      set y = -80;\\n      set var \\"vy\\" = 0;\\n    }\\n  }\\n}"}}</action>\n' +
-      '<action>{"type":"test_project","args":{"frames":40,"inputs":[{"type":"key_down","key":"space","at_frame":2},{"type":"key_up","key":"space","at_frame":10}],"watch_sprites":["Player"],"watch_vars":["Player.vy"],"capture_snapshot":true}}</action>\n\n' +
-      'Example B — Safely edit ONE existing script without overwriting user edits:\n' +
-      'Step 1: <action>{"type":"get_sprite_scripts","args":{"sprite_name":"Player"}}</action>\n' +
-      'Step 2 (using returned block id & revision): <action>{"type":"replace_script","args":{"sprite_name":"Player","block_id":"abc123","expected_revision":"rev_1a2b3c4d","dsl":"when flag {\\n  go to 0, 0;\\n  say \\"Ready!\\" for 1;\\n}"}}</action>\n\n' +
+      '- test_project: {"duration_ms":1500,"frames":60,"inputs":[{"type":"key_down","key":"ArrowRight","at_frame":0}],"watch_sprites":["Player"],"watch_vars":["score","Player.hp"],"capture_snapshot":false}\n' +
+      '- simulate_input: {"type":"key_press|key_down|key_up|click_stage|mouse_down|mouse_up","key":"space","x":0,"y":0,"duration_ms":150}\n\n' +
       'COMPLEX SCENARIOS PLAYBOOK:\n' +
-      '- Unloaded extension (e.g. Pen, Music, Translate, Text to Speech): call `list_extensions` -> `load_extension({"id_or_url":"pen"})` -> read the returned `blocks` list (exact opcodes, inputs, fields) -> build blocks with DSL or `add_blocks_xml` -> verify with `check_project`.\n' +
-      '- Multi-sprite coordination: use `is_global: true` variables/lists for shared state (score, lives, gameOver) and `broadcast "event"` / `when receive "event"` to synchronize sprites. Always pass explicit `sprite_name` on every sprite tool call.\n' +
-      '- Visual or gameplay bugs: run `test_project` with `frames`, `inputs`, `watch_sprites`, `watch_vars`, and `capture_snapshot: true`. Visually inspect the attached Stage image, compare before/after values, fix the faulty script with `replace_script`, and re-test.\n' +
-      '- Safe validation before big edits: pass `"dry_run": true` to `add_blocks_dsl`, `replace_script`, or `add_blocks_xml` first to verify syntax without modifying the workspace.\n' +
-      '- Error & conflict recovery: always follow the returned `code` and `hint`:\n' +
-      '  * `E_REVISION_CONFLICT`: call `get_sprite_scripts` again to refresh `revision` and `block_id`, merge your change, and retry.\n' +
-      '  * `E_MISSING_VAR` / `E_MISSING_LIST`: call `create_variable` / `create_list` first, then retry.\n' +
-      '  * `E_BAD_DSL` / `E_BAD_XML`: fix the exact line/column reported in the error message and retry.\n' +
-      '  * `E_NOT_FOUND`: inspect via `list_sprites`, `get_sprite_scripts`, or `list_costumes` to obtain exact names/IDs.\n\n' +
-      'KNOWN EXTENSIONS:\n' + extList;
+      '- Unloaded extension: `list_extensions` -> `load_extension({"id_or_url":"pen"})` -> read returned `blocks` -> build with DSL/XML -> `check_project`.\n' +
+      '- Multi-sprite coordination: use `is_global: true` vars/lists and `broadcast`/`when receive`.\n' +
+      '- Error recovery: follow `code` and `hint` (`E_REVISION_CONFLICT` -> refresh scripts, `E_MISSING_VAR`/`E_MISSING_LIST` -> create first, `E_BAD_DSL`/`E_BAD_XML` -> fix exact line, `E_NOT_FOUND` -> inspect names/IDs).';
+
+    if (bbMods.prompts && bbMods.prompts.composeSystemPrompt) {
+      var memBlock = (bbMods.features && bbMods.features.formatMemoryForPrompt)
+        ? bbMods.features.formatMemoryForPrompt(projectMemoryStore, getCurrentProjectKey())
+        : '';
+      var composed = bbMods.prompts.composeSystemPrompt({
+        uiLocale: getLocale(),
+        modelId: getActiveModel(currentProvider),
+        providerId: currentProvider,
+        mode: currentMode,
+        activeTargetName: activeTargetName,
+        selectedSpriteNames: selectedSpriteNames,
+        visionSupported: activeVision.supported,
+        projectSummary: projectSummary + (memBlock ? ('\n\n' + memBlock) : ''),
+        toolContract: toolContract,
+        knownExtensions: extList,
+        mcpToolsText: formatMcpToolsForPrompt(),
+        selectedSpriteDetails: extraOpts.selectedSpriteDetails || ''
+      });
+      if (extraOpts.returnParts) return composed;
+      return composed.full;
+    }
+
+    var fallback = toolContract + '\n\n' + projectSummary + '\n' + (extraOpts.selectedSpriteDetails ? ('SELECTED SPRITE DETAILS:\n' + extraOpts.selectedSpriteDetails + '\n') : '') + 'Response language: ' + lang + '.\nKNOWN EXTENSIONS:\n' + extList;
+    if (extraOpts.returnParts) return { staticPrefix: toolContract, dynamicSuffix: projectSummary, full: fallback };
+    return fallback;
   }
   function getTargetByName(spriteName) {
     if (!Scratch.vm || !Scratch.vm.runtime || !Scratch.vm.runtime.targets) return null;
@@ -5295,9 +5440,37 @@
     get_runtime_errors: true,
     capture_stage_snapshot: true,
     get_agent_logs: true,
+    recall_output: true,
+    save_memory: true,
+    recall_memory: true,
     present_plan: true,
     set_checklist: true,
     update_checklist_item: true
+  };
+  AGENT_ACTIONS.recall_output = function (args) {
+    initModuleInstances();
+    if (!outputStore) {
+      return makeAgentError('E_UNAVAILABLE', 'Output store is not initialized yet.');
+    }
+    return outputStore.recall(args || {});
+  };
+  AGENT_ACTIONS.save_memory = function (args) {
+    if (!bbMods.features || !bbMods.features.addMemoryEntry) {
+      return makeAgentError('E_UNAVAILABLE', 'Memory module not loaded yet.');
+    }
+    var pKey = getCurrentProjectKey();
+    var res = bbMods.features.addMemoryEntry(projectMemoryStore, pKey, (args && args.category) || 'fact', (args && args.text) || '');
+    if (!res.ok) return makeAgentError('E_INVALID_ARGS', res.error || 'Could not save memory');
+    persistProjectMemory();
+    return { success: true, message: 'Saved to project memory (' + res.category + ', total ' + res.count + ').', key: pKey };
+  };
+  AGENT_ACTIONS.recall_memory = function (args) {
+    if (!bbMods.features || !bbMods.features.recallMemory) {
+      return makeAgentError('E_UNAVAILABLE', 'Memory module not loaded yet.');
+    }
+    var pKey = getCurrentProjectKey();
+    var data = bbMods.features.recallMemory(projectMemoryStore, pKey, (args && args.query) || '');
+    return { success: true, key: pKey, memory: data, message: 'Loaded ' + data.facts.length + ' fact(s), ' + data.decisions.length + ' decision(s).' };
   };
   var mcpRequestId = 1;
 
@@ -5691,6 +5864,7 @@
     create_list: { required: ['name'], types: { sprite_name: 'string', name: 'string', value: 'array', items: 'array', is_global: 'boolean' }, example: { sprite_name: 'Stage', name: 'items', value: ['coin', 'gem'], is_global: true } },
     set_list: { required: ['name', 'value'], types: { sprite_name: 'string', name: 'string', value: 'array' }, example: { sprite_name: 'Stage', name: 'items', value: ['a', 'b'] } },
     get_list: { required: ['name'], types: { sprite_name: 'string', name: 'string' }, example: { sprite_name: 'Stage', name: 'items' } },
+    recall_output: { required: ['id'], types: { id: 'string', offset: 'number', limit: 'number', query: 'string' }, example: { id: 'out_1', offset: 0, limit: 2000 } },
     load_extension: { required: ['id_or_url'], types: { id_or_url: 'string', unsandboxed: 'boolean' }, example: { id_or_url: 'pen' } },
     remove_extension: { required: ['extension_id'], types: { extension_id: 'string' }, example: { extension_id: 'pen' } },
     add_comment: { required: ['sprite_name', 'text'], types: { sprite_name: 'string', text: 'string', block_id: 'string', x: 'number', y: 'number', width: 'number', height: 'number', minimized: 'boolean' }, example: { sprite_name: 'Player', text: 'Player physics loop' } },
@@ -5821,7 +5995,19 @@
       addAgentLog('error', actionType, action.args && action.args.sprite_name, 'Unknown action', unknownErr.error + (toolSugg.length ? ' -> ' + toolSugg.join(', ') : ''));
       return Promise.resolve(unknownErr);
     }
-    if ((currentMode === 'ask' || currentMode === 'plan') && !READ_ONLY_ACTIONS[actionType]) {
+    var isReadOnlyAction = !!READ_ONLY_ACTIONS[actionType];
+    var permDecision = (bbMods.guards && bbMods.guards.evaluatePermission)
+      ? bbMods.guards.evaluatePermission({
+          tool: actionType,
+          mode: currentMode,
+          isReadOnly: isReadOnlyAction,
+          autoConfirm: true,
+          sessionAllows: sessionAllows,
+          askDestructive: false,
+          askMcp: false
+        })
+      : (((currentMode === 'ask' || currentMode === 'plan') && !isReadOnlyAction) ? 'deny' : 'allow');
+    if (permDecision === 'deny') {
       var blockedErr = makeAgentError(
         'E_MODE_BLOCKED',
         'Blocked: mutations disabled in ' + currentMode + ' mode (' + actionType + ').',
@@ -6165,10 +6351,41 @@
     addAgentLog('warn', 'stop', '-', 'Người dùng đã dừng Agent');
     if (beabeaWindow && beabeaWindow.getContentElement()) {
       chatHistory = chatHistory.filter(function (m) { return !m.isThinking; });
-      chatHistory.push({ role: 'assistant', content: t('stoppedByUser') });
+      chatHistory.push({ role: 'assistant', content: t('stoppedByUser'), wasInterrupted: true });
       persistChatHistory();
       renderChat(beabeaWindow.getContentElement());
     }
+  }
+
+  function maybeGenerateSessionTitle(contentEl) {
+    if (!bbMods.features || !bbMods.features.shouldGenerateTitle) return;
+    var sess = getActiveSession();
+    if (!sess) return;
+    var sid = sess.id;
+    var used = titleAttempts[sid] || 0;
+    if (!bbMods.features.shouldGenerateTitle({ autoTitled: sess.autoTitled, attempts: used, messages: chatHistory })) return;
+    var reqMsgs = bbMods.features.buildTitleMessages(chatHistory);
+    if (!reqMsgs) return;
+    titleAttempts[sid] = used + 1;
+    callAuxAI(reqMsgs, 15000).then(function (parsed) {
+      var title = bbMods.features.cleanTitleText(parsed && parsed.content);
+      if (title && sess.autoTitled) {
+        sess.title = title;
+        sess.autoTitled = false;
+        persistSessions();
+        if (contentEl) refreshTaskSidebar(contentEl);
+      }
+    }).catch(function () {});
+  }
+
+  function drainPromptQueue(contentEl) {
+    if (isProcessing || isAutonomousMode || !promptQueue.length) return;
+    var nextTxt = promptQueue.shift();
+    if (!nextTxt || !nextTxt.trim()) return;
+    chatHistory.push({ role: 'user', content: nextTxt });
+    persistChatHistory();
+    if (contentEl) renderChat(contentEl);
+    doSend(nextTxt, contentEl, 0);
   }
   function clearStreamingTimers() {
     streamingTimers.forEach(function (tid) { clearTimeout(tid); });
@@ -6327,6 +6544,7 @@
     var headers = { 'Content-Type': 'application/json' };
     var body;
     var useStream = false;
+    var useAnthropicStream = false;
 
     if (prov.format === 'anthropic') {
       headers['x-api-key'] = apiKey;
@@ -6359,6 +6577,22 @@
         system: systemParts.join('\n\n'),
         messages: anthMessages
       };
+      if (bbMods.tools && bbMods.tools.shouldUseNativeTools({ toolMode: toolMode, providerId: pid, modelId: useModel, unsupportedMap: nativeToolUnsupported })) {
+        var anthTools = bbMods.tools.buildAnthropicTools({
+          toolSchemas: TOOL_SCHEMAS,
+          mcpServers: mcpServers,
+          readOnlyActions: READ_ONLY_ACTIONS,
+          mode: currentMode,
+          providerId: pid,
+          lowerTypeArrays: bbMods.transport && bbMods.transport.lowerTypeArrays
+        });
+        if (anthTools.length) body.tools = anthTools;
+      }
+      if (onChunk && bbMods.transport && bbMods.transport.parseAnthropicSseStream) {
+        useAnthropicStream = true;
+        headers.Accept = 'text/event-stream';
+        body.stream = true;
+      }
     } else {
       if (apiKey) headers.Authorization = 'Bearer ' + apiKey;
       if (pid === 'openrouter') {
@@ -6367,12 +6601,31 @@
       }
       body = { messages: messages, model: useModel };
       if (pid === 'pollinations') body.seed = Math.floor(Math.random() * 2147483647);
+      if (bbMods.tools && bbMods.tools.shouldUseNativeTools({ toolMode: toolMode, providerId: pid, modelId: useModel, unsupportedMap: nativeToolUnsupported })) {
+        var oaTools = bbMods.tools.buildOpenAITools({
+          toolSchemas: TOOL_SCHEMAS,
+          mcpServers: mcpServers,
+          readOnlyActions: READ_ONLY_ACTIONS,
+          mode: currentMode,
+          providerId: pid,
+          lowerTypeArrays: bbMods.transport && bbMods.transport.lowerTypeArrays
+        });
+        if (oaTools.length) body.tools = oaTools;
+      }
       if (onChunk && providerIsStreamable(pid)) {
         useStream = true;
         headers.Accept = 'text/event-stream';
         body.stream = true;
+        if (pid === 'openai' || pid === 'deepseek' || pid === 'openrouter' || pid === 'kilogateway' || pid === 'kilogateway_apikey' || pid === 'xai' || pid === 'groq') {
+          body.stream_options = { include_usage: true };
+        }
       }
     }
+
+    var stallNotify = function () {
+      updateMiniHudStatus(t('stallWarning'));
+      showActionToast('⏳ ' + t('stallWarning'), prov.name, 'info');
+    };
 
     return fetch(url, {
       method: 'POST',
@@ -6387,11 +6640,22 @@
             var errObj = JSON.parse(text);
             detail = (errObj.error && (errObj.error.message || errObj.error)) || text.slice(0, 200);
           } catch (e) { detail = text.slice(0, 200); }
-          throw new Error(prov.name + ' HTTP ' + res.status + (detail ? ': ' + detail : ''));
+          var httpErr = new Error(prov.name + ' HTTP ' + res.status + (detail ? ': ' + detail : ''));
+          httpErr.statusCode = res.status;
+          httpErr.responseBody = text;
+          httpErr.responseHeaders = res.headers;
+          throw httpErr;
         });
       }
-      if (useStream && res.body && res.body.getReader && String(res.headers.get('Content-Type') || '').toLowerCase().indexOf('text/event-stream') !== -1) {
+      var contentType = String(res.headers.get('Content-Type') || '').toLowerCase();
+      if (useAnthropicStream && res.body && res.body.getReader && contentType.indexOf('text/event-stream') !== -1) {
+        return bbMods.transport.parseAnthropicSseStream(res.body.getReader(), onChunk, { onStall: stallNotify });
+      }
+      if (useStream && res.body && res.body.getReader && contentType.indexOf('text/event-stream') !== -1) {
         var reader = res.body.getReader();
+        if (bbMods.transport && bbMods.transport.parseOpenAISseStream) {
+          return bbMods.transport.parseOpenAISseStream(reader, onChunk, { onStall: stallNotify });
+        }
         return parseSseEventStream(reader, onChunk).then(function () {
           return { content: '', reasoning: '' };
         });
@@ -6432,9 +6696,8 @@
       'Preserve exact @sprite_name mentions, quoted sprite/variable/list/costume/broadcast names, numbers, and code tokens verbatim. ' +
       'Output ONLY the English translation with no preamble, no quotes, and no <action> tags.';
     var timerId = null;
+    // Auxiliary request controller — NEVER overwrite global abortController!
     var controller = new AbortController();
-    var prevAbort = abortController;
-    abortController = controller;
     var timeoutPromise = new Promise(function (_, reject) {
       timerId = setTimeout(function () {
         try { controller.abort(); } catch (e) {}
@@ -6453,7 +6716,6 @@
       var url = getProviderEndpoint(pid);
       if ((prov.requiresKey && !apiKey) || !url) {
         clearTimeout(timerId);
-        abortController = prevAbort;
         return Promise.resolve('');
       }
       var headers = { 'Content-Type': 'application/json' };
@@ -6496,6 +6758,189 @@
     });
   }
 
+  function formatTruncatedToolFeedback(rawObj, label, maxChars) {
+    initModuleInstances();
+    var str = typeof rawObj === 'string' ? rawObj : JSON.stringify(rawObj);
+    if (outputStore && outputStore.truncate) {
+      var res = outputStore.truncate(str, { maxChars: maxChars || 2400, maxLines: 90, direction: 'head_tail', label: label || 'tool' });
+      return res.content;
+    }
+    return str.slice(0, maxChars || 2400);
+  }
+
+  function callAuxAI(messages, timeoutMs) {
+    var controller = new AbortController();
+    var timerId = setTimeout(function () {
+      try { controller.abort(); } catch (e) {}
+    }, timeoutMs || 35000);
+    var pid = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
+    var prov = PROVIDERS[pid];
+    var p;
+    if (prov.format === 'ondevice') {
+      p = callOnDeviceAI(messages, null, controller.signal);
+    } else {
+      var useModel = getActiveModel(pid);
+      if (pid === 'pollinations' && useModel === 'openai-reasoning') useModel = 'openai';
+      var apiKey = getProviderKey(pid);
+      var url = getProviderEndpoint(pid);
+      if ((prov.requiresKey && !apiKey) || !url) {
+        clearTimeout(timerId);
+        return Promise.reject(new Error('Provider not configured'));
+      }
+      var headers = { 'Content-Type': 'application/json' };
+      var body;
+      if (prov.format === 'anthropic') {
+        headers['x-api-key'] = apiKey;
+        headers['anthropic-version'] = '2023-06-01';
+        headers['anthropic-dangerous-direct-browser-access'] = 'true';
+        var sysParts = [];
+        var anthMsgs = [];
+        messages.forEach(function (m) {
+          if (m.role === 'system') sysParts.push(String(m.content || ''));
+          else anthMsgs.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '') });
+        });
+        body = { model: useModel, max_tokens: 2048, system: sysParts.join('\n\n'), messages: anthMsgs };
+      } else {
+        if (apiKey) headers.Authorization = 'Bearer ' + apiKey;
+        if (pid === 'openrouter') {
+          headers['HTTP-Referer'] = window.location.origin || 'https://turbowarp.org';
+          headers['X-Title'] = 'BeaBea Coding Agent';
+        }
+        body = { model: useModel, messages: messages };
+        if (pid === 'pollinations') body.seed = Math.floor(Math.random() * 2147483647);
+      }
+      p = fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: controller.signal })
+        .then(function (res) {
+          if (!res.ok) {
+            return res.text().then(function (txt) {
+              var e = new Error('HTTP ' + res.status + ': ' + txt.slice(0, 180));
+              e.statusCode = res.status;
+              throw e;
+            });
+          }
+          return res.text();
+        })
+        .then(function (text) { return parseAiReply(text); });
+    }
+    return p.finally(function () { clearTimeout(timerId); });
+  }
+
+  function getContextStats() {
+    if (!bbMods.context || !bbMods.context.measureContextUsage) {
+      return { effectiveTokens: 0, usable: 60000, percent: 0, shouldCompact: false, thresholdPercent: compactionThreshold };
+    }
+    var pid = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
+    var mid = getActiveModel(pid);
+    var discMeta = null;
+    try {
+      var d = providerDiscoveredModels[pid];
+      if (d && Array.isArray(d.models)) {
+        discMeta = d.models.find(function (m) { return String(m.id || m) === mid; }) || null;
+      }
+    } catch (e) {}
+    var activeMsgs = chatHistory.filter(function (m) { return m && !m.isThinking && !m.streaming && !m.isCompactionDivider; });
+    var pendingMsgs = [];
+    for (var i = activeMsgs.length - 1; i >= 0; i--) {
+      if (activeMsgs[i].role === 'assistant') break;
+      pendingMsgs.unshift(activeMsgs[i]);
+    }
+    return bbMods.context.measureContextUsage({
+      providerId: pid,
+      modelId: mid,
+      discoveredMeta: discMeta,
+      thresholdPercent: compactionThreshold,
+      systemPrompt: buildSystemPrompt() + (compactedSummary ? ('\n\n' + compactedSummary) : ''),
+      messages: activeMsgs,
+      pendingMessages: pendingMsgs,
+      lastReportedInputTokens: lastReportedInputTokens
+    });
+  }
+
+  var isCompacting = false;
+  function maybeCompactContext(contentEl, force) {
+    if (isCompacting || !bbMods.context || !bbMods.context.measureContextUsage) {
+      return Promise.resolve(false);
+    }
+    var stats = getContextStats();
+    if (!force && !stats.shouldCompact) return Promise.resolve(false);
+
+    // Step 1: free pruning of old [TOOL_RESULT] feedback before calling LLM
+    var pruned = bbMods.context.pruneToolOutputs(chatHistory, 6);
+    var afterPrune = getContextStats();
+    if (pruned.prunedCount > 0) {
+      addAgentLog('info', 'context_prune', '-', 'Pruned ' + pruned.prunedCount + ' old tool result(s), saved ~' + pruned.savedTokens + ' tokens');
+    }
+    if (!force && !afterPrune.shouldCompact) {
+      if (contentEl) renderStatusBar(contentEl);
+      return Promise.resolve(true);
+    }
+
+    // Step 2: structured LLM summarization using Kilocode SUMMARY_TEMPLATE
+    var compactable = chatHistory.filter(function (m) { return m && !m.isThinking && !m.streaming && !m.isCompactionDivider; });
+    var split = bbMods.context.selectCompactionSplit(compactable, force ? 2500 : 6000);
+    if (!split.toCompact.length) {
+      if (force) showActionToast('ℹ️ Chưa đủ lịch sử để nén', '', 'info');
+      return Promise.resolve(false);
+    }
+
+    isCompacting = true;
+    updateMiniHudStatus(t('compactingStatus'));
+    var beforeTokens = afterPrune.effectiveTokens;
+
+    function runSummarize(recoveryMode) {
+      var reqMsgs = bbMods.context.buildCompactionMessages({
+        priorSummary: compactedSummary,
+        messages: split.toCompact,
+        recoveryMode: recoveryMode
+      });
+      return callAuxAI(reqMsgs, 45000);
+    }
+
+    return runSummarize(false).catch(function (err) {
+      if (bbMods.context.isPayloadTooLargeError(err && err.message)) {
+        addAgentLog('warn', 'context_compact', '-', 'Compaction hit payload limit; retrying stripped recovery payload');
+        return runSummarize(true);
+      }
+      throw err;
+    }).then(function (parsed) {
+      var summary = String((parsed && parsed.content) || '').trim();
+      if (!summary) return false;
+      compactedSummary = summary;
+      lastReportedInputTokens = 0;
+      if (bbMods.features && bbMods.features.setMemoryDigest) {
+        bbMods.features.setMemoryDigest(projectMemoryStore, getCurrentProjectKey(), summary);
+        persistProjectMemory();
+      }
+      var savedEst = Math.max(0, beforeTokens - bbMods.context.estimateTokens(summary) - bbMods.context.estimateTokens(split.keepRecent));
+      var visibleKept = split.keepRecent.filter(function (m) { return m && !m.hiddenInUI; });
+      // Keep UI history intact for user scrolling, mark compacted cutoff for API context
+      var cutoffId = Date.now();
+      chatHistory.forEach(function (m) {
+        if (m && split.toCompact.indexOf(m) !== -1) m._compacted = true;
+      });
+      chatHistory.push({
+        role: 'assistant',
+        content: summary,
+        isCompactionDivider: true,
+        savedTokens: savedEst,
+        compactedAt: cutoffId,
+        visibleCountKept: visibleKept.length
+      });
+      persistChatHistory();
+      addAgentLog('success', 'context_compact', '-', 'Compacted context (saved ~' + savedEst + ' tokens)');
+      showActionToast('🗜 ' + t('compactionDividerLabel', bbMods.transport ? bbMods.transport.formatTokenCount(savedEst) : savedEst), '', 'info');
+      if (contentEl) renderChat(contentEl);
+      return true;
+    }).catch(function (err) {
+      addAgentLog('warn', 'context_compact', '-', 'Auto-compaction failed: ' + (err && err.message ? err.message : 'error'));
+      if (force) showActionToast('⚠️ Compaction failed', (err && err.message) || 'error', 'error');
+      return false;
+    }).finally(function () {
+      isCompacting = false;
+      if (contentEl) renderStatusBar(contentEl);
+    });
+  }
+
   function sendToAI(userText, options) {
     options = options || {};
     var isStreaming = options.stream !== false;
@@ -6521,8 +6966,32 @@
         });
         selectedSpriteName = spritesToUse[spritesToUse.length - 1];
       }
-      messages = [{ role: 'system', content: buildSystemPrompt() + (contextMd ? '\n\nSELECTED SPRITE DETAILS:\n' + contextMd : '') }];
-      var slice = chatHistory.slice(-24);
+      var sysPrompt = buildSystemPrompt({ selectedSpriteDetails: contextMd });
+      messages = [{ role: 'system', content: sysPrompt }];
+      if (compactedSummary) {
+        messages.push({
+          role: 'user',
+          content: '[PRIOR CONVERSATION SUMMARY — carried forward for continuity]:\n' + compactedSummary
+        });
+      }
+
+      // Inject persistent mode-switch reminder when mode changed (KiloModeReminders pattern)
+      if (bbMods.prompts && lastModeForReminder && lastModeForReminder !== currentMode) {
+        var swText = bbMods.prompts.buildModeSwitchReminder(lastModeForReminder, currentMode);
+        if (swText) {
+          chatHistory.push({ role: 'user', content: swText, hiddenInUI: true, isModeReminder: true });
+        }
+        lastModeForReminder = currentMode;
+        safeSet('beabea_last_mode', currentMode);
+      } else if (!lastModeForReminder) {
+        lastModeForReminder = currentMode;
+        safeSet('beabea_last_mode', currentMode);
+      }
+
+      var nonCompacted = chatHistory.filter(function (m) {
+        return m && !m.isThinking && !m.isCompactionDivider && !m._compacted;
+      });
+      var slice = nonCompacted.slice(-30);
       var lastPendingIdx = -1;
       for (var pIdx = slice.length - 1; pIdx >= 0; pIdx--) {
         if (slice[pIdx] && slice[pIdx].role === 'user' && slice[pIdx].pendingImageUrl) {
@@ -6532,7 +7001,7 @@
       }
       var latestUserIdx = -1;
       for (var uIdx = slice.length - 1; uIdx >= 0; uIdx--) {
-        if (slice[uIdx] && !slice[uIdx].isThinking && slice[uIdx].role === 'user') {
+        if (slice[uIdx] && !slice[uIdx].isThinking && slice[uIdx].role === 'user' && !slice[uIdx].isModeReminder) {
           latestUserIdx = uIdx;
           break;
         }
@@ -6563,8 +7032,20 @@
             textContent += '\n(Note: Stage screenshot was captured and displayed to the user, but omitted from this API call because model "' + modelId + '" is ' + (disableImages ? 'using text-only fallback' : 'not confirmed to support vision input') + '. Rely on numeric/script diagnostics.)';
           }
           messages.push({ role: m.role, content: textContent });
+          if (m.role === 'assistant' && Array.isArray(m.reasoningDetails) && m.reasoningDetails.length && (pid === 'openrouter' || pid === 'kilogateway' || pid === 'kilogateway_apikey')) {
+            messages[messages.length - 1].reasoning_details = m.reasoningDetails;
+          }
         }
       });
+
+      // Transient mode reminders for Plan / Ask modes (not persisted)
+      if (bbMods.prompts) {
+        if (currentMode === 'plan' && bbMods.prompts.buildTransientPlanReminder) {
+          messages.push({ role: 'user', content: bbMods.prompts.buildTransientPlanReminder() });
+        } else if (currentMode === 'ask' && bbMods.prompts.buildTransientAskReminder) {
+          messages.push({ role: 'user', content: bbMods.prompts.buildTransientAskReminder() });
+        }
+      }
     }
 
     var reqPromise = callAIProvider(messages, isStreaming ? onChunk : null);
@@ -6607,8 +7088,10 @@
     if (hop === 0 && !sendOpts.skipEmptyCheck && (!userText.trim() || isProcessing)) return;
     if (hop === 0) {
       doSend._nudgeCount = 0;
+      doSend._incompleteRetries = 0;
       lastToolErrorSig = '';
       consecutiveSameErrors = 0;
+      if (malformedToolGuard) malformedToolGuard.reset(activeSessionId || 'default');
     }
     isProcessing = true;
     retryCount = 0;
@@ -6619,7 +7102,17 @@
     renderChat(contentEl);
 
     function startMainLoop() {
-      attemptSend();
+      ensureBeaBeaModules().then(function () {
+        if (!isProcessing) return;
+        initModuleInstances();
+        return maybeCompactContext(contentEl, false);
+      }).then(function () {
+        if (!isProcessing) return;
+        attemptSend();
+      }).catch(function () {
+        if (!isProcessing) return;
+        attemptSend();
+      });
     }
 
     if (hop === 0 && !sendOpts.skipTranslate && autoTranslateToEn && needsEnglishTranslation(userText)) {
@@ -6671,10 +7164,49 @@
               addAgentLog('warn', 'vision_fallback', failModel, t('visionFallbackToast'));
               showActionToast('📝 ' + t('visionFallbackToast'), failModel, 'info');
             }
+            // Recover empty/unknown incomplete responses (max 2x, mirrors Kilocode processor.ts)
+            if (bbMods.transport && bbMods.transport.isReplayableIncomplete && bbMods.transport.isReplayableIncomplete({
+              finishReason: chunk.finishReason,
+              hasText: !!String(streamingContent || '').trim(),
+              hasReasoning: !!String(streamingReasoning || '').trim(),
+              hasTool: /<action[\s>]/i.test(streamingContent || ''),
+              usage: chunk.usage
+            }) && (doSend._incompleteRetries || 0) < (bbMods.transport.INCOMPLETE_RESPONSE_RETRIES || 2)) {
+              doSend._incompleteRetries = (doSend._incompleteRetries || 0) + 1;
+              chatHistory.pop();
+              var incWait = bbMods.transport.parseRetryDelay(doSend._incompleteRetries, null);
+              updateMiniHudStatus(t('incompleteRetryStatus', doSend._incompleteRetries, 2));
+              addAgentLog('warn', 'incomplete_retry', '-', 'Empty/incomplete response, retrying in ' + Math.round(incWait / 1000) + 's');
+              setTimeout(attemptSend, Math.min(incWait, 6000));
+              return;
+            }
+            doSend._incompleteRetries = 0;
+
+            if (chunk.usage) {
+              if (chunk.usage.input > 0) {
+                lastReportedInputTokens = chunk.usage.input + (chunk.usage.cacheRead || 0);
+                sessionTokens.input = (sessionTokens.input || 0) + chunk.usage.input;
+              }
+              sessionTokens.output = (sessionTokens.output || 0) + (chunk.usage.output || 0);
+              sessionTokens.reasoning = (sessionTokens.reasoning || 0) + (chunk.usage.reasoning || 0);
+              sessionTokens.cacheRead = (sessionTokens.cacheRead || 0) + (chunk.usage.cacheRead || 0);
+            }
+            if (chunk.metrics && chunk.metrics.generation) {
+              lastMetricsRate = chunk.metrics.generation;
+            }
+            if (chunk.lengthWarning) {
+              showActionToast('⚠️ ' + chunk.lengthWarning, getActiveModel(currentProvider), 'info');
+              addAgentLog('warn', 'length_limit', getActiveModel(currentProvider), chunk.lengthWarning);
+            }
+
             chatHistory[streamingMsgIndex] = {
               role: 'assistant',
               content: streamingContent,
               reasoning: streamingReasoning,
+              reasoningDetails: chunk.reasoningDetails || null,
+              usage: chunk.usage || null,
+              metrics: chunk.metrics ? { generation: chunk.metrics.generation, elapsedMs: chunk.elapsedMs } : null,
+              finishReason: chunk.finishReason || '',
               isThinking: false
             };
             persistChatHistory();
@@ -6684,11 +7216,34 @@
             var extracted = extractActionsWithErrors(streamingContent);
             var actions = extracted.actions;
             var parseErrors = extracted.errors;
+            if (Array.isArray(chunk.toolCalls) && chunk.toolCalls.length) {
+              chunk.toolCalls.forEach(function (tc) {
+                if (!tc || !tc.name) return;
+                if (tc.args && tc.args._rawParseError) {
+                  parseErrors.push('Native tool "' + tc.name + '" invalid JSON args: ' + tc.args._rawParseError);
+                } else {
+                  var normName = (typeof TOOL_ALIASES === 'object' && TOOL_ALIASES[tc.name]) ? TOOL_ALIASES[tc.name] : tc.name;
+                  actions.push({ type: normName, args: tc.args || {}, _nativeId: tc.id });
+                }
+              });
+            }
             if (extracted.repairedCount > 0) {
               addAgentLog('info', 'action_repair', '-', 'Auto-repaired ' + extracted.repairedCount + ' tool JSON block(s)');
             }
 
             if (parseErrors.length > 0 && actions.length === 0) {
+              if (malformedToolGuard) {
+                var mfRes = malformedToolGuard.inspect(activeSessionId || 'default', true, 'parse_action');
+                if (mfRes.tripped) {
+                  isProcessing = false;
+                  updateMiniHudStatus(t('statusReady'));
+                  chatHistory.push({ role: 'assistant', content: '🛑 ' + mfRes.message });
+                  persistChatHistory();
+                  addAgentLog('error', 'malformed_guard', '-', mfRes.message);
+                  renderChat(contentEl);
+                  return;
+                }
+              }
               if (hop < Math.min(maxAutoSteps, 50)) {
                 var parseErrMsg = '[TOOL_RESULT parse_error]: Your <action> tag could not be parsed:\n- ' +
                   parseErrors.join('\n- ') + '\nPlease fix the JSON and retry the tool call now.';
@@ -6731,11 +7286,56 @@
 
               if (actions.length === 1) {
                 var action = actions[0];
-                if ((autoConfirmActions || READ_ONLY_ACTIONS[action.type]) && hop < maxAutoSteps) {
+                var singlePerm = (bbMods.guards && bbMods.guards.evaluatePermission)
+                  ? bbMods.guards.evaluatePermission({
+                      tool: action.type,
+                      mode: currentMode,
+                      isReadOnly: !!READ_ONLY_ACTIONS[action.type],
+                      autoConfirm: autoConfirmActions,
+                      sessionAllows: sessionAllows,
+                      askDestructive: askDestructiveActions,
+                      askMcp: askMcpActions
+                    })
+                  : ((autoConfirmActions || READ_ONLY_ACTIONS[action.type]) ? 'allow' : 'ask');
+
+                if (singlePerm === 'ask') {
+                  isProcessing = false;
+                  updateMiniHudStatus(t('statusReady'));
+                  renderChat(contentEl);
+                  renderPermissionAskCard(action, contentEl, hop, extraParseErrNote);
+                  return;
+                }
+
+                if (doomLoopGuard) {
+                  var dlCheck = doomLoopGuard.record(action.type, action.args || {});
+                  if (dlCheck.triggered) {
+                    isProcessing = false;
+                    updateMiniHudStatus(t('statusReady'));
+                    addAgentLog('warn', 'doom_loop', action.type, 'Detected 3 identical consecutive calls');
+                    renderChat(contentEl);
+                    renderDoomLoopCard(dlCheck, action, contentEl, hop, extraParseErrNote);
+                    return;
+                  }
+                }
+
+                if (singlePerm === 'allow' && hop < maxAutoSteps) {
                   if (!READ_ONLY_ACTIONS[action.type] && typeof createCheckpoint === 'function') {
                     try { createCheckpoint('auto:' + action.type); } catch (e) {}
                   }
                   executeAction(action).then(function (result) {
+                    var isMalformedErr = result && !result.success && (result.code === 'E_INVALID_ARGS' || result.code === 'E_BAD_JSON' || result.code === 'E_UNKNOWN_ACTION');
+                    if (malformedToolGuard) {
+                      var guardOut = malformedToolGuard.inspect(activeSessionId || 'default', isMalformedErr, action.type);
+                      if (guardOut.tripped) {
+                        isProcessing = false;
+                        updateMiniHudStatus(t('statusReady'));
+                        chatHistory.push({ role: 'assistant', content: '🛑 ' + guardOut.message });
+                        persistChatHistory();
+                        addAgentLog('error', 'malformed_guard', action.type, guardOut.message);
+                        renderChat(contentEl);
+                        return;
+                      }
+                    }
                     var resultSummary = result.success
                       ? '✅ ' + (result.message || t('actionExecuted', action.type))
                       : '❌ ' + (formatToolFeedbackErrors(result) || t('actionFailed', action.type));
@@ -6759,7 +7359,7 @@
                       delete cleanResultForText.snapshotDataUrl;
                     }
                     var recoveryHint = trackToolErrorLoop(action.type, result);
-                    var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + JSON.stringify(cleanResultForText).slice(0, 2200) +
+                    var nextUserPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + formatTruncatedToolFeedback(cleanResultForText, action.type, 2400) +
                       extraParseErrNote + recoveryHint +
                       '\nContinue if more steps are needed, or summarize what was done for the user.';
                     var nextUserMsg = { role: 'user', content: nextUserPrompt, hiddenInUI: true };
@@ -6771,7 +7371,7 @@
                   });
                   return;
                 }
-                if ((autoConfirmActions || READ_ONLY_ACTIONS[action.type]) && hop >= maxAutoSteps) {
+                if (singlePerm === 'allow' && hop >= maxAutoSteps) {
                   isProcessing = false;
                   updateMiniHudStatus(t('statusReady'));
                   chatHistory.push({ role: 'assistant', content: '⏸ ' + t('maxStepsReachedTitle', maxAutoSteps), showContinueBtn: true });
@@ -6834,7 +7434,13 @@
             isProcessing = false;
             updateMiniHudStatus(t('statusReady'));
             renderChat(contentEl);
+            maybeGenerateSessionTitle(contentEl);
+            drainPromptQueue(contentEl);
             return;
+          }
+
+          if (chunk.toolDelta && chunk.toolDelta.name) {
+            updateMiniHudStatus(t('draftingToolStatus', chunk.toolDelta.name));
           }
 
           if (chunk.reasoning) {
@@ -6879,14 +7485,50 @@
           return;
         }
 
-        var isNonRetryable = /400|401|403|404|API Key|Endpoint URL/i.test(msg);
+        var pidNow = PROVIDERS[currentProvider] ? currentProvider : 'pollinations';
+        var midNow = getActiveModel(pidNow);
+        var modelKeyNow = pidNow + ':' + midNow;
+        if (bbMods.tools && bbMods.tools.isToolSchemaRejectedError && bbMods.tools.isToolSchemaRejectedError(msg) && !nativeToolUnsupported[modelKeyNow] && isProcessing) {
+          nativeToolUnsupported[modelKeyNow] = true;
+          addAgentLog('warn', 'native_tools_fallback', midNow, 'Provider rejected tools schema; falling back to XML');
+          showActionToast('↩ ' + t('nativeFallbackToast'), midNow, 'info');
+          setTimeout(attemptSend, 300);
+          return;
+        }
+        failedModelsMap[modelKeyNow] = msg.slice(0, 120);
+
+        var classified = (bbMods.transport && bbMods.transport.classifyRetryable)
+          ? bbMods.transport.classifyRetryable(msg, err && err.statusCode, err && err.responseBody)
+          : { retryable: !/400|401|403|404|API Key|Endpoint URL/i.test(msg), reason: 'legacy' };
+
+        if (classified.reason === 'context_overflow' && !doSend._overflowCompactTried && isProcessing) {
+          doSend._overflowCompactTried = true;
+          updateMiniHudStatus(t('compactingStatus'));
+          maybeCompactContext(contentEl, true).then(function (ok) {
+            if (ok && isProcessing) attemptSend();
+            else {
+              chatHistory.push({ role: 'assistant', content: '❌ ' + msg });
+              persistChatHistory();
+              isProcessing = false;
+              updateMiniHudStatus(t('statusReady'));
+              renderChat(contentEl);
+            }
+          });
+          return;
+        }
+        doSend._overflowCompactTried = false;
+
         retryCount++;
-        if (retryCount < maxRetries && !isNonRetryable && isProcessing) {
-          var delays = [1200, 2600, 4800];
-          var waitMs = delays[Math.min(retryCount - 1, delays.length - 1)];
+        var maxRetryLimit = (bbMods.transport && bbMods.transport.RETRY_MAX_RETRIES) || maxRetries;
+        if (retryCount <= maxRetryLimit && classified.retryable && isProcessing) {
+          var waitMs = (bbMods.transport && bbMods.transport.parseRetryDelay)
+            ? bbMods.transport.parseRetryDelay(retryCount, err && err.responseHeaders)
+            : ([1200, 2600, 4800][Math.min(retryCount - 1, 2)]);
+          updateMiniHudStatus(t('retryingWithDelay', (waitMs / 1000).toFixed(1), retryCount, maxRetryLimit));
+          addAgentLog('warn', 'retry_backoff', '-', 'Retry #' + retryCount + ' in ' + Math.round(waitMs) + 'ms (' + classified.reason + ')', msg.slice(0, 200));
           setTimeout(attemptSend, waitMs);
         } else {
-          var errorMsg = isNonRetryable ? ('❌ ' + msg) : t('maxRetriesReached', maxRetries) + (msg ? (' (' + msg + ')') : '');
+          var errorMsg = !classified.retryable ? ('❌ ' + msg) : t('maxRetriesReached', maxRetryLimit) + (msg ? (' (' + msg + ')') : '');
           chatHistory.push({ role: 'assistant', content: errorMsg });
           persistChatHistory();
           addAgentLog('error', 'ai_request', '-', errorMsg, msg);
@@ -6947,7 +7589,7 @@
           if (!r || !r.success) failedSteps.push('#' + (i + 1) + ' ' + actions[i].type + ' (' + ((r && r.code) || 'ERR') + ')');
         });
         var failSummary = failedSteps.length ? ('\n[FAILED_STEPS]: ' + failedSteps.join(', ') + '. Fix these before concluding.') : '';
-        var nextUserPrompt = '[TOOL_RESULT batch (' + cleanResults.length + ' actions)]: ' + JSON.stringify(cleanResults).slice(0, 3200) +
+        var nextUserPrompt = '[TOOL_RESULT batch (' + cleanResults.length + ' actions)]: ' + formatTruncatedToolFeedback(cleanResults, 'batch', 3400) +
           failSummary + (extraParseErrNote || '') +
           '\nContinue if more steps are needed, or summarize what was done for the user.';
         var nextBatchUserMsg = { role: 'user', content: nextUserPrompt, hiddenInUI: true };
@@ -7029,6 +7671,100 @@
         if (inp) { inp.value = 'BeaBea ơi, mình muốn điều chỉnh lại kế hoạch: '; inp.focus(); }
       };
     }
+  }
+
+  function renderDoomLoopCard(dlInfo, action, contentEl, hop, extraParseErrNote) {
+    if (!contentEl) return;
+    var box = contentEl.querySelector('#chatBox');
+    if (!box) return;
+    var cardHtml =
+      '<div class="bb-chat-row"><div class="bb-bubble bb-bubble-bot bb-doom-card">' +
+      '<div style="font-size:12px;color:#f59e0b;font-weight:700;margin-bottom:4px">⚠️ ' + escHtml(t('doomLoopTitle', dlInfo.tool)) + '</div>' +
+      '<div style="font-size:11.5px;color:var(--bb-text);margin-bottom:6px">' + escHtml(t('doomLoopDesc', dlInfo.tool, dlInfo.count)) + '</div>' +
+      '<div style="font-family:monospace;font-size:10.5px;color:var(--bb-mut);max-height:90px;overflow:auto;background:var(--bb-code);padding:6px;border-radius:6px">' + escHtml(JSON.stringify(dlInfo.args || {}, null, 2).slice(0, 400)) + '</div>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
+      '<button class="bb-btn bb-btn-secondary" id="bbDoomStop">' + escHtml(t('stopAuto')) + '</button>' +
+      '<button class="bb-btn" id="bbDoomAllow">' + escHtml(t('doomLoopAllowOnce')) + '</button>' +
+      '</div></div></div>';
+    box.insertAdjacentHTML('beforeend', cardHtml);
+    box.scrollTop = box.scrollHeight;
+    var allowBtn = contentEl.querySelector('#bbDoomAllow');
+    var stopBtn = contentEl.querySelector('#bbDoomStop');
+    if (allowBtn) {
+      allowBtn.onclick = function () {
+        var row = allowBtn.closest('.bb-chat-row');
+        if (row) row.remove();
+        if (doomLoopGuard) doomLoopGuard.allowOnce(dlInfo.signature);
+        isProcessing = true;
+        renderChat(contentEl);
+        executeAction(action).then(function (result) {
+          var nextPrompt = '[TOOL_RESULT for ' + action.type + ']: ' + formatTruncatedToolFeedback(result, action.type, 2400) + (extraParseErrNote || '') + '\nProceed carefully with a different strategy if stuck.';
+          chatHistory.push({ role: 'user', content: nextPrompt, hiddenInUI: true });
+          doSend('', contentEl, hop + 1);
+        });
+      };
+    }
+    if (stopBtn) {
+      stopBtn.onclick = function () {
+        var row = stopBtn.closest('.bb-chat-row');
+        if (row) row.remove();
+        chatHistory.push({ role: 'assistant', content: '🛑 ' + t('doomLoopTitle', dlInfo.tool) });
+        persistChatHistory();
+        renderChat(contentEl);
+      };
+    }
+  }
+
+  function renderPermissionAskCard(action, contentEl, hop, extraParseErrNote) {
+    if (!contentEl) return;
+    var box = contentEl.querySelector('#chatBox');
+    if (!box) return;
+    var targetHint = (action.args && action.args.sprite_name) ? (' → @' + escHtml(action.args.sprite_name)) : '';
+    var cardHtml =
+      '<div class="bb-chat-row"><div class="bb-bubble bb-bubble-bot bb-doom-card">' +
+      '<div style="font-size:12px;color:var(--bb-accent);font-weight:700;margin-bottom:4px">🔐 ' + escHtml(t('permAskTitle', action.type)) + targetHint + '</div>' +
+      '<div style="font-family:monospace;font-size:10.5px;color:var(--bb-mut);max-height:110px;overflow:auto;background:var(--bb-code);padding:6px;border-radius:6px">' + escHtml(JSON.stringify(action.args || {}, null, 2).slice(0, 500)) + '</div>' +
+      '<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px">' +
+      '<button class="bb-btn bb-btn-secondary" id="bbPermRevise">' + escHtml(t('actionRevise')) + '</button>' +
+      '<button class="bb-btn bb-btn-secondary" id="bbPermAlways">' + escHtml(t('permAllowAlways')) + '</button>' +
+      '<button class="bb-btn" id="bbPermAllow">' + escHtml(t('actionAccept')) + '</button>' +
+      '</div></div></div>';
+    box.insertAdjacentHTML('beforeend', cardHtml);
+    box.scrollTop = box.scrollHeight;
+    var runApproved = function () {
+      isProcessing = true;
+      renderChat(contentEl);
+      if (!READ_ONLY_ACTIONS[action.type] && typeof createCheckpoint === 'function') {
+        try { createCheckpoint('perm:' + action.type); } catch (e) {}
+      }
+      executeAction(action).then(function (result) {
+        var resultSummary = result.success
+          ? '✅ ' + (result.message || t('actionExecuted', action.type))
+          : '❌ ' + (formatToolFeedbackErrors(result) || t('actionFailed', action.type));
+        chatHistory.push({ role: 'assistant', content: resultSummary, isToolResult: true });
+        var cleanRes = result && result.snapshotDataUrl ? Object.assign({}, result, { snapshotDataUrl: undefined }) : result;
+        var nextUserMsg = { role: 'user', content: '[TOOL_RESULT for ' + action.type + ']: ' + formatTruncatedToolFeedback(cleanRes, action.type, 2400) + (extraParseErrNote || '') + '\nContinue or summarize.', hiddenInUI: true };
+        if (result && result.snapshotDataUrl) nextUserMsg.pendingImageUrl = result.snapshotDataUrl;
+        chatHistory.push(nextUserMsg);
+        persistChatHistory();
+        doSend('', contentEl, hop + 1);
+      });
+    };
+    var allowBtn = contentEl.querySelector('#bbPermAllow');
+    var alwaysBtn = contentEl.querySelector('#bbPermAlways');
+    var revBtn = contentEl.querySelector('#bbPermRevise');
+    if (allowBtn) allowBtn.onclick = function () { var r = allowBtn.closest('.bb-chat-row'); if (r) r.remove(); runApproved(); };
+    if (alwaysBtn) alwaysBtn.onclick = function () {
+      var r = alwaysBtn.closest('.bb-chat-row'); if (r) r.remove();
+      sessionAllows[action.type] = true;
+      persistSessions();
+      runApproved();
+    };
+    if (revBtn) revBtn.onclick = function () {
+      var r = revBtn.closest('.bb-chat-row'); if (r) r.remove();
+      var inp = contentEl.querySelector('#chatInput');
+      if (inp) { inp.value = 'BeaBea ơi, hãy điều chỉnh bước ' + action.type + ': '; inp.focus(); }
+    };
   }
 
   function executePlanSteps(planSteps, contentEl) {
@@ -7179,6 +7915,18 @@
         safeSet('beabea_max_auto_steps', String(maxAutoSteps));
         this.remove();
         chatHistory.push({ role: 'user', content: 'Continue from where you stopped and finish the remaining tasks.', hiddenInUI: true });
+        doSend('', contentEl, 0, { skipEmptyCheck: true, skipTranslate: true });
+      };
+    }
+    var resumeBtns = contentEl.querySelectorAll('[data-resume-task]');
+    for (var rb = 0; rb < resumeBtns.length; rb++) {
+      resumeBtns[rb].onclick = function () {
+        if (isProcessing) return;
+        var resumeMsg = (bbMods.features && bbMods.features.RESUMPTION_PROMPT)
+          ? bbMods.features.RESUMPTION_PROMPT
+          : '[TASK RESUMPTION] Resume the interrupted task using the existing conversation. Check current state first.';
+        this.remove();
+        chatHistory.push({ role: 'user', content: resumeMsg, hiddenInUI: true });
         doSend('', contentEl, 0, { skipEmptyCheck: true, skipTranslate: true });
       };
     }
@@ -7393,6 +8141,19 @@
   CSS_TEXT += '.bb-free-badge{font-size:10px;padding:1px 5px;border-radius:999px;background:rgba(34,197,94,.18);color:#22c55e;margin-left:4px}';
   CSS_TEXT += '.bb-mcp-table{width:100%;border-collapse:collapse;font-size:11.5px}.bb-mcp-table th,.bb-mcp-table td{padding:5px 6px;border-bottom:1px solid var(--bb-line);text-align:left;vertical-align:middle}';
   CSS_TEXT += '.bb-checkpoint-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;background:var(--bb-card);border:1px solid var(--bb-line);border-radius:8px;font-size:12px}';
+  CSS_TEXT += '.bb-ctx-pill{font-size:10.5px;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap;border:1px solid var(--bb-line);background:var(--bb-card);color:var(--bb-mut)}';
+  CSS_TEXT += '.bb-ctx-pill.ok{color:#22c55e;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.1)}';
+  CSS_TEXT += '.bb-ctx-pill.warn{color:#f59e0b;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.12)}';
+  CSS_TEXT += '.bb-ctx-pill.high{color:#ef4444;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.12)}';
+  CSS_TEXT += '.bb-compact-btn{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--bb-line);background:var(--bb-card);color:var(--bb-mut);cursor:pointer;line-height:1.4}';
+  CSS_TEXT += '.bb-compact-btn:hover{color:var(--bb-text);border-color:var(--bb-accent)}';
+  CSS_TEXT += '.bb-compaction-divider{margin:8px 0;padding:6px 10px;border:1px dashed var(--bb-line);border-radius:8px;background:var(--bb-head);font-size:11px;color:var(--bb-mut)}';
+  CSS_TEXT += '.bb-compaction-divider summary{cursor:pointer;font-weight:600;color:var(--bb-accent)}';
+  CSS_TEXT += '.bb-compaction-divider pre{margin:6px 0 0;white-space:pre-wrap;font-size:11px;color:var(--bb-text);max-height:180px;overflow:auto;font-family:inherit}';
+  CSS_TEXT += '.bb-metrics-badge{margin-top:6px;font-size:10px;color:var(--bb-mut);opacity:.8;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}';
+  CSS_TEXT += '.bb-doom-card{border:1px solid #f59e0b !important;background:var(--bb-card) !important;padding:10px 12px !important;border-radius:10px !important}';
+  CSS_TEXT += '.bb-queue-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,.14);color:#60a5fa;border:1px solid rgba(59,130,246,.3);font-weight:600}';
+  CSS_TEXT += '.bb-enhance-btn{padding:4px 7px;border-radius:8px}';
 
   function injectCSS() {
     if (cssInjected && document.getElementById('beabea-styles')) return;
@@ -7840,6 +8601,10 @@
 
   function chatRowHTML(m, idx) {
     if (!m || m.hiddenInUI) return '';
+    if (m.isCompactionDivider) {
+      var savedFmt = (bbMods.transport && bbMods.transport.formatTokenCount) ? bbMods.transport.formatTokenCount(m.savedTokens || 0) : String(m.savedTokens || 0);
+      return '<details class="bb-compaction-divider"><summary>🗜 ' + escHtml(t('compactionDividerLabel', savedFmt)) + '</summary><pre>' + escHtml(m.content || '') + '</pre></details>';
+    }
     var actionsBar = (!m.isThinking && !m.streaming && !isProcessing) ? buildMsgActionsHTML(idx) : '';
     if (m.role === 'user') {
       var enHtml = m.translatedEn
@@ -7916,8 +8681,21 @@
     var continueHtml = m.showContinueBtn
       ? '<div style="margin-top:8px"><button class="bb-btn" data-continue-steps="1">' + escHtml(t('continueStepsBtn')) + '</button></div>'
       : '';
+    var resumeHtml = m.wasInterrupted
+      ? '<div style="margin-top:8px"><button class="bb-btn bb-btn-secondary" data-resume-task="1">' + escHtml(t('resumeBtn')) + '</button></div>'
+      : '';
+    var metricsHtml = '';
+    if (!m.streaming && (m.metrics || m.usage) && bbMods.transport) {
+      var mParts = [];
+      if (m.metrics && m.metrics.generation) mParts.push(bbMods.transport.formatRate(m.metrics.generation));
+      if (m.usage && (m.usage.input || m.usage.output)) {
+        mParts.push(bbMods.transport.formatTokenCount(m.usage.input) + ' in / ' + bbMods.transport.formatTokenCount(m.usage.output) + ' out');
+        if (m.usage.cacheRead) mParts.push('cache ' + bbMods.transport.formatTokenCount(m.usage.cacheRead));
+      }
+      if (mParts.length) metricsHtml = '<div class="bb-metrics-badge">' + escHtml(mParts.join(' · ')) + '</div>';
+    }
     var cursorHtml = m.streaming ? '<span class="bb-stream-cursor" aria-hidden="true"></span>' : '';
-    return '<div class="bb-chat-row">' + actionsBar + '<img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot' + (m.streaming ? ' bb-streaming' : '') + '">' + reasoningHtml + renderMarkdown(visibleContent) + cursorHtml + continueHtml + planHtml + thumbnailHtml + actionHtml + '</div></div>';
+    return '<div class="bb-chat-row">' + actionsBar + '<img class="bb-avatar" src="' + BEABEA_AVATAR + '"><div class="bb-bubble bb-bubble-bot' + (m.streaming ? ' bb-streaming' : '') + '">' + reasoningHtml + renderMarkdown(visibleContent) + cursorHtml + continueHtml + resumeHtml + planHtml + thumbnailHtml + actionHtml + metricsHtml + '</div></div>';
   }
 
   function buildEmptyStateHTML() {
@@ -7967,11 +8745,14 @@
       '        </div>' +
       '        <div style="display:flex;gap:6px;align-items:center">' +
       '          <span class="bb-model-badge" title="' + escHtml(t('modelBadgeTooltip')) + '">' + escHtml(getActiveModel(currentProvider)) + '</span>' +
+      '          <span class="bb-ctx-pill ok" id="bbCtxPill" title="Context usage">0%</span>' +
+      '          <button class="bb-compact-btn" id="bbCompactBtn" type="button" title="' + escHtml(t('compactNowTitle')) + '">🗜 ' + escHtml(t('compactNowBtn')) + '</button>' +
       '          ' + visPillHtml +
       '          <button class="bb-btn" id="stopAllBtn" style="padding:4px 10px;font-size:11.5px;background:#ef4444;display:' + ((isProcessing || isAutonomousMode) ? 'inline-flex' : 'none') + '">' + ICONS.stop + ' ' + escHtml(t('stopAuto')) + '</button>' +
       '          <button class="bb-btn bb-btn-secondary" id="autoModeBtn" style="padding:4px 10px;font-size:11.5px;border-radius:999px;display:' + ((isProcessing || isAutonomousMode) ? 'none' : 'inline-flex') + '">' + ICONS.auto + ' ' + escHtml(t('autoMode')) + '</button>' +
       '          <button class="bb-icon-btn" id="openContextBtn" title="Mở Context" style="display:' + (contextOpen ? 'none' : 'inline-flex') + '">◨</button>' +
-      '          <button class="bb-btn bb-send-btn" id="sendBtn" ' + (isProcessing ? 'disabled' : '') + '>' + ICONS.send + '</button>' +
+      '          <button class="bb-icon-btn bb-enhance-btn" id="enhancePromptBtn" type="button" title="' + escHtml(t('enhancePromptTitle')) + '">' + ICONS.magic + '</button>' +
+      '          <button class="bb-btn bb-send-btn" id="sendBtn">' + ICONS.send + '</button>' +
       '        </div>' +
       '      </div>' +
       '    </div>' +
@@ -8023,12 +8804,47 @@
     function handleUserSend() {
       var inp = content.querySelector('#chatInput');
       var txt = inp ? inp.value.trim() : '';
-      if (!txt || isProcessing) return;
+      if (!txt) return;
+      if (isProcessing) {
+        promptQueue.push(txt);
+        inp.value = '';
+        showActionToast('🕒 ' + t('queuedToast'), t('queuedBadge', promptQueue.length), 'info');
+        renderStatusBar(content);
+        return;
+      }
       if (!hasAnyConfiguredProvider() && !kiloOAuthPromptDismissed) {
         showKiloOAuthPromptModal(function () { dispatchUserPrompt(txt); });
         return;
       }
       dispatchUserPrompt(txt);
+    }
+
+    var enhanceBtn = content.querySelector('#enhancePromptBtn');
+    if (enhanceBtn) {
+      enhanceBtn.onclick = function () {
+        var inp = content.querySelector('#chatInput');
+        var draft = inp ? inp.value.trim() : '';
+        if (!draft || !bbMods.features || !bbMods.features.buildEnhanceMessages) {
+          if (inp) inp.focus();
+          return;
+        }
+        enhanceBtn.disabled = true;
+        updateMiniHudStatus(t('enhancingPrompt'));
+        var spriteNames = [];
+        try { spriteNames = getAllSpritesData().map(function (s) { return s.name; }); } catch (e) {}
+        callAuxAI(bbMods.features.buildEnhanceMessages(draft, spriteNames), 20000).then(function (parsed) {
+          var improved = bbMods.features.cleanEnhancedPrompt(parsed && parsed.content);
+          if (improved && inp) {
+            inp.value = improved;
+            inp.focus();
+          }
+        }).catch(function (err) {
+          showActionToast('⚠️ Enhance failed', (err && err.message) || 'error', 'error');
+        }).finally(function () {
+          enhanceBtn.disabled = false;
+          updateMiniHudStatus(isProcessing ? t('aiThinking') : t('statusReady'));
+        });
+      };
     }
 
     var sendBtn = content.querySelector('#sendBtn');
@@ -8292,6 +9108,40 @@
       stopBtn.style.display = (isProcessing || isAutonomousMode) ? 'inline-flex' : 'none';
       stopBtn.onclick = function () { stopAllAgentWork(); };
     }
+    var ctxPill = tabContent.querySelector('#bbCtxPill');
+    if (ctxPill && bbMods.context && bbMods.transport) {
+      var cStats = getContextStats();
+      var lvl = cStats.percent >= compactionThreshold ? 'high' : (cStats.percent >= 60 ? 'warn' : 'ok');
+      ctxPill.className = 'bb-ctx-pill ' + lvl;
+      ctxPill.textContent = cStats.percent + '%' + (lastMetricsRate ? (' · ' + bbMods.transport.formatRate(lastMetricsRate)) : '');
+      ctxPill.title = 'Context: ~' + bbMods.transport.formatTokenCount(cStats.effectiveTokens) + ' / ' + bbMods.transport.formatTokenCount(cStats.usable) + ' tokens (compact at ' + compactionThreshold + '%)';
+    }
+    var compactBtn = tabContent.querySelector('#bbCompactBtn');
+    if (compactBtn) {
+      compactBtn.disabled = isProcessing || isCompacting;
+      compactBtn.onclick = function () {
+        if (isProcessing || isCompacting) return;
+        compactBtn.disabled = true;
+        maybeCompactContext(tabContent, true).finally(function () {
+          compactBtn.disabled = false;
+        });
+      };
+    }
+    var sendBtnRef = tabContent.querySelector('#sendBtn');
+    if (sendBtnRef) {
+      sendBtnRef.title = isProcessing ? t('queuedToast') : 'Send';
+      sendBtnRef.disabled = false;
+    }
+    var existingQ = tabContent.querySelector('#bbQueueBadge');
+    if (promptQueue.length > 0 && indicator) {
+      if (!existingQ) {
+        indicator.insertAdjacentHTML('afterend', '<span class="bb-queue-pill" id="bbQueueBadge"></span>');
+        existingQ = tabContent.querySelector('#bbQueueBadge');
+      }
+      if (existingQ) existingQ.textContent = t('queuedBadge', promptQueue.length);
+    } else if (existingQ) {
+      existingQ.remove();
+    }
     if (autoBtn) {
       autoBtn.style.display = (isProcessing || isAutonomousMode) ? 'none' : 'inline-flex';
       autoBtn.onclick = function () {
@@ -8485,6 +9335,11 @@
     var models = prov.models || [];
     var discovered = providerDiscoveredModels[prov.id];
     var discoveredModels = (discovered && discovered.models && discovered.models.length) ? discovered.models : models;
+    if (hideTrainingModels && (prov.id === 'kilogateway' || prov.id === 'kilogateway_apikey')) {
+      discoveredModels = discoveredModels.filter(function (m) {
+        return !(m && (m.mayTrainOnYourPrompts === true || m.may_train_on_your_prompts === true));
+      });
+    }
     var selectedModel = providerModels[prov.id] || (discoveredModels.length ? String(discoveredModels[0].id || discoveredModels[0]) : (models.length ? models[0] : ''));
     function buildModelOptionsHTML(list, curVal) {
       if (!list || !list.length) return '<option value="custom">Custom Model ID</option>';
@@ -8493,7 +9348,13 @@
         var isFree = !!(m.isFree || m.is_free || mid.toLowerCase().indexOf('free') !== -1);
         var visCap = getModelVisionCapability(prov.id, mid);
         var visMark = visCap.supported ? '👁 ' : (visCap.source === 'server' || visCap.source === 'learned_failure' || visCap.source === 'heuristic' ? '📝 ' : '');
-        var label = visMark + mid + (isFree ? ' ' + t('freeBadge') : '');
+        var failMark = failedModelsMap[prov.id + ':' + mid] ? '⚠ ' : '';
+        var ctxTag = '';
+        if (bbMods.context && bbMods.context.getModelContextLimit && bbMods.transport && bbMods.transport.formatTokenCount) {
+          var lim = bbMods.context.getModelContextLimit(prov.id, mid, typeof m === 'object' ? m : null);
+          ctxTag = ' [' + bbMods.transport.formatTokenCount(lim.context) + ']';
+        }
+        var label = failMark + visMark + mid + ctxTag + (isFree ? ' ' + t('freeBadge') : '');
         return '<option value="' + escHtml(mid) + '"' + (curVal === mid ? ' selected' : '') + '>' + escHtml(label) + '</option>';
       }
       if (prov.id === 'kilogateway' || prov.id === 'kilogateway_apikey') {
@@ -8539,6 +9400,14 @@
         : '') +
       '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Max Auto Steps</label>' +
       '    <input id="maxAutoStepsInput" type="number" min="1" max="50" value="' + maxAutoSteps + '"></div>' +
+      '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('compactThresholdLabel')) + '</label>' +
+      '    <input id="compactThresholdInput" type="number" min="40" max="95" value="' + compactionThreshold + '"></div>' +
+      '  <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('toolModeLabel')) + '</label>' +
+      '    <select id="toolModeSelect">' +
+      '      <option value="auto"' + (toolMode === 'auto' ? ' selected' : '') + '>' + escHtml(t('toolModeAuto')) + '</option>' +
+      '      <option value="native"' + (toolMode === 'native' ? ' selected' : '') + '>' + escHtml(t('toolModeNative')) + '</option>' +
+      '      <option value="xml"' + (toolMode === 'xml' ? ' selected' : '') + '>' + escHtml(t('toolModeXml')) + '</option>' +
+      '    </select></div>' +
       '</div>' +
       (prov.id === 'custom'
         ? '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">' + escHtml(t('customProviderName')) + '</label>' +
@@ -8577,6 +9446,9 @@
         : '') +
       '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoTranslateEnChk" type="checkbox" style="width:auto"' + (autoTranslateToEn ? ' checked' : '') + '> ' + escHtml(t('autoTranslateEnLabel')) + '</label>' +
       '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoConfirmChk" type="checkbox" style="width:auto"' + (autoConfirmActions ? ' checked' : '') + '> ' + escHtml(t('autoConfirmActions')) + '</label>' +
+      '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="askDestructiveChk" type="checkbox" style="width:auto"' + (askDestructiveActions ? ' checked' : '') + '> ' + escHtml(t('askDestructiveLabel')) + '</label>' +
+      '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="askMcpChk" type="checkbox" style="width:auto"' + (askMcpActions ? ' checked' : '') + '> ' + escHtml(t('askMcpLabel')) + '</label>' +
+      '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="hideTrainChk" type="checkbox" style="width:auto"' + (hideTrainingModels ? ' checked' : '') + '> ' + escHtml(t('hideTrainingModelsLabel')) + '</label>' +
       '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="autoMinChk" type="checkbox" style="width:auto"' + (autoMinimizeOnRun ? ' checked' : '') + '> ' + escHtml(t('autoMinimizeLabel')) + '</label>' +
       '  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input id="effectsChk" type="checkbox" style="width:auto"' + (enableHighlightEffects ? ' checked' : '') + '> ' + escHtml(t('highlightEffectsLabel')) + '</label>' +
       '</div>' +
@@ -8804,6 +9676,14 @@
       };
     }
     content.querySelector('#autoConfirmChk').onchange = function (e) { autoConfirmActions = e.target.checked; safeSet('beabea_auto_confirm', String(autoConfirmActions)); };
+    var adChk = content.querySelector('#askDestructiveChk');
+    if (adChk) adChk.onchange = function (e) { askDestructiveActions = e.target.checked; safeSet('beabea_ask_destructive', String(askDestructiveActions)); };
+    var amChk = content.querySelector('#askMcpChk');
+    if (amChk) amChk.onchange = function (e) { askMcpActions = e.target.checked; safeSet('beabea_ask_mcp', String(askMcpActions)); };
+    var htChk = content.querySelector('#hideTrainChk');
+    if (htChk) htChk.onchange = function (e) { hideTrainingModels = e.target.checked; safeSet('beabea_hide_training_models', String(hideTrainingModels)); renderWindowContent(); };
+    var tmSel = content.querySelector('#toolModeSelect');
+    if (tmSel) tmSel.onchange = function (e) { toolMode = e.target.value; safeSet('beabea_tool_mode', toolMode); };
     content.querySelector('#autoMinChk').onchange = function (e) { autoMinimizeOnRun = e.target.checked; safeSet('beabea_auto_minimize', String(autoMinimizeOnRun)); };
     content.querySelector('#effectsChk').onchange = function (e) { enableHighlightEffects = e.target.checked; safeSet('beabea_effects', String(enableHighlightEffects)); };
     content.querySelector('#testConnBtn').onclick = function () {
@@ -8832,6 +9712,11 @@
       if (msInp) {
         var v = parseInt(msInp.value, 10);
         if (!isNaN(v) && v >= 1 && v <= 50) { maxAutoSteps = v; safeSet('beabea_max_auto_steps', String(v)); }
+      }
+      var ctInp = content.querySelector('#compactThresholdInput');
+      if (ctInp) {
+        var cv = parseInt(ctInp.value, 10);
+        if (!isNaN(cv) && cv >= 40 && cv <= 95) { compactionThreshold = cv; safeSet('beabea_compact_threshold', String(cv)); }
       }
       showActionToast('✅ ' + t('settingsSaved'), prov.name, 'success');
     };
